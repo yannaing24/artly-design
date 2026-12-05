@@ -1,0 +1,6 @@
+/* ---- additions to the storybook chrome ---- */
+/* a part that sits on the page, like a card: its gallery takes the page surface too */
+.gal.base{background:var(--surface-base)}
+/* text styles: big samples must not wrap into the note */
+.spec>div>span:nth-child(2){min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.rads .rbox i.sq{display:block;width:96px;height:64px;background:color-mix(in srgb,var(--fg) 8%,transparent);border:2px solid var(--fg)}

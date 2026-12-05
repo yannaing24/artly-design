@@ -1,0 +1,49 @@
+/* ---- page list toggle, and the panel for a clicked part ---- */
+.hov[hidden],.ss-pages[hidden],.insp[hidden],.pick[hidden]{display:none}
+.ss-side{width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:none;color:var(--dim);cursor:pointer}
+.ss-side:hover{background:var(--inner);color:var(--fg)}
+.ss-side svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+.ph .sc,.ph .sc *{cursor:pointer}
+.ss-stage.drag .ph .sc,.ss-stage.drag .ph .sc *{cursor:grabbing}
+.insp{flex:none;width:300px;box-sizing:border-box;overflow:auto;border-left:1px solid var(--line);background:var(--panel);padding:16px;display:flex;flex-direction:column;gap:10px;font-size:13px}
+.insp header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.insp h2{margin:0;font-size:17px;font-weight:600;display:flex;align-items:center;gap:8px}
+.insp h3{margin:10px 0 0;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.insp p{margin:0;color:var(--dim)}
+.insp .ins-x{width:32px;height:32px;border:0;border-radius:8px;background:none;color:var(--dim);font-size:20px;line-height:1;cursor:pointer}
+.insp .ins-x:hover{background:var(--inner);color:var(--fg)}
+.insp .ins-open{display:block;text-align:center;font-weight:600;padding:8px 12px;border-radius:8px;background:var(--fg);color:var(--bg);text-decoration:none}
+.insp .ins-open:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.insp .itk{display:flex;align-items:center;gap:10px}
+.insp .itk i{flex:none;width:24px;height:24px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--faint)}
+.insp .ins-near{display:flex;flex-wrap:wrap;gap:6px}
+.insp .ins-near button{font-size:12.5px;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:var(--inner);color:var(--fg);cursor:pointer}
+@media (max-width:720px){.insp{width:auto;max-height:45%;border-left:0;border-top:1px solid var(--line)}}
+.ss-hint{max-width:calc(100% - 230px);box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.insp .ins-q{color:var(--fg);font-size:14px}
+.insp .ins-own{align-self:flex-start;font-size:13px;font-weight:500;padding:5px 12px;border:1px solid var(--line);border-radius:6px;background:var(--inner);color:var(--fg);cursor:pointer}
+/* selection, hover and distances. --iz undoes the zoom, so lines and labels keep one size on the screen */
+.ss-world{--sel:#2f6fed;--gap:#d93a3f}
+.pick,.hov{position:absolute;pointer-events:none;outline:calc(2px*var(--iz,1)) solid var(--sel)}
+.hov{outline-width:calc(1px*var(--iz,1))}
+.pick b,.dist b{position:absolute;font:600 calc(11px*var(--iz,1))/1.5 var(--ff);color:#fff;white-space:nowrap;padding:0 calc(5px*var(--iz,1));border-radius:calc(3px*var(--iz,1))}
+.pick b{left:50%;top:calc(100% + 6px*var(--iz,1));transform:translateX(-50%);background:var(--sel)}
+.dist i{position:absolute;pointer-events:none;background:var(--gap)}
+.dist .dh{height:calc(1px*var(--iz,1))}.dist .dv{width:calc(1px*var(--iz,1))}
+.dist b{background:var(--gap);font-style:normal}
+.dist .dh b{left:50%;top:calc(4px*var(--iz,1));transform:translateX(-50%)}
+.dist .dv b{top:50%;left:calc(4px*var(--iz,1));transform:translateY(-50%)}
+/* panel rows */
+.insp h3{border-top:1px solid var(--line);padding-top:14px}
+.insp small{display:block;font-size:12px;color:var(--dim);letter-spacing:0;text-transform:none;padding:0}
+.insp .ins-tok{display:block;max-width:100%;text-align:left;padding:0;border:0;background:none;font:500 12.5px/1.5 var(--fm);color:var(--fg);overflow-wrap:anywhere;cursor:copy}
+.insp .ins-tok:hover{color:var(--accent)}
+.insp .ins-tok[data-said]::after{content:" " attr(data-said);font:600 11px var(--ff);color:var(--ok)}
+.insp .ins-type .ins-tok{font-size:18px;font-weight:600;line-height:1.35}
+.insp .ins-row{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px}
+.insp .ins-row>span{color:var(--dim)}
+.insp .itk span{min-width:0}
+/* a white ring, so the blue frame shows on every page color; the size label steps aside for distances */
+.pick{box-shadow:0 0 0 calc(3.5px*var(--iz,1)) #fff}
+.hov{box-shadow:0 0 0 calc(2px*var(--iz,1)) #fff}
+.ss-world:has(.dist i) .pick b{display:none}
