@@ -1,11 +1,11 @@
 /* ===== Foundations, first page: the whole token structure in one place, so everyone can check names and values. Every row comes from the same token maps the parts use. ===== */
 PAGES.structure={kind:"doc",level:"Foundations",title:"Token structure",desc:"How every token is built, from the raw value to the part that uses it. Open a part at the bottom to check its names and values.",body:()=>{
- const code=s=>`<code>${s}</code>`,ex="button.primary.bg.default",sem=semOf(ex),raw=T[sem][0],link=(id,s)=>`<a class="navto" href="#${id}">${s}</a>`;
+ const code=s=>`<code>${s}</code>`,ex="button.primary.bg.default",sem=semOf(ex),raw=T[sem][THI[0]],link=(id,s)=>`<a class="navto" href="#${id}">${s}</a>`;
  const ty=TYPES.find(r=>r[0]=="type.display.md"),rad=RADII.find(r=>r[0]=="radius.container"),sp=CSP["button.padding.x"];
  const groups={};Object.keys(COMP).concat(Object.keys(CSP)).forEach(k=>(groups[k.split(".")[0]]=groups[k.split(".")[0]]||[]).push(k));
  const part=g=>{const c=groups[g].filter(k=>COMP[k]),s=groups[g].filter(k=>CSP[k]);
   return D_grp(COMPINFO[g]?COMPINFO[g][0]:g=="page"?"Screen":g,groups[g].length+(groups[g].length==1?" token":" tokens"),
-   (c.length?D_tbl(["Color token","Points to","Light","Dark"],c.map(k=>[code(k),code(compTxt(k)),D_sw(T[semOf(k)][0],opOf(k)),D_sw(T[semOf(k)][1],opOf(k))])):"")
+   (c.length?D_tbl(["Color token","Points to",...THI.map(thCol)],c.map(k=>[code(k),code(compTxt(k)),...THI.map(i=>D_sw(T[semOf(k)][i],opOf(k)))])):"")
    +(s.length?D_tbl(["Spacing token","Points to","Size"],s.map(k=>[code(k),code(CSP[k]),UPX[CSP[k]].replace("px"," px")])):""),g=="button")};
  return `<h2 id="chain">How a token gets its value</h2><p class="sub">A part uses its own token. That token points to a shared one, and the shared one points to the raw value.</p>
  ${D_tbl(["","Token you use","Points to","Raw value"],[

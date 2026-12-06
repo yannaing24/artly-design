@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rough screens</title>
+<style>
+/* The rough canvas: quick screens for picking a look, BEFORE the tokens are set. Plain colors on purpose (see shared.css).
+   Open it through python3 serve.py (http://localhost:8790/rough/): no old copies, and it reloads by itself after a change. */
+html,body{height:100%;margin:0;overflow:hidden}
+body{display:flex;flex-direction:column;background:#2b2b2b;color:#eee;font:14px/1.4 -apple-system,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+header{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 14px;background:#1f1f1f;border-bottom:1px solid #3a3a3a}
+header b{font-weight:600;margin-right:4px}
+header .rows{display:flex;flex-wrap:wrap;gap:4px;flex:1;min-width:0}
+header button{font:inherit;font-size:13px;color:#ddd;background:#2e2e2e;border:1px solid #444;border-radius:7px;padding:4px 10px;cursor:pointer}
+header button:hover{background:#3a3a3a}
+header button.on{background:#eee;color:#111;border-color:#eee}
+header .zoom{display:flex;align-items:center;gap:4px}
+header .zoom span{min-width:46px;text-align:center;font:12px ui-monospace,Menlo,monospace;color:#aaa}
+/* the canvas: #vp is the window, #world is the sheet that moves and scales */
+#vp{flex:1;position:relative;overflow:hidden;cursor:grab;touch-action:none;background-color:#2b2b2b;background-image:radial-gradient(#444 1px,transparent 1.5px);background-size:24px 24px}
+#vp.drag{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;display:flex;flex-direction:column;gap:120px;padding:60px;will-change:transform}
+section h2{margin:0 0 26px 8px;font:600 28px/1.2 -apple-system,system-ui,sans-serif;color:#e6e6e6;white-space:nowrap}
+.row{display:flex;gap:70px}
+figure{margin:0;flex:none}
+figcaption{height:22px;margin:0 0 16px 8px;color:#bbb;font-size:15px;white-space:nowrap}
+.frame{position:relative;width:390px;height:844px;border-radius:46px;overflow:hidden;box-shadow:0 0 0 8px #000,0 0 0 9px #4a4a4a;background:#000}
+.frame iframe{display:block;width:390px;height:844px;border:0}
+/* a clear cover on every screen, so a drag moves the canvas. Double-click a screen to use it (scroll, tap); Esc leaves it. */
+.frame .cover{position:absolute;inset:0}
+figure.live .cover{display:none}
+figure.live .frame{box-shadow:0 0 0 8px #000,0 0 0 11px #4c9aff}
+.hint{position:absolute;left:12px;bottom:12px;font-size:12px;color:#999;background:#1f1f1f;border:1px solid #3a3a3a;border-radius:8px;padding:6px 10px;pointer-events:none}
+</style>
+</head>
+<body>
+<header>
+ <b>Rough screens</b>
+ <div class="rows" id="rows" aria-label="Rows"></div>
+ <div class="zoom"><button type="button" data-z="out" aria-label="Zoom out">−</button><span id="zv">100%</span><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="fit">Fit</button><button type="button" data-z="one">100%</button></div>
+</header>
+<div id="vp"><div id="world"></div><div class="hint">Drag to move · Pinch or Ctrl + scroll to zoom · Double-click a screen to use it · Keys: + − 0 (fit) 1 (100%)</div></div>
+<script>
+/* ROWS: one row per look or idea. A screen is [file, caption, extra address]: the extra address (like "look=b") is added to the screen's address,
+   so the same screen file can show another look (see shared.js). To test a new idea, add a row; the canvas then jumps to it (?row=N opens on row N, from 0). */
+const ROWS=[
+ {title:"Look A · first screens",screens:[["01-home.html","1 · Home"],["02-detail.html","2 · Detail"],["03-settings.html","3 · Settings"]]},
+ {title:"Look B · test",screens:[["01-home.html","1 · Home","look=b"],["02-detail.html","2 · Detail","look=b"],["03-settings.html","3 · Settings","look=b"]]}
+];
+const vp=document.getElementById("vp"),world=document.getElementById("world"),zv=document.getElementById("zv"),KEY="rough-view-"+location.pathname;
+const v="v="+Date.now(); /* a fresh address every time: the browser never shows an old copy of a screen */
+world.innerHTML=ROWS.map(r=>`<section><h2>${r.title}</h2><div class="row">`+r.screens.map(([f,n,q=""])=>`<figure><figcaption>${n}</figcaption><div class="frame"><iframe src="${f}?${q?q+"&":""}${v}" title="${n}"></iframe><div class="cover"></div></div></figure>`).join("")+`</div></section>`).join("");
+document.getElementById("rows").innerHTML=ROWS.map((r,i)=>`<button type="button" data-row="${i}">${r.title}</button>`).join("");
+
+/* ---- move and zoom ---- */
+let x=0,y=0,z=1;
+function apply(){
+ world.style.transform=`translate(${x}px,${y}px) scale(${z})`;
+ vp.style.backgroundPosition=`${x}px ${y}px`;vp.style.backgroundSize=`${24*z}px ${24*z}px`;zv.textContent=Math.round(z*100)+"%";
+ try{localStorage.setItem(KEY,JSON.stringify([x,y,z]))}catch(e){}
+}
+function zoomAt(nz,cx,cy){nz=Math.min(4,Math.max(.05,nz));x=cx-(cx-x)*nz/z;y=cy-(cy-y)*nz/z;z=nz;apply()}
+const mid=()=>[vp.clientWidth/2,vp.clientHeight/2];
+/* fit one element (a row, or the whole world) into the window */
+function fitTo(el,pad=40){
+ const w=el.offsetWidth,h=el.offsetHeight,ox=el===world?0:el.offsetLeft,oy=el===world?0:el.offsetTop;if(!w||!vp.clientWidth)return;
+ z=Math.min((vp.clientWidth-pad*2)/w,(vp.clientHeight-pad*2)/h,1.5);
+ x=(vp.clientWidth-w*z)/2-ox*z;y=(vp.clientHeight-h*z)/2-oy*z;apply();
+}
+const fit=()=>fitTo(world);
+const markRow=i=>document.querySelectorAll("[data-row]").forEach(b=>b.classList.toggle("on",+b.dataset.row===i));
+const goRow=i=>{const s=world.children[i];if(!s)return;fitTo(s);markRow(i)};
+document.getElementById("rows").addEventListener("click",e=>{const b=e.target.closest("[data-row]");if(b)goRow(+b.dataset.row)});
+const Z={in:()=>zoomAt(z*1.25,...mid()),out:()=>zoomAt(z/1.25,...mid()),fit:()=>{fit();markRow(-1)},one:()=>zoomAt(1,...mid())};
+document.querySelectorAll("[data-z]").forEach(b=>b.onclick=Z[b.dataset.z]);
+const leave=()=>world.querySelectorAll("figure.live").forEach(f=>f.classList.remove("live"));
+addEventListener("keydown",e=>{
+ if(e.key==="Escape")return leave();
+ if(e.metaKey||e.ctrlKey||e.altKey)return;
+ const k={"+":"in","=":"in","-":"out","0":"fit","1":"one"}[e.key];if(k)Z[k]();
+});
+const step=d=>Math.exp(-Math.max(-30,Math.min(30,d))/100);
+vp.addEventListener("wheel",e=>{
+ e.preventDefault();const r=vp.getBoundingClientRect();
+ if(e.ctrlKey||e.metaKey)zoomAt(z*step(e.deltaY),e.clientX-r.left,e.clientY-r.top);
+ else{x-=e.deltaX;y-=e.deltaY;apply()}
+},{passive:false});
+/* a pinch that starts inside a screen in use comes up as a message (see shared.js) */
+addEventListener("message",e=>{if(e.data&&typeof e.data.zoomDelta==="number")zoomAt(z*step(e.data.zoomDelta),...mid())});
+/* Safari pinch */
+let gz=1;
+vp.addEventListener("gesturestart",e=>{e.preventDefault();gz=z});
+vp.addEventListener("gesturechange",e=>{e.preventDefault();const r=vp.getBoundingClientRect();zoomAt(gz*e.scale,e.clientX-r.left,e.clientY-r.top)});
+/* drag to move; two fingers on a touch screen pinch */
+const pts=new Map();
+vp.addEventListener("pointerdown",e=>{
+ if(!e.target.closest("figure.live"))leave();
+ pts.set(e.pointerId,[e.clientX,e.clientY]);vp.setPointerCapture(e.pointerId);vp.classList.add("drag");
+});
+vp.addEventListener("pointermove",e=>{const p=pts.get(e.pointerId);if(!p)return;
+ if(pts.size===1){x+=e.clientX-p[0];y+=e.clientY-p[1];apply()}
+ else if(pts.size===2){const o=[...pts].find(([k])=>k!==e.pointerId)[1],d0=Math.hypot(p[0]-o[0],p[1]-o[1]),d1=Math.hypot(e.clientX-o[0],e.clientY-o[1]),r=vp.getBoundingClientRect();
+  if(d0>0)zoomAt(z*d1/d0,(e.clientX+o[0])/2-r.left,(e.clientY+o[1])/2-r.top)}
+ pts.set(e.pointerId,[e.clientX,e.clientY]);
+});
+const drop=e=>{pts.delete(e.pointerId);if(!pts.size)vp.classList.remove("drag")};
+vp.addEventListener("pointerup",drop);vp.addEventListener("pointercancel",drop);
+vp.addEventListener("dblclick",e=>{const f=e.target.closest("figure");leave();if(f)f.classList.add("live")});
+
+/* open on ?row=N, else where the view was left, else fit all */
+const START=new URLSearchParams(location.search).get("row");let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(START!==null&&world.children[+START])goRow(+START);
+else if(Array.isArray(saved)&&saved.length===3&&saved.every(Number.isFinite)){[x,y,z]=saved;apply()}else fit();
+</script>
+</body>
+</html>

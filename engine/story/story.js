@@ -1,6 +1,6 @@
 /* ===== Storybook: the menu, the page, and the inspector that draws token marks on the real part. Nothing is drawn by hand: every mark is read from the part itself. ===== */
 /* This is the engine of the Parla storybook (parla/src/94-story.js), fitted to this design system. What is different:
-   - a stage can sit on a color page (pg.on): it takes that page color, and its parts use fixed tokens, so it looks the same in both themes; and the gallery of a page part sits on the page surface (pg.base);
+   - a stage can sit on a color page (pg.on): it takes that page color, and its parts use fixed tokens, and the gallery of a page part sits on the page surface (pg.base);
    - a color with opacity keeps its percent, in the legend, the table and the states table; a part with two fills shows both in the states table;
    - a text color set on a box is marked on the texts inside that take it;
    - a text style holds only a size, so the weight is read from the part; the same style in many places is one pin and one row;
@@ -8,8 +8,28 @@
    - margins with a token are drawn as spacing; a gap is drawn only where the space really is the gap;
    - a spacing label that does not fit on its band goes outside with a line; the pin of a fill stays on the shape.
    The app is a phone app: no part has a hovered state. */
+/* HOW A PART PAGE SAYS WHAT ITS VARIANT BLOCKS ARE (PAGES.id.props, in components/*.js). The engine reads it in variantsOf(), below.
+   A variant is a real kind or a state of the part. One stage block (with its token tables) is drawn per variant.
+   - THE VARIANT is the first option in props that (1) is not k:"state", (2) is not marked sample:1, and (3) changes the part's own color tokens.
+     So: put the real kind first, for example {k:"kind",label:"Kind",opts:["primary","secondary","ghost"]}. Its opts are the block titles.
+   - k:"state" is never the variant: its opts are the states inside each block (the State picker, and one table row per state).
+   - sample:1 on an option: it only picks an item or changes the sample content (which tab is active, with a button, how many pictures).
+     It stays a picker in the block. It never makes blocks, and never makes rows in the token tables.
+   - when:[...] on an option: it belongs to those variants only (the values are opts of the variant). The other blocks do not show its picker.
+   - data-focus on one element inside the part (written by the page's render): only that piece is read and marked, the rest of the part is quiet context.
+     Give the quiet pieces the class sb-quiet (dimmed). Use it to show one piece of a part as a block, for example one nav item in its bar.
+   - A page with no such option has one block.
+   INNER PARTS: a real part inside the part (an element with its own data-c) is one outline with its name, and is on the "Uses" list. Only the part's own tokens are marked and listed. */
 const MODES=[["color","Color","--pin"],["spacing","Spacing","--pad"],["type","Typography","--typ"],["radius","Radius","--rad"]];
 let cur="button",insp="color",sel={},Z=1;
+/* A VARIANT IS SHOWN LIKE A PART OF ITS OWN (designer, 2026-12-06). A part page with more than one variant is a stack of full stage blocks, one per variant:
+   each has its own tabs, pickers, zoom, Guide, preview with pointers, and "Tokens on this part" panel, and works on its own.
+   A block is this same page again, loaded in a frame in "embed" mode with the variant fixed: so every block has its own state, and no pointer can cross into the next block.
+   The frame address carries ?embed={page, k, v, states, i}: the page, the option that is the variant, its value, the states that variant has, and the number of the block.
+   A frame is loaded when it comes near the screen (loading="lazy"), so a page with many blocks stays light. A part with one look keeps the one block, drawn in place.
+   ONE VARIANT IS THE STAGE BLOCK PLUS ITS TOKEN TABLES: directly under each block sit the tokens of that variant, one full row per state, and under them its other tokens
+   (spacing, size, gradient, shadow). So a variant shows all of its tokens in one place, with nothing to pick. A click on a row sets the State picker of the block above it. */
+const EMBED=(()=>{try{const q=new URLSearchParams(location.search).get("embed");return q?JSON.parse(q):null}catch(e){return null}})();
 
 
 /* ---- reading a part ---- */
@@ -37,6 +57,13 @@ const partName=(el,root,byText)=>{const tn=ownText(el),own=tn?tn.textContent.tri
 const swatch=(tok,i)=>GRAD[tok]?gradHex(tok,i):semOf(tok)?(opOf(tok)?`color-mix(in srgb,${hx(tok,i)} ${opOf(tok)}%,transparent)`:hx(tok,i)):"transparent";
 const chain=(tok,i)=>GRAD[tok]?gradTxt(tok):semOf(tok)?(COMP[tok]?compTxt(tok)+" → ":"")+T[semOf(tok)][i]:"";
 const r1=v=>Math.round(v*10)/10;
+/* the smaller real parts a part draws: the elements with their own data-c that sit straight inside it (not inside another inner part) */
+let NTAGS=[];
+/* ONE PIECE IN FOCUS: a page may draw the part with one piece marked data-focus (one nav item, in its bar). Then only that piece is read and marked; the rest is quiet context. */
+const inFocus=root=>{const fo=root.querySelector("[data-focus]");return e=>!fo||fo.closest("[data-c]")!=root||fo.contains(e)};
+const innerParts=root=>{const f=inFocus(root);return [...root.querySelectorAll("[data-c]")].filter(e=>e.parentElement.closest("[data-c]")==root&&f(e))};
+/* "Uses": those parts by name, read from what is drawn. Each name opens that part's page. */
+const usesHtml=(names,blk)=>{const TI=TITLES();return names.length?`<p class="uses"${blk?"":' id="uses"'}><span>Uses</span>${names.map(n=>TI[n]&&TI[n]!=cur?`<button type="button" data-go="${TI[n]}">${esc(n)}</button>`:`<b>${esc(n)}</b>`).join("")}</p>`:blk?`<p class="uses"><span>Uses</span><em>no other part</em></p>`:""};
 
 /* ---- menu and page ---- */
 function drawNav(){$("nav").innerHTML=NAVS.map(([h,items])=>`<div class="ng"><h4>${h}</h4>${items.map(([n,id])=>id?`<button type="button" data-go="${id}" aria-current="${id==cur}">${n}</button>`:`<span class="soon">${n}<i>soon</i></span>`).join("")}</div>`).join("")}
@@ -45,26 +72,32 @@ let WIDE=true,BIG=false,NEED={T:0,B:0},AVOID=[],RK=[],GUIDE=true,ZOOM=1;
 /* a small part on screen: its marks go just outside it, with thin lines; a big part carries its marks on itself */
 const SMALL=rr=>rr.h<48||(Z<1.6&&rr.w<420);
 function drawPage(){const pg=PAGES[cur];document.body.classList.toggle("sb-org",pg.kind!="doc");
+
  if(pg.kind=="doc"){$("main").innerHTML=`<p class="crumb">Foundations</p><h1>${pg.title}</h1><p class="lede">${pg.desc}</p>${pg.body()}`;
   $("main").querySelectorAll(".themed").forEach(e=>{e.classList.remove("light","dark");e.classList.add(mode()?"dark":"light")});
   $("toc").innerHTML=`<h4>On this page</h4>`+[...$("main").querySelectorAll("h2[id]")].map(h=>`<button type="button" data-to="${h.id}">${h.textContent}</button>`).join("");
   window.__sb={page:cur,doc:1,sections:$("main").querySelectorAll("h2").length,rows:$("main").querySelectorAll("tbody tr").length,bad:[...BAD]};return}
  sel=Object.fromEntries(pg.props.map(p=>[p.k,p.opts.includes(sel[p.k])?sel[p.k]:(p.def||p.opts[0])]));
- $("main").innerHTML=`<p class="crumb">Components · ${pg.level}</p><h1>${pg.title}</h1><p class="lede">${pg.desc}</p>
- <div class="mtabs" id="mtabs" role="group" aria-label="What to show">${MODES.map(([k,l,c])=>`<button type="button" data-k="${k}" aria-pressed="${k==insp}"><i style="background:var(${c})"></i>${l}</button>`).join("")}</div>
+ const STAGE=`<div class="mtabs" id="mtabs" role="group" aria-label="What to show">${MODES.map(([k,l,c])=>`<button type="button" data-k="${k}" aria-pressed="${k==insp}"><i style="background:var(${c})"></i>${l}</button>`).join("")}</div>
  <div class="inspect" id="inspect"><div class="props" id="props"></div><div class="stwrap"><div class="stage" id="stage"></div><aside class="legend" id="legend" hidden></aside></div></div>
  <p class="sub" id="modenote"></p>
- <h2 id="tokens">Tokens in this view</h2><div class="ttw" id="ttable"></div>
- ${pg.states?`<h2 id="states">Colors by state</h2><p class="sub">The same part in every state. Only the tokens change.</p><div class="ttw" id="stable"></div>`:""}
- <h2 id="variants">All variants</h2><div class="gal ui themed ${mode()?"dark":"light"}${pg.base?" base":""}" id="gal">${pg.gallery()}</div>
- <h2 id="made">Made of</h2><p class="sub" id="madenote"></p><div class="made" id="madeof"></div>`;
- drawProps();drawStage();drawStates();
- $("toc").innerHTML=`<h4>On this page</h4>`+[["inspect","The part, marked"],["tokens","Tokens in this view"],pg.states&&["states","Colors by state"],["variants","All variants"],!$("made").hidden&&["made","Made of"]].filter(Boolean).map(([id,l])=>`<button type="button" data-to="${id}">${l}</button>`).join("")}
+ <div class="ttw" id="ttable" hidden></div>`;
+ /* inside a frame: only the stage block of one variant */
+ if(EMBED){$("main").innerHTML=STAGE;$("toc").innerHTML="";drawProps();drawStage();return}
+ const V=variantsOf(pg),many=!!V.k&&V.list.length>1,src=x=>location.pathname.split("/").pop()+"?embed="+encodeURIComponent(JSON.stringify(x))+"#"+cur;
+ $("main").innerHTML=`<p class="crumb">Components · ${pg.level}</p><h1>${pg.title}</h1><p class="lede">${pg.desc}</p>${usesHtml(V.uses)}
+ ${many?V.list.map((x,i)=>`<section class="vblock" id="v-${i}" data-v="${esc(cap(x.v))}"><h2>${esc(cap(x.v))}</h2>${V.usesDiffer?usesHtml(x.uses,1):""}<iframe class="vfr" loading="lazy" title="${esc(pg.title+": "+x.v)}" src="${esc(src({page:cur,k:V.k,v:x.v,states:x.states,i,m:mode()?"dark":"light"}))}"></iframe>${tokTables(V,x)}</section>`).join(""):STAGE+tokTables(V,V.list[0])}
+ ${V.miss.length?`<p class="sub" id="allmiss">No option of this page shows: ${V.miss.map(k=>`<code>${k}</code>`).join(", ")}.</p>`:""}
+ <details class="grp more" id="variants"><summary><span>More examples</span><small>sizes and mixes, as the part's file draws them</small></summary><div class="gal ui themed ${mode()?"dark":"light"}${pg.base?" base":""}" id="gal">${pg.gallery()}</div></details>`;
+ /* in "More examples" a part whose fill is the color behind it gets a thin edge, so it can be seen */
+ {const g=$("gal"),gb=g?getComputedStyle(g).backgroundColor:"";if(g)g.querySelectorAll("[data-c]").forEach(e=>{if(e.parentElement.closest("#gal [data-c]"))return;const c=getComputedStyle(e);if(c.backgroundColor==gb&&c.backgroundImage=="none"&&!parseFloat(c.borderTopWidth))e.classList.add("st-edge")})}
+ if(!many){drawProps();drawStage()}
+ $("toc").innerHTML=`<h4>On this page</h4>`+[...(many?V.list.map((x,i)=>["v-"+i,cap(x.v)]):[["inspect","The part, marked"]]),["variants","More examples"]].map(([id,l])=>`<button type="button" data-to="${id}">${l}</button>`).join("")}
 /* the control bar: one quiet line. Each choice is a small menu; size is a stepper; the guide is one switch. */
 const SVG_CHEV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',SVG_CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const SVG_EYE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',SVG_EYEOFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 9-6c1.7 0 3.2.6 4.5 1.4M21 12s-3.5 6-9 6c-1.7 0-3.2-.6-4.5-1.4M4 4l16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
 const ZOOMS=[1,2,4];
-function drawProps(){const pg=PAGES[cur],zi=ZOOMS.indexOf(ZOOM);
+function drawProps(){if(!$("props"))return;const pg=PAGES[cur],zi=ZOOMS.indexOf(ZOOM);
  $("props").innerHTML=`<div class="pl">${pg.props.map(p=>`<div class="dd"><button type="button" class="ddb" aria-haspopup="listbox" aria-expanded="false"><span>${p.label}</span><b>${cap(sel[p.k])}</b>${SVG_CHEV}</button><div class="ddm" role="listbox" aria-label="${p.label}" hidden>${p.opts.map(o=>`<button type="button" role="option" data-p="${p.k}" data-v="${o}" aria-selected="${sel[p.k]==o}">${cap(o)}${SVG_CHECK}</button>`).join("")}</div></div>`).join("")}</div>
  <div class="pr" id="stbar"><div class="zoom" role="group" aria-label="Zoom" title="Zoom: 100% is the real size"><svg class="zi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><button type="button" data-zs="-1" aria-label="Zoom out"${zi<=0?" disabled":""}>−</button><span title="${ZOOM==1?"Real size":"Zoomed in"}">${ZOOM*100}%</span><button type="button" data-zs="1" aria-label="Zoom in"${zi>=ZOOMS.length-1?" disabled":""}>+</button></div><button type="button" class="gbtn" data-gt aria-pressed="${GUIDE}" title="${GUIDE?"Hide the numbers and marks":"Show the numbers and marks"}">${GUIDE?SVG_EYE:SVG_EYEOFF}<span>Guide</span></button></div>`}
 const closeMenus=()=>document.querySelectorAll("#props .ddm").forEach(m=>{m.hidden=true;m.previousElementSibling.setAttribute("aria-expanded","false")});
@@ -72,24 +105,27 @@ document.addEventListener("click",e=>{if(!e.target.closest("#props .dd"))closeMe
 document.addEventListener("keydown",e=>{if(e.key=="Escape")closeMenus()});
 
 /* ---- the stage ---- */
-function drawStage(){const pg=PAGES[cur];if(pg.kind=="doc")return;const st=$("stage"),th=mode()?"dark":"light";
+function drawStage(){const pg=PAGES[cur];if(pg.kind=="doc"||!$("stage"))return;const st=$("stage"),th=mode()?"dark":"light";
  const on=onPage0();
- st.innerHTML=`<div class="st-ui ui ${on?th+" onpage":th}${pg.base?" base":""}" id="stui"${on?` style="background:var(${vn(on)})"`:""}><div class="st-z" id="stz">${pg.render(sel)}</div></div><svg class="st-ln" id="stln" aria-hidden="true"></svg><div class="st-ov" id="stov"></div>${on?`<span class="st-on">On <code>${on}</code> · fixed tokens, the same in both themes</span>`:""}`;
+ st.innerHTML=`<div class="st-ui ui ${on?th+" onpage":th}${pg.base?" base":""}" id="stui"${on?` style="--tile:var(${vn(on)})"`:""}><div class="st-z" id="stz">${pg.render(sel)}</div></div><svg class="st-ln" id="stln" aria-hidden="true"></svg><div class="st-ov" id="stov"></div>${on?`<span class="st-on">On <code>${on}</code> · fixed tokens</span>`:""}`;
  $("legend").hidden=false;$("legend").innerHTML="";st.classList.toggle("noguide",!GUIDE);
- const z0=$("stz"),root=z0.querySelector("[data-c]"),box=(root.parentElement==z0?root:z0.firstElementChild).getBoundingClientRect(),W=st.clientWidth;
+ const z0=$("stz"),root=z0.querySelector("[data-c]");
+ /* THE CANVAS. The stage is a quiet gray canvas with a dot grid (storybook chrome, not a token of the product), so every part shows its edges.
+    A part is drawn on a tile in the real page color (surface.base, or the color the page names with "on"): that is where it lives in the app.
+    Only a part whose own fill is the full page color (a bar that belongs to the page, like a top bar) sits straight on the canvas, as a band: on a page tile it could not be seen. */
+ {const f=((root.dataset.t||"").split("|").find(x=>x.startsWith("Fill: "))||"").slice(6);$("stui").classList.toggle("st-bare",!on&&!!f&&!/ at \d+%$/.test(f)&&!opOf(f)&&semOf(f)=="surface.base")}
+ const band=$("stui").classList.contains("st-bare"),box=(root.parentElement==z0?root:z0.firstElementChild).getBoundingClientRect(),W=st.clientWidth;
  /* a strip (much wider than tall) or a big part gets its labels in rows above and below, so no line runs through its text. A small part gets two columns, left and right. */
  const big=box.width>W*.42,strip=box.width>box.height*3.2;BIG=big;$("stui").classList.add("wide");
- Z=Math.min(ZOOM,(W-48)/box.width);z0.style.zoom=Z;
+ Z=Math.min(ZOOM,(W-48-(band?0:56))/box.width);z0.style.zoom=Z;
  $("modenote").textContent=pg.notes[insp]||"";NEED={T:0,B:0};annotate();
- {$("stui").style.paddingTop=Math.max(64,NEED.T+12)+"px";$("stui").style.paddingBottom=Math.max(64,NEED.B+12)+"px";annotate()}
- const names=[...new Set([...root.querySelectorAll("[data-c]")].map(e=>e.dataset.c))],TI=TITLES();$("made").hidden=$("madeof").hidden=$("madenote").hidden=!names.length;
- $("madenote").textContent=names.length?"The parts inside this one. Each has its own page with its own tokens.":"";
- $("madeof").innerHTML=names.map(n=>TI[n]&&TI[n]!=cur?`<button type="button" data-go="${TI[n]}">${n}</button>`:`<span>${n}</span>`).join("")}
+  {$("stui").style.paddingTop=Math.max(64,NEED.T+12)+"px";$("stui").style.paddingBottom=Math.max(64,NEED.B+12)+"px";annotate()}
+}
 /* One style for every part: a numbered pin on each place, and the legend under the part. The same token in several places has one row and one number. */
 const place=(items,rr,W,under,over="")=>{const ov=$("stov");items.forEach(it=>{if(!it.tg)it.tg=[it]});ov.innerHTML=under+over;
  $("legend").innerHTML=`<h4>Tokens on this part</h4>`+items.map((it,n)=>`<div class="lg" data-ks="${it.k}"><em class="pn">${n+1}</em>${it.html}</div>`).join("");
  items.forEach(it=>it.tg.forEach(t=>{if(t.box)ov.insertAdjacentHTML("beforeend",`<span class="hlbox" data-k="${it.k}" style="left:${r1(t.box.x-2)}px;top:${r1(t.box.y-2)}px;width:${r1(t.box.w+4)}px;height:${r1(t.box.h+4)}px"></span>`)}));
- const outside=SMALL(rr),used=[],hit=(x,y)=>AVOID.some(r=>x+8>r.x&&x-8<r.x+r.w&&y+8>r.y&&y-8<r.y+r.h)||used.some(u=>Math.abs(u[0]-x)<15&&Math.abs(u[1]-y)<15);let ln="";
+ const outside=SMALL(rr),used=NTAGS.flatMap(r=>{const a=[];for(let x=r.x+8;x<r.x+r.w+8;x+=16)a.push([x,r.y+r.h/2]);return a}),hit=(x,y)=>AVOID.some(r=>x+8>r.x&&x-8<r.x+r.w&&y+8>r.y&&y-8<r.y+r.h)||used.some(u=>Math.abs(u[0]-x)<15&&Math.abs(u[1]-y)<15);let ln="";
  /* one pin per token, on its first place; hovering its legend row lights every place it is used */
  items.forEach((it,n)=>it.tg.slice(0,1).forEach(t=>{let px,py;
   if(outside){const b=t.box||{x:t.tx,y:t.top,w:0,h:t.bot-t.top},ds=[["T",b.y-rr.y],["B",rr.y+rr.h-(b.y+b.h)],["L",b.x-rr.x],["R",rr.x+rr.w-(b.x+b.w)]].sort((a,c)=>a[1]-c[1]),sd=ds[0][0];let dx,dy;
@@ -99,17 +135,29 @@ const place=(items,rr,W,under,over="")=>{const ov=$("stov");items.forEach(it=>{i
   else{const base=[t.px!=null?t.px:t.tx,t.py!=null?t.py:t.top],cs=[base,...(t.alt||[])];[px,py]=cs.find(([x,y])=>!hit(x,y))||base}
   used.push([px,py]);ov.insertAdjacentHTML("beforeend",`<span class="pin" data-k="${it.k}" style="left:${r1(px-7)}px;top:${r1(py-7)}px">${n+1}</span>`)}));
  return ln};
-function annotate(){const st=$("stage"),root=st.querySelector(".st-z [data-c]");if(!root)return;const S0=st.getBoundingClientRect(),W=st.clientWidth,pg=PAGES[cur],onp=onPage0(),m=mode();
+function annotate(){const st=$("stage"),root=st&&st.querySelector(".st-z [data-c]");if(!root)return;const S0=st.getBoundingClientRect(),W=st.clientWidth,pg=PAGES[cur],onp=onPage0(),m=mode();
  const R=r=>({x:r.left-S0.left+st.scrollLeft,y:r.top-S0.top,w:r.width,h:r.height}),RB=el=>R(el.getBoundingClientRect());
- /* "this part only": marks for the part's own level. A part inside it is a named box you can open; its tokens are on its own page. */
- const deep=!pg.props.some(p=>p.k=="depth")||sel.depth=="with inner parts",all=[root,...root.querySelectorAll("*")],els=deep?all:all.filter(e=>e.closest("[data-c]")==root),TI=TITLES();
- const rr0=RB(root),nests=deep?"":all.filter(e=>e!=root&&e.dataset.c&&e.parentElement.closest("[data-c]")==root).map(e=>{const b=RB(e),nm=e.dataset.c,link=TI[nm]&&TI[nm]!=cur,fits=!(rr0.h<48||(Z<1.6&&rr0.w<420))&&b.w>=Math.max(60,nm.length*5.6+12)&&b.h>=16;return `<span class="nest${link?" go":""}"${link?` data-go="${TI[nm]}"`:""} title="${nm}${link?": open its page":""}" style="left:${b.x-1}px;top:${b.y-1}px;width:${b.w+2}px;height:${b.h+2}px">${fits?`<b>${nm}</b>`:""}</span>`}).join("");
+ /* THIS PART ONLY. The pointers, the panel and the tables show the part's own tokens: those on the elements that are not inside a smaller real part.
+    A real part inside it (an element with its own data-c) is one thing: a dashed outline and a tag with its name, and no numbered pointer. Its tokens are on its own page; a click opens it.
+    The same part several times in a row (three Action pills, a stack of avatars) is one outline, with the count. A draft piece (no data-c) is the part's own content. */
+ const all=[root,...root.querySelectorAll("*")],FO=inFocus(root),els=all.filter(e=>e.closest("[data-c]")==root&&FO(e)),TI=TITLES(),inner=innerParts(root).filter(e=>{const b=e.getBoundingClientRect();return b.width>1&&b.height>1}),NT=[];
  const rr=RB(root);let ln="",head=[],rows=[];RK=[];
  const txtRect=el=>{const tn=ownText(el);if(!tn)return null;const g=document.createRange();g.selectNodeContents(tn);return R(g.getBoundingClientRect())};
  AVOID=all.map(e=>e.namespaceURI=="http://www.w3.org/1999/xhtml"?txtRect(e):null).filter(Boolean);
+ const runs=[];inner.forEach(e=>{const l=runs[runs.length-1];if(l&&l.nm==e.dataset.c&&l.els[l.els.length-1].nextElementSibling==e)l.els.push(e);else runs.push({nm:e.dataset.c,els:[e]})});
+ runs.forEach(u=>{const bs=u.els.map(RB),x=Math.min(...bs.map(b=>b.x)),y=Math.min(...bs.map(b=>b.y));u.b={x,y,w:Math.max(...bs.map(b=>b.x+b.w))-x,h:Math.max(...bs.map(b=>b.y+b.h))-y}});
+ const hitR=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h,tagged=new Set();
+ const nests=runs.map(u=>{const b=u.b,nm=u.nm,n=u.els.length,link=TI[nm]&&TI[nm]!=cur,w=nm.length*6.2+(n>1?38:22),h=16;let tag="";
+  /* the name tag sits above the outline. When words, another part or another tag are in the way: at the other end, under it, or inside a big part.
+     Every kind of part has a tag once; the same kind again, somewhere else, gets one only when there is free room and it is not tiny (32 wide or more). */
+  let cs=[["",b.x-1,b.y-1-h],["r",b.x+b.w+1-w,b.y-1-h],["u",b.x-1,b.y+b.h+1],["u r",b.x+b.w+1-w,b.y+b.h+1],["in",b.x-1,b.y-1]];if(b.x+w>rr.x+rr.w+2)cs=[cs[1],cs[0],cs[3],cs[2],cs[4]];
+  const free=([c,x,y])=>{const t={x,y,w,h};return x>=2&&x+w<=W-2&&!AVOID.some(a=>hitR(t,a))&&!NT.some(a=>hitR(t,a))&&!runs.some(o=>o!=u&&hitR(t,o.b))&&(c!="in"||(b.w>w+24&&b.h>44))},at=cs.find(free);
+  if(!tagged.has(nm)||(at&&b.w>=32)){const [c,x,y]=at||cs[0];tagged.add(nm);NT.push({x,y,w,h});tag=`<b${c?` class="${c}"`:""}>${esc(nm)}${n>1?`<i>×${n}</i>`:""}</b>`}
+  return `<span class="nest${link?" go":""}"${link?` data-go="${TI[nm]}"`:""} data-part="${esc(nm)}" title="${esc(nm)}${n>1?" ×"+n:""}${link?": open its page":""}" style="left:${r1(b.x-1)}px;top:${r1(b.y-1)}px;width:${r1(b.w+2)}px;height:${r1(b.h+2)}px">${tag}</span>`}).join("");
+ AVOID=AVOID.concat(NT);NTAGS=NT;
  const edge=(b,dy=.5)=>sd=>[sd=="L"?b.x:b.x+b.w,b.y+b.h*dy],boxed=(it,b)=>Object.assign(it,{tx:it.tx==null?b.x+b.w/2:it.tx,top:b.y,bot:b.y+b.h});
  const bside=el=>{const cs=getComputedStyle(el);for(const s of ["Bottom","Top","Left","Right"])if(parseFloat(cs["border"+s+"Width"])>0)return s;return "Top"};
- if(insp=="color"){const G=new Map();head=["Part","What","Token","Light","Dark"];
+ if(insp=="color"){const G=new Map();head=["Part","What","Token",...THI.map(thCol)];
   for(const el of els)for(const l of (el.dataset.t||"").split("|").filter(Boolean)){const [role,rest]=l.split(": ");if(/ (hovered|pressed)$/.test(role)||/^Image/.test(l))continue;const tok=rest.replace(/ at \d+%$/,""),op=(/ at (\d+)%$/.exec(rest)||[])[1],sw=i=>op?`color-mix(in srgb,${swatch(tok,i)} ${op}%,transparent)`:swatch(tok,i),r=RB(el);let t,vs,more=[],nameEl=el;
    if(role=="Text"){const mk=tr=>({cx:tr.x+tr.w/2,cy:tr.y+tr.h/2,tx:tr.x+tr.w/2,top:tr.y-1,bot:tr.y+tr.h+1,box:{x:tr.x-3,y:tr.y-2,w:tr.w+6,h:tr.h+4},px:tr.x-13,py:tr.y+tr.h/2,alt:[[tr.x+7,tr.y-10],[tr.x+tr.w+11,tr.y+tr.h/2],[tr.x+7,tr.y+tr.h+10]],pt:edge({x:tr.x-3,y:tr.y,w:tr.w+6,h:tr.h})});
     /* no words of its own: the color is passed down, so the mark goes on the texts inside that take it */
@@ -121,7 +169,7 @@ function annotate(){const st=$("stage"),root=st.querySelector(".st-z [data-c]");
    else{t={box:r,cx:r.x+r.w/2,cy:r.y+r.h+1,tx:r.x+Math.min(r.w*.14,60),top:r.y+3,bot:r.y+r.h-3,px:r.x+Math.min(12,r.w/2),py:r.y+r.h-Math.min(10,r.h/2),alt:[[r.x+r.w-Math.min(12,r.w/2),r.y+r.h-Math.min(10,r.h/2)],[r.x+Math.min(12,r.w/2),r.y+Math.min(10,r.h/2)]],pt:side=>[side=="L"?r.x+Math.min(5*Z,r.w*.25):r.x+r.w-Math.min(5*Z,r.w*.25),r.y+r.h-Math.min(4*Z,r.h*.3)]};vs="B"
     const cq=cutPts(getComputedStyle(el).clipPath,r,Z);if(cq){const fits=([x,y])=>[[0,0],[8,0],[-8,0],[0,8],[0,-8]].every(([dx,dy])=>inPoly(cq,x+dx,y+dy)),cc=[[t.px,t.py],...t.alt].filter(fits);if(cc.length){[t.px,t.py]=cc[0];t.alt=cc.slice(1)}}}
    /* the same token in the same job: one label, a line to each place it is used */
-   const key=role+"|"+rest;if(!G.has(key))G.set(key,{k:G.size,vs,tg:[],parts:[],html:`<i style="background:${sw(m)}"></i><span><small>${role}${op?` · at ${op}% opacity`:""}</small><b>${tok}</b></span>`,row:[role,`<code>${tok}</code>${op?` at ${op}%`:""}`,`<i class="sw" style="background:${sw(0)}"></i>${chain(tok,0)}`,`<i class="sw" style="background:${sw(1)}"></i>${chain(tok,1)}`]});
+   const key=role+"|"+rest;if(!G.has(key))G.set(key,{k:G.size,vs,tg:[],parts:[],html:`<i style="background:${sw(m)}"></i><span><small>${role}${op?` · at ${op}% opacity`:""}</small><b>${tok}</b></span>`,row:[role,`<code>${tok}</code>${op?` at ${op}%`:""}`,...THI.map(i=>`<i class="sw" style="background:${sw(i)}"></i>${chain(tok,i)}`)]});
    const gi=G.get(key);if(gi.tg.length<5)gi.tg.push(t);const pn=partName(nameEl,root,1);if(!gi.parts.includes(pn))gi.parts.push(pn);
    more.forEach(k=>{const tr=txtRect(k);if(gi.tg.length<5)gi.tg.push({cx:tr.x+tr.w/2,cy:tr.y+tr.h/2,tx:tr.x+tr.w/2,top:tr.y-1,bot:tr.y+tr.h+1,box:{x:tr.x-3,y:tr.y-2,w:tr.w+6,h:tr.h+4},px:tr.x-13,py:tr.y+tr.h/2,pt:edge({x:tr.x-3,y:tr.y,w:tr.w+6,h:tr.h})});const p2=partName(k,root,1);if(!gi.parts.includes(p2))gi.parts.push(p2)})}
   const items=[...G.values()];items.forEach(gi=>rows.push([gi.parts.slice(0,4).join(", ")+(gi.parts.length>4?` and ${gi.parts.length-4} more`:""),...gi.row]));
@@ -167,7 +215,7 @@ function annotate(){const st=$("stage"),root=st.querySelector(".st-z [data-c]");
    ln=place([...g.values()].map(e=>({k:e.k,html:`<i class="band ${e.x.kind}"></i><span><small>${[...e.wh].join(", ")}</small><b>${e.x.tok}</b></span><em>${r1(e.x.px)} px</em>`,tg:e.tg})),rr,W,boxes,nests);
    $("stov").querySelectorAll(".pin").forEach(p=>{const e=[...g.values()].find(v=>String(v.k)==p.dataset.k);if(e){const ks=SP.map((x,i)=>x.kind+"|"+x.tok==e.x.kind+"|"+e.x.tok?i:-1).filter(i=>i>=0);p.dataset.k=e.k}});
    $("legend").querySelectorAll(".lg").forEach(r=>{const e=[...g.values()].find(v=>String(v.k)==r.dataset.ks);if(e)r.dataset.ks=SP.map((x,i)=>x.kind+"|"+x.tok==e.x.kind+"|"+e.x.tok?i:-1).filter(i=>i>=0).join(" ")})}
-  else {$("stov").innerHTML=boxes+nests+L.map(({s,k})=>`<span class="chip sp in" data-k="${k}" style="visibility:hidden">${chipHtml(s)}</span>`).join("");const placed=[];
+  else {$("stov").innerHTML=boxes+nests+L.map(({s,k})=>`<span class="chip sp in" data-k="${k}" style="visibility:hidden">${chipHtml(s)}</span>`).join("");const placed=NT.map(t=>({...t}));
    /* the words of the part: a label may sit on its band, but not on top of text */
    const TR=all.map(e=>e.namespaceURI=="http://www.w3.org/1999/xhtml"?txtRect(e):null).filter(Boolean);
    L.forEach(({s,k})=>{const c=$("stov").querySelector(`.chip[data-k="${k}"]`),cw=c.offsetWidth,ch=c.offsetHeight,hz=s.w>=s.h&&s.w>=cw-2,cx=s.x+s.w/2,cands=[];
@@ -183,27 +231,72 @@ function annotate(){const st=$("stage"),root=st.querySelector(".st-z [data-c]");
   if(!SMALL(rr)){const g=new Map();SP.forEach((x,k)=>{const key=x.kind+"|"+x.tok;if(!g.has(key))g.set(key,{x,ks:[],wh:new Set()});const e=g.get(key);e.ks.push(k);e.wh.add(spWhere(x))});
   $("legend").innerHTML=`<h4>Spacing on this part</h4>`+[...g.values()].map(e=>`<div class="lg" data-ks="${e.ks.join(" ")}"><i class="band ${e.x.kind}"></i><span><small>${[...e.wh].join(", ")}</small><b>${e.x.tok}</b></span><em>${r1(e.x.px)} px</em></div>`).join("")}}
  
- if(!$("legend").querySelector(".lg"))$("legend").innerHTML=`<h4>Tokens on this part</h4><p class="lgempty">${deep?"This view has no tokens on this part.":"This part has no "+({color:"colors",spacing:"spacing",type:"text styles",radius:"corners"}[insp])+" of its own: they belong to the parts inside. Choose “Show: With inner parts” to see them."}</p>`;
+ if(!$("legend").querySelector(".lg"))$("legend").innerHTML=`<h4>Tokens on this part</h4><p class="lgempty">${inner.length?"This part has no "+({color:"colors",spacing:"spacing",type:"text styles",radius:"corners"}[insp])+" of its own here. The parts inside have their own pages.":"This view has no tokens on this part."}</p>`;
  $("stln").innerHTML=ln;
- $("ttable").innerHTML=rows.length?`<table class="tt"><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map((r,k)=>`<tr data-ks="${(RK[k]||[k]).join(" ")}">${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`:`<div class="empty">${deep?"This variant":"This part, at its own level,"} uses no ${insp=="type"?"text style":insp} tokens.${deep?"":" Choose “with inner parts” to see the parts inside."}</div>`;
+ $("ttable").innerHTML=rows.length?`<table class="tt"><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map((r,k)=>`<tr data-ks="${(RK[k]||[k]).join(" ")}">${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`:`<div class="empty">This part uses no ${insp=="type"?"text style":insp} tokens of its own.</div>`;
  const sr=st.getBoundingClientRect(),cut=[...$("stov").querySelectorAll(".chip")].filter(c=>{const b=c.getBoundingClientRect();return b.left<sr.left-1||b.right>sr.right+1||b.top<sr.top-1||b.bottom>sr.bottom+1}).length;
  const cr=[...$("stov").querySelectorAll(".chip")].map(c=>c.getBoundingClientRect());let olap=0;for(let i=0;i<cr.length;i++)for(let j=i+1;j<cr.length;j++){const a=cr[i],b=cr[j];if(a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1)olap++}
  window.__sb={page:cur,insp,wide:WIDE,big:BIG,overlaps:olap,z:r1(Z),marks:$("stov").querySelectorAll(".band,.mark,.chip").length,nests:$("stov").querySelectorAll(".nest").length,rows:rows.length,cutLabels:cut,bad:[...BAD]}}
-function drawStates(){const pg=PAGES[cur];if(!pg.states)return;const pick=st=>{const d=document.createElement("div");d.innerHTML=pg.render({...sel,state:st});const got={};d.querySelectorAll("[data-t]").forEach(el=>el.dataset.t.split("|").filter(Boolean).forEach(l=>{const [role,rest]=l.split(": ");if(/^Image/.test(l))return;const g=got[role]=got[role]||[];if(!g.includes(rest)&&g.length<3)g.push(rest)}));return got};
- const cols=["Fill","Border","Focus ring","Text","Icon"],data=pg.states.map(s=>[s,pick(s)]),use=cols.filter(c=>data.some(d=>d[1][c])),m=mode(),cell=x=>{const tok=x.replace(/ at \d+%$/,""),op=(/ at (\d+)%$/.exec(x)||[])[1],bg=op?`color-mix(in srgb,${swatch(tok,m)} ${op}%,transparent)`:swatch(tok,m);return `<i class="sw" style="background:${bg}"></i><code>${tok}</code>${op?` at ${op}%`:""}`};
- $("stable").innerHTML=`<table class="tt"><thead><tr><th>State</th>${use.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${data.map(([s,g])=>`<tr><td>${s}</td>${use.map(c=>g[c]?`<td>${g[c].map(cell).join("<br>")}</td>`:`<td>none</td>`).join("")}</tr>`).join("")}</tbody></table>`}
+/* ---- the variants of a part and their tokens, read from the part itself ----
+   Every combination of the options of the page (pg.props) is drawn off screen, and the part's own tokens are read from what is drawn: colors from data-t, the same way the panel reads them,
+   and spacing and size tokens from the styles (numTok). Only the part's own tokens count, not those of smaller parts inside it.
+   A VARIANT IS A REAL KIND OR A STATE OF THE PART. It is the first option of the page (not "state") that changes the color tokens. A part where no option does so has one look.
+   An option that only picks an item (which tab is active) or changes the sample content (with a button, two pictures) is marked sample:1 in the page: it stays a picker,
+   and never makes blocks or rows. An option with when:[...] belongs to those variants only: the other blocks do not show its picker.
+   For every variant: the states it has (a state is left out when the part draws nothing else for it than for the first state), one full row of color tokens per state,
+   one more row for another option that changes a token ("Look stacked"), and the other tokens the variant uses in any of its states and sizes.
+   miss: the part's own color tokens that no option of the page shows (used only in the CSS, or by a state the page has no option for). */
+const TOKROLES=["Fill","Border","Line","Focus ring","Text","Icon"];
+function variantsOf(pg){const props=pg.props||[],pre=Object.keys(COMPINFO).find(k=>COMPINFO[k][0]==pg.title),own=k=>!!pre&&k.startsWith(pre+".");
+ let combos=[{}];props.forEach(p=>{combos=combos.flatMap(c=>p.opts.map(o=>({...c,[p.k]:o})))});combos=combos.slice(0,800);
+ const html=c=>{try{return pg.render(c)}catch(e){return ""}};
+ const read=c=>{const d=document.createElement("div");d.className="ui";d.innerHTML=html(c);
+  let roots=[...d.querySelectorAll("[data-c]")].filter(r=>r.dataset.c==pg.title);if(!roots.length)roots=[d.querySelector("[data-c]")].filter(Boolean);const got={},num=[],uses=[];
+  roots.forEach(root=>innerParts(root).forEach(e=>{if(!uses.includes(e.dataset.c))uses.push(e.dataset.c)}));
+  roots.forEach(root=>{const f=inFocus(root);[root,...root.querySelectorAll("*")].filter(x=>x.closest("[data-c]")==root&&f(x)).forEach(el=>{(el.dataset&&el.dataset.t||"").split("|").filter(Boolean).forEach(l=>{const [role,rest]=l.split(": ");if(/^Image/.test(l)||!rest)return;const g=got[role]=got[role]||[];if(!g.includes(rest))g.push(rest)});
+   numTok(el).forEach(r=>{if((CSP[r[1]]||SIZES[r[1]])&&own(r[1])&&!num.includes(r[1]))num.push(r[1])});
+   ((el.getAttribute("style")||"").match(/var\(--(?:gradient|shadow)-[\w-]+\)/g)||[]).forEach(v=>{const n=dotn(v.slice(6,-1));if(!num.includes(n))num.push(n)})})});
+  return {got,num,uses,sig:[...new Set(Object.values(got).flat())].sort().join(" ")}};
+ const data=combos.map(c=>[c,read(c)]);
+ const rel=props.filter(p=>{const m=new Map();return data.some(([c,r])=>{const k=props.filter(q=>q!=p).map(q=>c[q.k]).join("|");if(!m.has(k)){m.set(k,r.sig);return false}return m.get(k)!=r.sig})});
+ const stP=props.find(p=>p.k=="state")||null,vaP=rel.find(p=>p!=stP&&!p.sample)||null,others=rel.filter(p=>p!=stP&&p!=vaP&&!p.sample),first=Object.fromEntries(props.map(p=>[p.k,p.opts[0]])),st0=stP?{[stP.k]:stP.opts[0]}:{};
+ /* the tokens of one row: every place where a combination with these options puts a token (the options that change nothing are all taken together) */
+ const rowOf=fix=>{const got={};data.forEach(([c,r])=>{if(Object.keys(fix).every(k=>c[k]==fix[k]))for(const role in r.got)r.got[role].forEach(x=>{const a=got[role]=got[role]||[];if(!a.includes(x))a.push(x)})});return {got,sig:[...new Set(Object.values(got).flat())].sort().join(" ")}};
+ const list=(vaP?vaP.opts:[null]).map(v=>{const base={...Object.fromEntries(others.map(p=>[p.k,p.opts[0]])),...(vaP?{[vaP.k]:v}:{})},x={v:vaP?v:pg.title,states:null,rows:[],gap:[],other:[],uses:[]},add=(name,pick)=>x.rows.push({name,pick,got:rowOf(pick).got});
+  if(stP){const h0=html({...first,...base,...st0});x.states=[];stP.opts.forEach((s,i)=>{const pick={...base,[stP.k]:s};if(i==0||html({...first,...pick})!=h0){x.states.push(s);add(cap(s),pick)}else x.gap.push(s)})}
+  else add(cap(x.v),base);
+  others.forEach(p=>p.opts.slice(1).forEach(o=>{const pick={...base,[p.k]:o,...st0};if(rowOf(pick).sig!=rowOf({...base,...st0}).sig)add(p.label+" "+o,pick)}));
+  data.forEach(([c,r])=>{if(!vaP||c[vaP.k]==v){r.num.forEach(n=>{if(!x.other.includes(n))x.other.push(n)});r.uses.forEach(n=>{if(!x.uses.includes(n))x.uses.push(n)})}});return x});
+ /* safety net: a token that only shows in a combination no row has drawn gets one more row in its variant */
+ {const have=new Set(list.flatMap(x=>x.rows.flatMap(r=>Object.values(r.got).flat())));
+  data.forEach(([c,r])=>{const t=Object.values(r.got).flat();if(t.some(k=>!have.has(k))){t.forEach(k=>have.add(k));const x=list[vaP?vaP.opts.indexOf(c[vaP.k]):0];x.rows.push({name:rel.filter(p=>p!=vaP).map(p=>c[p.k]).join(" · "),pick:Object.fromEntries(rel.map(p=>[p.k,c[p.k]])),got:r.got})}})}
+ const shown=new Set(list.flatMap(x=>x.rows.flatMap(r=>Object.values(r.got).flat().map(k=>k.replace(/ at \d+%$/,"")))));
+ const uses=[...new Set(list.flatMap(x=>x.uses))],usesDiffer=list.some(x=>[...x.uses].sort().join("|")!=[...uses].sort().join("|"));
+ return {uses,usesDiffer,k:vaP?vaP.k:null,stLabel:stP?stP.label:"Look",list,use:TOKROLES.filter(r=>list.some(x=>x.rows.some(w=>w.got[r]))),miss:Object.keys(COMP).filter(k=>own(k)&&!shown.has(k))}}
+/* the token tables of one variant: its color tokens, one full row per state, and under them its other tokens */
+function tokTables(V,x){const cell=k=>{const tok=k.replace(/ at \d+%$/,""),op=(/ at (\d+)%$/.exec(k)||[])[1],bg=i=>op?`color-mix(in srgb,${swatch(tok,i)} ${op}%,transparent)`:swatch(tok,i);return `<div class="at${THI.length>1?" two":""}">${THI.map(i=>`<i class="sw" style="background:${bg(i)}" title="${thName(i)}"></i>`).join("")}<code>${tok}</code>${op?` at ${op}%`:""}${THI.map(i=>`<small>${THI.length>1?thName(i)+": ":""}${chain(tok,i)}</small>`).join("")}</div>`};
+ const px=r=>(UPX[r]||r).replace("px"," px"),other=x.other.map(n=>CSP[n]?["Spacing",n,CSP[n],px(CSP[n])]:SIZES[n]?["Size",n,SIZES[n],px(SIZES[n])]:GRAD[n]?["Gradient",n,gradTxt(n),`<i class="sw" style="background:${gradHex(n,mode())}"></i>${GRAD[n].angle}°, from top to bottom`]:SHADOWS[n]?["Shadow",n,"a fixed value",SHADOWS[n].split(/,(?![^(]*\))/).length+" layers"]:null).filter(Boolean);
+ return `<div class="vtok">${V.use.length?`<div class="ttw"><table class="tt all"><thead><tr><th>${V.stLabel}</th>${V.use.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${x.rows.map(r=>`<tr data-pick="${encodeURIComponent(JSON.stringify(r.pick))}"><td class="w"><b>${esc(r.name)}</b></td>${V.use.map(c=>`<td>${r.got[c]?r.got[c].map(cell).join(""):`<span class="no">–</span>`}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:`<p class="sub">No color tokens of its own.</p>`}
+ ${x.gap.length?`<p class="sub vgap">No ${esc(x.gap.join(" or "))} look yet.</p>`:""}
+ ${other.length?`<div class="ttw"><table class="tt other"><thead><tr><th>Other tokens</th><th>Token</th><th>Points to</th><th>Value</th></tr></thead><tbody>${other.map(r=>`<tr><td>${r[0]}</td><td><code>${r[1]}</code></td><td><code>${r[2]}</code></td><td>${r[3]}</td></tr>`).join("")}</tbody></table></div>`:""}</div>`}
 
 /* ---- events ---- */
+/* a row of a token table: the State picker of the stage block above it takes that state (only that block) */
+$("main").addEventListener("click",e=>{const tr=e.target.closest(".vtok tr[data-pick]");if(!tr)return;const pick=JSON.parse(decodeURIComponent(tr.dataset.pick)),blk=tr.closest(".vblock"),f=blk&&blk.querySelector("iframe");
+ if(f)f.contentWindow.postMessage({sbPick:pick},"*");else{Object.assign(sel,pick);drawProps();drawStage()}});
+if(EMBED)addEventListener("message",e=>{const d=e.data;if(d&&d.sbPick&&e.source==parent){for(const k in d.sbPick)if(k in sel)sel[k]=d.sbPick[k];drawProps();drawStage()}});
+/* a frame of a variant says how high its block is: the frame takes that height */
+addEventListener("message",e=>{const d=e.data;if(d&&d.sbGo&&PAGES[d.sbGo]&&[...document.querySelectorAll("iframe.vfr")].some(f=>f.contentWindow==e.source)){go(d.sbGo);try{history.replaceState(null,"","#"+d.sbGo)}catch(x){}return}if(!d||d.sbFrame==null)return;const f=document.querySelector("#v-"+d.sbFrame+" iframe");if(f&&e.source==f.contentWindow)f.style.height=d.h+"px"});
 const setMode=m=>{const r=document.documentElement;r.dataset.mode=m;r.dataset.theme=m;document.querySelectorAll("#mode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m==m))};
 const go=id=>{if(!PAGES[id])return;cur=id;sel={};drawNav();drawPage();scrollTo(0,0)};
 $("mode").addEventListener("click",e=>{const b=e.target.closest("button[data-m]");if(!b)return;setMode(b.dataset.m);drawPage()});
 $("nav").addEventListener("click",e=>{const b=e.target.closest("button[data-go]");if(b){go(b.dataset.go);try{history.replaceState(null,"","#"+b.dataset.go)}catch(x){}}});
 $("toc").addEventListener("click",e=>{const b=e.target.closest("button[data-to]");if(b){const t=$(b.dataset.to);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})}});
-$("main").addEventListener("click",e=>{const gb=e.target.closest("[data-go]");if(gb){go(gb.dataset.go);try{history.replaceState(null,"","#"+gb.dataset.go)}catch(x){}return}const mt=e.target.closest("#mtabs button");if(mt){insp=mt.dataset.k;document.querySelectorAll("#mtabs button").forEach(b=>b.setAttribute("aria-pressed",b==mt));drawStage();return}
+$("main").addEventListener("click",e=>{const gb=e.target.closest("[data-go]");if(gb){if(EMBED){parent.postMessage({sbGo:gb.dataset.go},"*");return}go(gb.dataset.go);try{history.replaceState(null,"","#"+gb.dataset.go)}catch(x){}return}const mt=e.target.closest("#mtabs button");if(mt){insp=mt.dataset.k;document.querySelectorAll("#mtabs button").forEach(b=>b.setAttribute("aria-pressed",b==mt));drawStage();return}
  const db=e.target.closest("#props .ddb");if(db){const m=db.nextElementSibling,open=m.hidden;closeMenus();m.hidden=!open;db.setAttribute("aria-expanded",String(open));if(open){const c=m.querySelector('[aria-selected="true"]');if(c)c.focus()}return}
  const zb=e.target.closest("#stbar button[data-zs]");if(zb){const i=Math.max(0,Math.min(ZOOMS.length-1,ZOOMS.indexOf(ZOOM)+ +zb.dataset.zs));ZOOM=ZOOMS[i];drawProps();drawStage();return}
  const gd=e.target.closest("#stbar button[data-gt]");if(gd){GUIDE=!GUIDE;drawProps();$("stage").classList.toggle("noguide",!GUIDE);return}
- const pb=e.target.closest("#props button[data-v]");if(pb){sel[pb.dataset.p]=pb.dataset.v;drawProps();drawStage();drawStates()}});
+ const pb=e.target.closest("#props button[data-v]");if(pb){sel[pb.dataset.p]=pb.dataset.v;drawProps();drawStage()}});
 const unfocus=()=>{document.querySelectorAll(".lit").forEach(x=>x.classList.remove("lit"));document.querySelectorAll(".focus").forEach(x=>x.classList.remove("focus"));document.querySelectorAll("#stov .spot").forEach(x=>x.remove())};
 const spot=()=>{const st=$("stage"),ov=$("stov"),ui=$("stui");if(!st||!ov||!ui)return;const S0=st.getBoundingClientRect();
  const holes=[...ov.querySelectorAll(".hlbox.lit,.band.lit,.mark.lit")].map(e=>{const b=e.getBoundingClientRect();return [b.left-S0.left+st.scrollLeft,b.top-S0.top,b.width,b.height]}).filter(h=>h[2]>0&&h[3]>0);if(!holes.length)return;
@@ -220,8 +313,19 @@ $("main").addEventListener("mouseover",e=>{const row=e.target.closest("#ttable [
 let rsz;addEventListener("resize",()=>{clearTimeout(rsz);rsz=setTimeout(drawStage,120)});
 addEventListener("hashchange",()=>{const id=location.hash.slice(1).split("-")[0];if(PAGES[id]&&id!=cur)go(id)});
 /* start: dark, like the reference. A plain #name opens that page. Extra words (a mode, light, an option) are for pictures and tests. */
-{const HW=location.hash.slice(1).split("-");setMode(HW.includes("light")?"light":"dark");if(PAGES[HW[0]])cur=HW[0];const mo=MODES.find(x=>HW.includes(x[0]));if(mo)insp=mo[0];
+/* THEMES (core.js, from project.json "themes"): with one theme the page always starts in it, the Light / Dark switch is hidden, and every color table has one value column.
+   With both (the default) the page starts dark; "light" in the address starts it light. A variant frame takes the theme of the page around it. */
+if(ONE_THEME)$("mode").hidden=true;
+/* SET-UP NOT DONE: project.json without "setupDone": true means the tokens are still the template's placeholders. A slim note sits at the top. */
+if(PROJ_READ&&PROJ.setupDone!==true&&!EMBED)document.body.insertAdjacentHTML("afterbegin",'<div class="sb-setup" role="note">Placeholder tokens · set-up not done yet</div>');
+/* every menu item has a page, and every kit part has a menu item. This runs here, after every page file (it was in docs.js, before structure.js had made its page: "Token structure" was reported by mistake). */
+NAVS.forEach(([h,items])=>items.forEach(([n,id])=>{if(!id||!PAGES[id])BAD.add("menu item without a page: "+n);else if(PAGES[id].title!=n)BAD.add("menu name is not the page title: "+n)}));
+KIT.forEach(k=>{if(!NAVS.some(g=>g[1].some(it=>it[0]==k[0])))BAD.add("kit part without a page: "+k[0])});
+{const HW=location.hash.slice(1).split("-");setMode(ONE_THEME?THEMES[0]:EMBED&&EMBED.m?EMBED.m:HW.includes("light")?"light":"dark");if(PAGES[HW[0]])cur=HW[0];const mo=MODES.find(x=>HW.includes(x[0]));if(mo)insp=mo[0];
  if(HW.includes("noguide"))GUIDE=false;{const zz=HW.find(x=>/^z[124]$/.test(x));if(zz)ZOOM=+zz.slice(1)}
+ /* inside a frame: the page is the one variant. Its option is fixed and leaves the pickers, and State lists only the states this variant has. */
+ if(EMBED&&PAGES[EMBED.page]){cur=EMBED.page;const pg=PAGES[cur];PAGES[cur]={...pg,props:pg.props.filter(p=>p.k!=EMBED.k&&(!p.when||p.when.includes(EMBED.v))).map(p=>p.k=="state"&&EMBED.states?{...p,opts:EMBED.states}:p),render:p=>pg.render({[EMBED.k]:EMBED.v,...p})};   /* the variant is fixed */
+  document.documentElement.classList.add("sb-embed");new ResizeObserver(()=>parent.postMessage({sbFrame:EMBED.i,h:Math.ceil($("main").getBoundingClientRect().bottom)+2},"*")).observe($("main"))}
  (PAGES[cur].props||[]).forEach(p=>{const o=p.opts.find(x=>HW.includes(x.replace(/ /g,"_")));if(o)sel[p.k]=o});drawNav();drawPage();
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawStage);
  {const hk=HW.find(x=>/^hk\d+$/.test(x));if(hk)setTimeout(()=>{const r=document.querySelectorAll("#legend [data-ks]")[+hk.slice(2)-1];if(r)focusKeys(r.dataset.ks.split(" "))},300)}

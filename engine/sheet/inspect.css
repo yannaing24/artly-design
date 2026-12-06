@@ -47,3 +47,7 @@
 .pick{box-shadow:0 0 0 calc(3.5px*var(--iz,1)) #fff}
 .hov{box-shadow:0 0 0 calc(2px*var(--iz,1)) #fff}
 .ss-world:has(.dist i) .pick b{display:none}
+/* the notes of a screen in the panel */
+.insp .ins-notes{margin:0;padding-left:16px;display:flex;flex-direction:column;gap:6px;color:var(--fg)}
+.insp .ins-near span{font-size:12.5px;padding:4px 10px;border:1px dashed var(--faint);border-radius:6px;color:var(--dim)}
+.insp .chg{color:var(--accent)}

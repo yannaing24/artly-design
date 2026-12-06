@@ -13,7 +13,7 @@ const AREA={color:"Color",spacing:"Spacing",type:"Typography",radius:"Radius"};
 const vi=v=>VERSIONS.findIndex(x=>x[0]==v),ADDV={};for(const v in ADDED)ADDED[v].forEach(id=>ADDV[id]=v);
 const inView=id=>!ADDV[id]||vi(ADDV[id])>=vi(VIEW),partsIn=v=>Object.keys(ADDV).filter(id=>vi(ADDV[id])>=vi(v)).length;
 const vTag=(x,i)=>i==0?"Latest":x[2]=="hand-off"?"Hand-off":"";
-const chOf=id=>CHANGES.filter(c=>c.page==id&&c.v==VIEW);
+const chOf=id=>relOf(VIEW).filter(c=>c.page==id);
 /* the change log of one page: every version in which it changed, newest first. Its version number is the newest released one in that list.
    A version that is not in VERSIONS yet is work in review: it shows only when you look at the newest version. */
 const vCmp=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);return y[0]-x[0]||y[1]-x[1]||y[2]-x[2]};
@@ -33,13 +33,16 @@ PAGES.changes={kind:"doc",level:"Release",title:"Changes",get desc(){return "Onl
  const ord=c=>c.screen?2:PAGES[c.page].kind=="doc"?0:1;
  const row=c=>c.screen?(LINKS.sheet?`<a href="${sheetHref(c.screen)}" target="_blank" rel="noopener"><b class="nm">${c.screen}</b>${chLine(c)}<span class="goto">Open on the sheet ↗</span></a>`:`<div class="rl"><b class="nm">${c.screen}</b>${chLine(c)}</div>`)
   :`<button type="button" data-rg="${c.page}"${c.area?` data-area="${c.area}"`:""}><b class="nm">${PAGES[c.page].title}</b>${chLine(c)}<span class="goto">Open →</span></button>`;
- return VERSIONS.slice(vi(VIEW)).map(x=>{const i=vi(x[0]),list=CHANGES.filter(c=>c.v==x[0]).sort((a,b)=>ord(a)-ord(b));
+ /* work in review comes first: the notes of versions that are not released yet (only while you look at the newest version) */
+ const rev=VIEW==VERSIONS[0][0]?[...new Set(CHANGES.filter(relInReview).map(c=>c.v))].sort(vCmp).map(v=>{const list=CHANGES.filter(c=>c.v==v).sort((a,b)=>ord(a)-ord(b));
+  return `<h2 id="v${v.replace(/\./g,"")}">${v} <small class="vtag">In review</small></h2><p class="sub">${list.length} ${list.length==1?"change":"changes"} · not released yet</p><div class="relbox">${list.map(row).join("")}</div>`}).join(""):"";
+ return rev+VERSIONS.slice(vi(VIEW)).map(x=>{const i=vi(x[0]),list=CHANGES.filter(c=>c.v==x[0]).sort((a,b)=>ord(a)-ord(b));
   return `<h2 id="v${x[0].replace(/\./g,"")}">${fmtDate(x[1])}${vTag(x,i)?` <small class="vtag">${vTag(x,i)}</small>`:""}</h2><p class="sub">${list.length} ${list.length==1?"change":"changes"}${x[0]==VIEW?" · the version you are looking at":""}</p><div class="relbox">${list.map(row).join("")}</div>`}).join("")}};
 NAVS.unshift(["Release",[["Changes","changes"]]]);
 const NAVS_ALL=NAVS.map(([h,items])=>[h,items.slice()]);
 
 const _drawNav=drawNav;
-drawNav=function(){_drawNav();$("nav").querySelectorAll("button[data-go]").forEach(b=>b.insertAdjacentHTML("beforeend",b.dataset.go=="changes"?`<i class="rb rb-count">${CHANGES.filter(c=>c.v==VIEW).length}</i>`:relBadge(REL.story[b.dataset.go])));
+drawNav=function(){_drawNav();$("nav").querySelectorAll("button[data-go]").forEach(b=>b.insertAdjacentHTML("beforeend",b.dataset.go=="changes"?`<i class="rb rb-count">${relOf(VIEW).length}</i>`:relBadge(REL.story[b.dataset.go])));
  $("nav").insertAdjacentHTML("afterbegin",`<div class="ng"><h4>Workbench</h4>${LINKS.sheet?`<a class="navlink" href="${sheetHref()}" target="_blank" rel="noopener">Screen sheet<span>↗</span></a>`:""}</div>`)};
 const _annotate=annotate;
 annotate=function(){_annotate();const list=chOf(cur).filter(c=>c.area==insp);if(list.length&&$("ttable"))markRows($("ttable"),list,false)};
@@ -48,10 +51,15 @@ drawPage=function(){if(!inView(cur)){cur="changes";drawNav()}
  _drawPage();const pg=PAGES[cur],list=chOf(cur),lede=$("main").querySelector(".lede");
  if(VIEW!=VERSIONS[0][0]){const x=VERSIONS[vi(VIEW)];$("main").insertAdjacentHTML("afterbegin",`<div class="oldbar"><span>You are looking at <b>${fmtDate(x[1])}</b>, an old version with ${partsIn(VIEW)} parts.</span><button type="button" data-v="${VERSIONS[0][0]}">Go to the newest</button></div>`)}
  if(cur=="changes"){$("main").querySelector(".crumb").textContent="Release";return}
+ /* the badge of the page (New or Changed) also sits beside its title */
+ {const h1=$("main").querySelector("h1");if(h1&&REL.story[cur])h1.insertAdjacentHTML("beforeend"," "+relBadge(REL.story[cur]))}
  const log=logOf(cur),ver=verOf(cur);
  if(log.length&&lede)lede.insertAdjacentHTML("afterend",`<div class="relbox" id="relbox"><h4>Change log${ver?" · version "+ver:""}</h4>${log.map(([v,l])=>`<h5>${v}${vi(v)<0?` <small>In review · not released yet</small>`:` <small>${fmtDate(VERSIONS[vi(v)][1])}</small>`}</h5>`+l.map(c=>pg.kind!="doc"&&(c.area||c.variant)?`<button type="button"${c.area?` data-ra="${c.area}"`:""}${c.variant?` data-rv="${c.variant.split(" · ")[0].toLowerCase()}"`:""}>${chLine(c)}<span class="goto">Show ↓</span></button>`:`<div class="rl">${chLine(c)}</div>`).join("")).join("")}</div>`);
  if(pg.kind=="doc"){markRows($("main"),list,true);return}
- $("mtabs").querySelectorAll("button").forEach(b=>{const l=list.filter(c=>c.area==b.dataset.k);if(l.length)b.insertAdjacentHTML("beforeend",relBadge([l[0].kind,l[0].what]))});
+
+ if($("mtabs"))$("mtabs").querySelectorAll("button").forEach(b=>{const l=list.filter(c=>c.area==b.dataset.k);if(l.length)b.insertAdjacentHTML("beforeend",relBadge([l[0].kind,l[0].what]))});
+ /* inside the frame of one variant there is only the stage block */
+ if(EMBED)return;
  const ids=USES[pg.title]||[];
  $("main").insertAdjacentHTML("beforeend",`<h2 id="used">Used in screens</h2><p class="sub">${ids.length?"The screens that use this part. A click opens the screen sheet at that screen.":"No screen uses this part yet."}</p><div class="made">${ids.map(id=>LINKS.sheet?`<a href="${sheetHref(id)}" target="_blank" rel="noopener">${id}${relBadge(REL.screens[id])}</a>`:`<span>${id}</span>`).join("")}</div>`)};
 
@@ -67,7 +75,8 @@ document.addEventListener("keydown",e=>{if(e.key=="Escape"&&$("vddm")){$("vddm")
 /* routing: a row of the Changes page opens its page at the right tab; a line of "What changed" opens its tab */
 $("main").addEventListener("click",e=>{const g=e.target.closest("[data-rg]");if(g){if(g.dataset.area&&PAGES[g.dataset.rg].kind!="doc")insp=g.dataset.area;go(g.dataset.rg);try{history.replaceState(null,"","#"+g.dataset.rg)}catch(x){}return}
  const a=e.target.closest("[data-ra],[data-rv]");if(a){/* a log line: the preview switches to the variant of that line (the first one it names), then its tab opens */
-  const rv=a.dataset.rv,pr=rv&&(PAGES[cur].props||[]).find(x=>x.opts.includes(rv));if(pr){sel[pr.k]=rv;drawProps();drawStage();drawStates()}
-  const tb=a.dataset.ra&&$("mtabs").querySelector(`[data-k="${a.dataset.ra}"]`);if(tb)tb.click();if(tb||pr)$("inspect").scrollIntoView({behavior:"smooth",block:"start"})}});
+  const rv=a.dataset.rv,pr=rv&&(PAGES[cur].props||[]).find(x=>x.opts.includes(rv));const vb=pr&&[...document.querySelectorAll(".vblock")].find(x=>x.dataset.v==cap(rv));if(vb){vb.scrollIntoView({behavior:"smooth",block:"start"});return}   /* a page with variant blocks: go to that block */
+  if(pr&&$("props")){sel[pr.k]=rv;drawProps();drawStage()}
+  const tb=a.dataset.ra&&$("mtabs")&&$("mtabs").querySelector(`[data-k="${a.dataset.ra}"]`);if(tb)tb.click();if((tb||pr)&&$("inspect"))$("inspect").scrollIntoView({behavior:"smooth",block:"start"})}});
 if(location.hash.slice(1).split("-")[0]=="changes")cur="changes";
 drawVer();drawNav();drawPage();

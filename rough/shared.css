@@ -1,0 +1,43 @@
+/* One shared look for the rough screens. Plain colors on purpose: rough screens come BEFORE the tokens, and are only for picking a look.
+   Keep them quick: simple shapes, gray boxes for pictures, no art agents. When a look is picked, its colors go into the token set-up. */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--font:-apple-system,"SF Pro Text",system-ui,sans-serif;
+ --bg:#f6f6f7;--surface:#ffffff;--surface-2:#ececef;--line:#e2e2e6;
+ --text:#18181b;--text-2:#61616b;--text-3:#9a9aa3;
+ --accent:#4f46e5;--on-accent:#ffffff;--r:16px}
+/* Look B: the same screens, other colors (the canvas adds look=b to the address) */
+[data-look="b"]{--bg:#0f0f12;--surface:#1c1c21;--surface-2:#2a2a31;--line:#2a2a31;--text:#f4f4f5;--text-2:#a1a1aa;--text-3:#71717a;--accent:#22c55e;--on-accent:#0b0b0d;--r:22px}
+html,body{height:100%;background:var(--bg)}
+body{font:400 15px/21px var(--font);color:var(--text);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0}
+/* ---- the screen shell: 390 x 844 ---- */
+.screen{position:relative;width:390px;height:844px;margin:0 auto;background:var(--bg);overflow:hidden;display:flex;flex-direction:column}
+.screen::after{content:"";position:absolute;left:50%;bottom:8px;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--text);z-index:9}
+.scroll{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding:0 16px 120px}
+.statusbar{height:54px;flex:none;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 10px 38px;font:600 16px/20px var(--font)}
+.statusbar .sys{display:flex;gap:6px;align-items:center;height:20px}
+.topbar{height:52px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font:600 17px/22px var(--font)}
+.topbar .ic{width:28px;height:28px;border-radius:50%;background:var(--surface-2)}
+/* ---- simple blocks ---- */
+h1{font:700 28px/34px var(--font);margin:8px 0 16px}
+h3{font:600 13px/18px var(--font);color:var(--text-2);text-transform:uppercase;letter-spacing:.06em;margin:20px 0 8px}
+.chips{display:flex;gap:8px;margin-bottom:16px}
+.chip{padding:7px 14px;border-radius:99px;background:var(--surface-2);font-size:14px}
+.chip.on{background:var(--accent);color:var(--on-accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.pic{height:180px;border-radius:calc(var(--r) - 4px);background:var(--surface-2);margin-bottom:10px}
+.pic.tall{height:300px}
+.line{height:10px;border-radius:5px;background:var(--surface-2);margin:8px 0}
+.line.s{width:55%}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.dot{width:36px;height:36px;border-radius:50%;background:var(--surface-2);flex:none}
+.row .tx{flex:1}.row small{display:block;color:var(--text-3);font-size:13px}
+.toggle{width:44px;height:26px;border-radius:13px;background:var(--surface-2);position:relative}
+.toggle::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--surface)}
+.toggle.on{background:var(--accent)}.toggle.on::after{left:21px}
+.btn{display:block;width:100%;padding:14px;border-radius:calc(var(--r) - 2px);background:var(--accent);color:var(--on-accent);font-weight:600;text-align:center}
+/* ---- the nav bar at the bottom ---- */
+.nav{position:absolute;left:16px;right:16px;bottom:24px;height:64px;border-radius:32px;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;justify-content:space-around}
+.nav i{width:26px;height:26px;border-radius:8px;background:var(--surface-2)}
+.nav i.on{background:var(--accent)}

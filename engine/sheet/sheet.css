@@ -1,5 +1,6 @@
-/* Layout: a screen sheet, like a design canvas. Top bar, a page list at the left, and one big canvas you drag and zoom.
-   Each screen sits in a frame with its ID, status and developer notes. The page colors are the storybook's own. */
+/* Layout: a screen sheet, like a design canvas. Top bar, a list of features (with search) at the left, and one big canvas you drag and zoom.
+   On the canvas: one gray box per feature, one row per flow with arrows, branches under it, edge cases in a tinted area at the end of a row.
+   A screen has only a caption (ID, name, status); its notes show in the panel at the right when it is clicked. The page colors are the storybook's own. */
 :root{--bg:#0e0e10;--panel:#161618;--fg:#f4f4f5;--dim:#a1a1aa;--faint:#71717a;--line:#27272a;--inner:#1f1f23;--accent:#93c5fd;--ok:#86efac;--okbg:#14301f;--dot:#2a2a2e;--ff:Geist,system-ui,-apple-system,"Segoe UI",sans-serif;--fm:"Geist Mono",ui-monospace,Menlo,monospace;color-scheme:dark}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f4f4f5;--panel:#ffffff;--fg:#18181b;--dim:#52525b;--faint:#a1a1aa;--line:#e4e4e7;--inner:#f4f4f5;--accent:#1d4ed8;--ok:#15803d;--okbg:#dcfce7;--dot:#d4d4d8;color-scheme:light}}
 :root[data-theme="light"]{--bg:#f4f4f5;--panel:#ffffff;--fg:#18181b;--dim:#52525b;--faint:#a1a1aa;--line:#e4e4e7;--inner:#f4f4f5;--accent:#1d4ed8;--ok:#15803d;--okbg:#dcfce7;--dot:#d4d4d8;color-scheme:light}
@@ -27,9 +28,24 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ss-pages button{display:flex;justify-content:space-between;gap:8px;text-align:left;font-size:13.5px;font-weight:500;padding:7px 8px;border:0;border-radius:6px;background:none;color:var(--dim);cursor:pointer;white-space:nowrap}
 .ss-pages button em{font-style:normal;color:var(--faint);font-family:var(--fm);font-size:12px}
 .ss-pages button[aria-pressed="true"]{background:var(--inner);color:var(--fg)}
+/* search on top of the list: a field, and under it the screens that match */
+.ss-find{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.ss-find input{width:100%;font:500 13.5px var(--ff);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--inner);color:var(--fg);outline:0}
+.ss-find input:focus{border-color:var(--accent)}
+.ss-find input::placeholder{color:var(--faint)}
+.ss-found{display:flex;flex-direction:column;gap:2px}
+.ss-found[hidden]{display:none}
+.ss-found button{flex-direction:column;align-items:stretch;gap:1px;white-space:normal;padding:6px 8px}
+.ss-found button span{color:var(--fg);font-size:13px;line-height:1.35}
+.ss-found button code{font-family:var(--fm);font-size:12px;color:var(--accent);margin-right:6px}
+.ss-found button em{font-family:var(--ff);font-size:11.5px;color:var(--faint)}
+.ss-found button[aria-selected="true"]{background:var(--inner)}
+.ss-found p{margin:0;padding:6px 8px;font-size:12.5px;color:var(--dim)}
+/* the slim banner while set-up is not done ("setupDone" is not true in project.json) */
+.ss-setup{flex:none;padding:5px 16px;font-size:12.5px;font-weight:500;text-align:center;background:color-mix(in srgb,#f5b53d 22%,var(--panel));color:var(--fg);border-bottom:1px solid var(--line)}
 .ss-stage{flex:1;min-width:0;position:relative;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;background-color:var(--bg);background-image:radial-gradient(var(--dot) 1px,transparent 1.5px)}
 .ss-stage.drag{cursor:grabbing}
-.ss-world{position:absolute;left:0;top:0;transform-origin:0 0;width:max-content;padding:80px;display:grid;grid-template-columns:repeat(2,max-content);gap:120px 140px;align-items:start}
+.ss-world{position:absolute;left:0;top:0;transform-origin:0 0;width:max-content;padding:130px 90px 90px;display:flex;flex-direction:column;align-items:flex-start;gap:160px}
 .ss-zoom{position:absolute;right:max(12px,env(safe-area-inset-right,0px));bottom:12px;display:flex;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .ss-zoom button{font-size:14px;font-weight:500;min-width:34px;height:32px;padding:0 10px;border:0;background:none;color:var(--fg);cursor:pointer}
 .ss-zoom span{font-family:var(--fm);font-size:12px;color:var(--dim);min-width:46px;text-align:center}
@@ -40,25 +56,68 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
  .ss-pages small,.ss-pages button em,.ss-hint{display:none}
 }
 
-/* ---- on the canvas: a section per feature, a frame per screen ---- */
-.sec{display:flex;flex-direction:column;gap:28px}
-.sec>h2{margin:0;font-size:34px;font-weight:600;letter-spacing:-.01em;line-height:1.1}
-.sec>h2 small{display:block;font-size:16px;font-weight:400;color:var(--dim);letter-spacing:0;margin-top:6px}
-.frames{display:flex;gap:72px;align-items:flex-start}
-.frame{display:flex;flex-direction:column;gap:12px}
-.fh{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600}
-.fh code{font-family:var(--fm);font-size:13px;font-weight:500;color:var(--accent)}
-.fh .st{margin-left:auto;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--okbg);color:var(--ok)}
-.fb{display:flex;gap:16px;align-items:flex-start}
-.note{width:240px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;font-size:13px}
-.note h3{margin:0;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
-.note ul{margin:0;padding-left:16px;display:flex;flex-direction:column;gap:6px}
-.note .made{display:flex;flex-wrap:wrap;gap:4px}
-.note .made span{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--dim);background:var(--inner)}
-.note .kv{color:var(--dim)}.note .kv code{font-family:var(--fm);font-size:12px;color:var(--fg)}
+/* ---- on the canvas: one gray box per feature, its name tag on the top left edge. Classes start with fl- (flow), so they never meet a class of the app parts. ---- */
+.ss-world{--boxbg:color-mix(in srgb,var(--fg) 8%,var(--bg));--tint:color-mix(in srgb,#f5b53d 20%,var(--bg));--arw:color-mix(in srgb,var(--fg) 55%,var(--bg))}
+.fl-box{position:relative;border-radius:10px;background:var(--boxbg);padding:96px 56px 64px}
+.fl-tag{position:absolute;left:0;top:0;transform:translateY(-64%);margin:0;padding:8px 22px;font-size:40px;font-weight:700;line-height:1.2;letter-spacing:-.01em;white-space:nowrap;border-radius:14px;border:2px solid color-mix(in srgb,var(--fg) 34%,var(--bg));background:color-mix(in srgb,var(--fg) 12%,var(--bg));color:var(--fg)}
+.fl-box>.fl-sub{position:absolute;left:56px;top:38px;margin:0;font-size:18px;color:var(--dim);white-space:nowrap}
+.fl-in{display:flex;gap:90px;align-items:flex-start}
+/* a box that sits beside another box, to its right */
+.fl-side{display:flex;align-items:flex-start;gap:120px}
+/* one flow per row: a quiet title, then the screens from left to right */
+.fl-lines{display:flex;flex-direction:column;gap:80px}
+.fl-lines:empty{display:none}
+.fl-line>h3{margin:0 0 18px;font-size:22px;font-weight:600;line-height:1.2;color:var(--dim)}
+.fl-row{display:flex;align-items:flex-start}
+/* a screen: a caption of 28, a space of 12, then the phone (300 x 640). The middle of the phone is 360 from the top of the frame. */
+.frame{flex:none;width:300px;display:flex;flex-direction:column;gap:12px}
+.fh{height:28px;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;white-space:nowrap;cursor:pointer}
+.fh code{flex:none;font-family:var(--fm);font-size:13px;font-weight:500;color:var(--accent)}
+.fh .fn{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.fh:hover .fn{text-decoration:underline}
+.fh .mk{flex:none;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--fg);color:var(--bg)}
+.fh .st{flex:none;margin-left:auto;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--okbg);color:var(--ok)}
+.frame.off{opacity:.14}
+/* the real start screen drawn again at the start of a flow: the same phone, a quiet mark in the caption */
+.fh .again{flex:none;margin-left:auto;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:99px;border:1px dashed var(--faint);color:var(--dim)}
+.frame.copy .fh code{color:var(--dim)}
+.frame.sel .ph{outline:calc(3px*var(--iz,1)) solid var(--sel);outline-offset:8px}
+/* an arrow to the next screen: 150 wide, at the middle of the phone, with a short label over it */
+.fl-arw{flex:none;position:relative;width:150px;height:680px}
+.fl-arw i{position:absolute;left:12px;right:12px;top:358.5px;border-top:3px solid var(--arw)}
+.fl-arw i::after,.fl-elbow::after{content:"";position:absolute;right:3px;top:-8.5px;width:14px;height:14px;border-top:3px solid var(--arw);border-right:3px solid var(--arw);transform:rotate(45deg)}
+.fl-arw span{position:absolute;left:6px;right:6px;bottom:332px;text-align:center;font-size:15px;font-weight:500;line-height:1.3;color:var(--dim)}
+/* a branch: a new row under the flow. The bent arrow starts under the screen it leaves from, goes down, then right into the first screen of the branch (110 wide). */
+.fl-row.branch{position:relative;margin-top:60px}
+.fl-elbow{position:absolute;top:-50px;width:96px;height:411.5px;border-left:3px solid var(--arw);border-bottom:3px solid var(--arw);border-bottom-left-radius:22px}
+.fl-elbow::after{top:auto;bottom:-8.5px}
+.fl-elbow span{position:absolute;right:calc(100% + 14px);top:60px;width:170px;text-align:right;font-size:15px;font-weight:500;line-height:1.3;color:var(--dim)}
+/* edge cases of one flow: a tinted area at the end of its row, with a small tag. Its screens line up with the row and are not joined by arrows. */
+.fl-edge{position:relative;flex:none;margin:-64px 0 -40px 90px;border-radius:10px;background:var(--tint);padding:64px 40px 40px}
+.fl-edge>.fl-tag,.fl-grp>.fl-tag{font-size:24px;padding:6px 16px;border-radius:11px;background:color-mix(in srgb,#f5b53d 26%,var(--panel))}
+.fl-edge>.fl-row,.fl-grp>.fl-row{gap:48px}
+/* a tinted box for the whole feature (cases that belong to no one flow), right of the flows */
+.fl-grps{display:flex;flex-direction:column;gap:90px;padding-top:40px}
+.fl-grp{position:relative;border-radius:10px;background:var(--tint);padding:70px 44px 44px}
+.fl-grp>.fl-sub{position:absolute;left:44px;top:30px;margin:0;font-size:16px;color:var(--dim);white-space:nowrap}
+/* a "New components for <feature>" box: cards, not screens. A card is 330 wide: the part drawn on the page color (290), its name and kind, the suggestion, why, and the screens that use it. */
+.pc-row{display:flex;flex-wrap:wrap;align-items:flex-start;gap:40px;max-width:calc(4*330px + 3*40px)}
+.pc-none{margin:0;font-size:20px;color:var(--dim)}
+.pc{flex:none;width:330px;display:flex;flex-direction:column;gap:10px;padding:20px;border-radius:14px;border:1px solid var(--line);background:var(--panel)}
+.pc.hit{outline:3px solid var(--accent);outline-offset:8px}
+.pc-draw{position:relative;width:290px;min-height:110px;display:grid;place-items:center;border-radius:10px;overflow:hidden}
+.pc-cap{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:17px;font-weight:600;line-height:1.3}
+.pc-kind{flex:none;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--fg);color:var(--bg)}
+.pc p{margin:0;font-size:14px;line-height:1.4;color:var(--dim)}
+/* a suggestion is advice, not a fact: a quiet accent color */
+.pc p.pc-sug{color:var(--accent);font-weight:600}
+.pc-ids{display:flex;flex-wrap:wrap;gap:6px}
+.pc-ids button,.pc-chip{font-family:var(--fm);font-size:13px;padding:3px 9px;border:1px solid var(--line);border-radius:6px;background:var(--inner);color:var(--accent);cursor:pointer;text-decoration:none}
+.pc-chip{font-family:var(--ff);font-size:15px;font-weight:600;padding:7px 14px;border-radius:10px;background:var(--panel);color:var(--fg)}
+.pc-q{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;font-size:17px;color:var(--fg)}
 
 /* ---- the phone and the screen shell, from cup-app.html ---- */
-.ph{width:300px;height:640px;border-radius:42px;background:#0b0b0f;padding:var(--unit-2);box-shadow:0 22px 44px rgb(0 0 0/.28);flex:none}
+.ph{cursor:pointer;width:300px;height:640px;border-radius:42px;background:#0b0b0f;padding:var(--unit-2);box-shadow:0 22px 44px rgb(0 0 0/.28);flex:none}
 .sc{width:100%;height:100%;border-radius:34px;overflow:hidden;position:relative}
 .sc.pg::before{content:"";position:absolute;inset:0;background-image:radial-gradient(color-mix(in srgb,var(--surface-overlay) 34%,transparent) 1.5px,transparent 2px);background-size:10px 10px;-webkit-mask-image:linear-gradient(165deg,#000 0,transparent 46%);mask-image:linear-gradient(165deg,#000 0,transparent 46%);pointer-events:none}
 .sc.rings::before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,transparent 21px,color-mix(in srgb,var(--text-default) 9%,transparent) 22px 23px,transparent 24px);background-size:58px 58px;pointer-events:none}
@@ -76,8 +135,6 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ss-pages button span{flex:1;min-width:0}
 .fh .rb{font-size:11.5px}
 .frame.hit .ph{outline:3px solid var(--accent);outline-offset:8px}
-.note .made a{font-size:12px;border-radius:6px;padding:1px 7px;gap:4px;background:var(--inner);color:var(--fg)}
-.note .made a .rb{font-size:10px;padding:0 5px}
-.note a.chg{color:var(--accent);text-decoration:none;white-space:nowrap}
+.insp a.chg{color:var(--accent);text-decoration:none;white-space:nowrap}
 .ss-pages small.gap{padding-top:16px}
 .ss-pages .navlink,.ss-pages .navhere{padding:7px 8px;border-radius:6px;font-size:13.5px}

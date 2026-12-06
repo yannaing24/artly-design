@@ -4,10 +4,13 @@ A starter for a new product's design: a **storybook** (tokens and components) an
 
 ## Start a new project
 
-1. Copy this folder and give it the product's name.
-2. Start fresh git history in the copy: delete its `.git` folder, then run `git init -b main`.
-3. Open a chat in the new folder. The agent sees `project.json` still says "My App" and runs the set-up in `docs/setup.md`: it asks for your brand, fonts, gray, corners and so on, one topic at a time.
-4. After the set-up: commit on `main`, then make `uat` from `main` and tag `v0.1.0`.
+1. Copy (or clone) this folder and give it the product's name.
+2. **Start fresh git history** in the copy, so it does not point to the template: delete its `.git` folder, then run `git init -b main` and commit. (If you forget, the agent asks first.)
+3. Open a chat in the new folder. The agent sees `project.json` still says "My App" and runs the set-up in `docs/setup.md`: it asks for your brand, fonts, gray, icon set, corners and so on, one topic at a time. Each question comes with a recommended answer and a proposal sheet. Nothing goes into the tokens before your yes.
+4. Until the set-up is done, the storybook and the sheet show a "Placeholder tokens · set-up not done yet" banner. At the end the agent sets `"setupDone": true` in `project.json` and the banner goes away.
+5. After the set-up: commit on `main`, then make `uat` from `main` and tag `v0.1.0`.
+
+Commit early and often: a small commit after each approved step.
 
 ## Open it
 
@@ -29,10 +32,13 @@ Then open `http://localhost:8790/storybook.html` and `http://localhost:8790/scre
 | `pages/` | One file per sheet page: its screens and their developer notes | The designer, one file per page |
 | `changes/` | One file per feature: what is new, changed or fixed, for badges and change logs | The designer, one file per feature |
 | `release/versions.js` | The list of versions | Only at a release |
-| `docs/` | Naming system, set-up steps, review and hand-off note templates | Rarely |
+| `docs/` | Naming system, set-up steps, how to add parts and pages (`how-to-add.md`), templates for review notes, hand-off notes and feature files | Rarely |
+| `docs/features/` | One file per feature: purpose, flow, screens, parts, decisions, log | With every screen change |
 | `engine/` | The code of the storybook and the sheet | Rarely |
 
 **Starter parts:** Button, Icon button, Badge, Chip, Avatar, Switch, Checkbox, List item, Top bar, Nav bar, Card. They have placeholder looks: adapt or delete them at set-up.
+
+To add a part, a page or a change note, copy the examples in `docs/how-to-add.md`.
 
 The order of files in `components/` and `pages/` is the order in the menus. Number groups: 10s atoms, 40s molecules, 70s organisms.
 

@@ -25,6 +25,19 @@ const numCss=()=>{const L=[];
  return `:root{${L.join(";")}}`};
 document.head.insertAdjacentHTML("beforeend",`<style id="tokcss">.light{${themeCss(0)};${compCss}}.dark{${themeCss(1)};${compCss}}${numCss()}</style>`);
 
+/* ---- project.json, as build.py writes it into the page: window.PROJECT (globalThis.PROJECT, so it also works in node).
+   themes: ["light","dark"] (the default) or one of them. With one theme the storybook hides the Light / Dark switch and shows one value column.
+   setupDone: true once the set-up questions are answered; before that the storybook says the tokens are placeholders. ---- */
+const PROJ_READ=typeof globalThis.PROJECT=="object"&&!!globalThis.PROJECT,PROJ=PROJ_READ?globalThis.PROJECT:{};
+const THEMES=(()=>{const t=Array.isArray(PROJ.themes)?PROJ.themes.filter(x=>x=="light"||x=="dark"):[];return t.length?[...new Set(t)]:["light","dark"]})();
+const ONE_THEME=THEMES.length==1,THI=THEMES.map(x=>x=="dark"?1:0),thName=i=>i?"Dark":"Light",thCol=i=>ONE_THEME?"Value":thName(i);
+
+/* ---- the chosen font: every family of FAMILIES whose first name is not a system font is loaded from Google Fonts.
+   Offline, or for a font Google does not have, the page falls back to the system fonts written after it in the token. ---- */
+{const SYS=/^(system-ui|-apple-system|BlinkMacSystemFont|ui-[\w-]+|sans-serif|serif|monospace|cursive|fantasy|SF Pro.*|SF Mono|New York|Segoe UI|Helvetica( Neue)?|Arial|Georgia|Times( New Roman)?|Menlo|Monaco|Consolas|Courier( New)?)$/i;
+ const fams=[...new Set(Object.values(FAMILIES).map(v=>v.split(",")[0].replace(/["']/g,"").trim()).filter(f=>f&&!SYS.test(f)))];
+ if(fams.length&&typeof document!="undefined")document.head.insertAdjacentHTML("beforeend",`<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" id="tokfonts" href="https://fonts.googleapis.com/css2?${fams.map(f=>"family="+encodeURIComponent(f).replace(/%20/g,"+")+":wght@400;500;600;700").join("&")}&display=swap">`)}
+
 const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]};
 const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
 /* a component token may hold an opacity: "plt.zinc.strong.1@22" */
