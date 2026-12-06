@@ -1,4 +1,6 @@
 /* ===== How the screen sheet is filled =====
+   PAGES: every feature box is a PAGE of the sheet, with a canvas of its own (like pages in Figma): on its page only the feature box and the box of cards beside it are drawn.
+   "All screens" is one page with every box; "Changes" is that same canvas with the screens that have no badge faded. The address names the page (#home). See setPage in engine/sheet/sheet.js.
    The sheet shows one BOX per feature. In a box, every flow is one LINE of screens, joined by arrows. Edge cases sit in a tinted GROUP.
    Each file in pages/ adds a box, or adds screens to a box:
 

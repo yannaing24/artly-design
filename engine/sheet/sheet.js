@@ -41,7 +41,11 @@ const compsHtml=p=>{const its=COMPCARDS[p.id],row=(title,h)=>h?`<div class="fl-l
 /* one gray box per feature, with its name tag at the top left corner. Lines on the left, tinted groups on the right.
    A box with beside:"id" is not stacked under the others: it sits to the right of the box with that id. */
 const boxHtml=p=>`<section class="fl-box" id="b-${p.id}" data-page="${p.id}"><h2 class="fl-tag">${p.title}</h2>${p.sub?`<p class="fl-sub">${p.sub}</p>`:""}<div class="fl-in">${p.parts?partsHtml(p):p.comps?compsHtml(p):""}<div class="fl-lines">${(p.lines||[]).map(lineHtml).join("")}</div>${(p.groups||[]).length?`<div class="fl-grps">${p.groups.map(groupHtml).join("")}</div>`:""}</div></section>`;
-world.innerHTML=SHEET.filter(p=>!p.beside).map(p=>{const side=SHEET.filter(x=>x.beside==p.id);return side.length?`<div class="fl-side">${boxHtml(p)}${side.map(boxHtml).join("")}</div>`:boxHtml(p)}).join("");
+/* PAGES, like pages in Figma (designer, 2026-12-07: "Pages don't work like filter, they work like canvas"). Every entry of the side menu is a page with a canvas of its own:
+   - a feature (Home, Post, ...): only its box and the box of cards beside it are drawn. Nothing of another feature is in the document.
+   - "All screens": every box. "Changes" is that same canvas, with the screens that have no badge faded.
+   pageHtml(k) draws the canvas of one page. setPage(k), further down, switches: it keeps the place and zoom of the page that is left, and gives the new page its own (fitted the first time). */
+const pageHtml=k=>SHEET.filter(p=>!p.beside&&(k=="all"||k=="changes"||p.id==k)).map(p=>{const side=SHEET.filter(x=>x.beside==p.id);return side.length?`<div class="fl-side">${boxHtml(p)}${side.map(boxHtml).join("")}</div>`:boxHtml(p)}).join("");
 
 $("count").textContent=FRAMES.length+" screens · "+SHEET.filter(p=>!p.parts&&!p.comps).length+" features · "+fmtDate(VERSIONS[0][1]);
 
@@ -82,17 +86,27 @@ stage.addEventListener("pointerup",up);stage.addEventListener("pointercancel",up
 stage.addEventListener("wheel",e=>{e.preventDefault();const r=stage.getBoundingClientRect();
  if(e.ctrlKey||e.metaKey)zoomAt(e.clientX-r.left,e.clientY-r.top,Z*Math.exp(-e.deltaY*.01));else{X-=e.deltaX;Y-=e.deltaY;apply()}},{passive:false});
 
-/* ---- the list at the left: "Changes", "All screens", then one entry per feature box. A click on a box moves the canvas to it. ---- */
+/* ---- the list at the left: "Changes", "All screens", then one entry per feature. Each entry is a PAGE with its own canvas (see pageHtml above). ---- */
 /* a box gets a badge when one of its screens has one: +N for new screens, else the word */
 const pageBadge=k=>{const rs=FRAMES.filter(f=>f.page==k&&REL.screens[f.id]).map(f=>REL.screens[f.id]),n=rs.filter(r=>r[0]=="new").length;return k=="all"||k=="changes"||!rs.length?"":relBadge(n?[n,n+" new"]:rs[0])};
 const LIST=[["changes","Changes",FRAMES.filter(f=>REL.screens[f.id]).length],["all","All screens",FRAMES.length]].concat(SHEET.filter(p=>!p.parts&&!p.comps).map(p=>[p.id,p.title,FRAMES.filter(f=>f.page==p.id).length]));   /* only the feature boxes: a box of cards beside a feature has no entry of its own (designer: "just home is enough") */
 $("pages").innerHTML=`<div class="ss-find"><input type="search" id="find" placeholder="Find a screen   /" aria-label="Find a screen by ID, name, feature or note" autocomplete="off" spellcheck="false"><div class="ss-found" id="found" hidden></div></div><small>Workbench</small>${LINKS.storybook?`<a class="navlink" href="${LINKS.storybook}" target="_blank" rel="noopener">Storybook<span>↗</span></a>`:""}<small class="gap">Features</small>`+LIST.map(([k,title,n])=>`<button type="button" id="p-${k}" data-p="${k}" aria-pressed="false" title="${title}"><span>${title}</span>${pageBadge(k)}<em>${n}</em></button>`).join("");
-/* "Changes" keeps every screen in its place, so the lines stay whole, and fades the screens with no badge */
-const setPage=k=>{world.querySelectorAll(".frame").forEach(fr=>{fr.classList.toggle("off",k=="changes"&&!REL.screens[fr.dataset.of||fr.id.slice(2)])});
+/* PAGE: the page that is open. VIEWS: the place and zoom of every canvas, kept while the sheet is open. "Changes" and "All screens" are one canvas (canvasOf).
+   "Changes" keeps every screen in its place, so the lines stay whole, and fades the screens with no badge.
+   The address says which page is open (#home), so a link opens a page and a reload stays on it. */
+let PAGE=null;const VIEWS={},canvasOf=k=>k=="changes"?"all":k;
+const setPage=k=>{if(!LIST.some(x=>x[0]==k))k="all";
+ if(PAGE)VIEWS[canvasOf(PAGE)]={X,Y,Z};
+ if(!PAGE||canvasOf(PAGE)!=canvasOf(k)){/* the marks of the inspector (inspect.js: .pick, .hov, .dist) live in the canvas: they are kept when the page is drawn again */
+  const keep=[...world.children].filter(e=>e.matches(".pick,.hov,.dist"));if(PAGE)closePart();world.innerHTML=pageHtml(k);world.append(...keep);setMode(document.documentElement.dataset.mode||"dark")}
+ PAGE=k;world.querySelectorAll(".frame").forEach(fr=>{fr.classList.toggle("off",k=="changes"&&!REL.screens[fr.dataset.of||fr.id.slice(2)])});
  world.querySelectorAll(".hit").forEach(x=>x.classList.remove("hit"));
  $("pages").querySelectorAll("button[data-p]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p==k?"true":"false"));
- /* a feature with a box of cards beside it: both come into view */
- const box=$("b-"+k),side=box&&box.closest(".fl-side");box?showBox(side||box):fit()};
+ /* its own place and zoom; the first time the whole page is in view */
+ const v=VIEWS[canvasOf(k)];if(v){X=v.X;Y=v.Y;Z=v.Z;apply()}else fit();
+ try{if(location.hash.slice(1)!=k)history.replaceState(null,"","#"+k)}catch(e){}};
+/* something points to a screen or a card of the box boxId: when a feature page is open and it is another one, the page of that box opens first. On "All screens" and "Changes" nothing switches. */
+const openFor=boxId=>{const p=SHEET.find(x=>x.id==boxId),home=p&&p.beside||boxId;if(PAGE!="all"&&PAGE!="changes"&&PAGE!=home)setPage(home)};
 $("pages").addEventListener("click",e=>{const b=e.target.closest("button[data-p]");if(b)setPage(b.dataset.p)});
 
 /* ---- search: type in the field on top of the list ("/" puts the cursor there, Esc clears it). It looks in the screen ID, the screen name, the name of the feature box, the developer notes and the names of the UI-level pieces of the screen (data-ui).
@@ -110,8 +124,8 @@ const find=$("find"),found=$("found");let hits=[],pickAt=0;
 const drawFound=()=>{const r=findScreens(find.value);hits=r?r.slice(0,8):[];pickAt=0;found.hidden=!r;if(!r)return;
  found.innerHTML=r.length?hits.map(([score,x],i)=>`<button type="button" data-hit="${i}" aria-selected="${i==0}"><span>${x.card?"":`<code>${x.id}</code>`}${x.name}</span><em>${x.box}${score||x.card?"":" · in the notes"}</em></button>`).join("")+(r.length>hits.length?`<p>${r.length-hits.length} more. Type more letters.</p>`:""):`<p>No screen found</p>`};
 /* go to a found screen: open its notes, then move and zoom the canvas to it and mark it */
-const goFound=id=>{if(!id)return;showScreen(id);showFrame(id)};
-const goHit=x=>{if(!x)return;if(x.card){closePart();showEl([...(x.boxId?$("b-"+x.boxId):world).querySelectorAll(".pc")].find(c=>c.dataset.card==x.card))}else goFound(x.id)};
+const goFound=id=>{if(!id||!FR[id])return;openFor(FR[id].page);showScreen(id);showFrame(id)};
+const goHit=x=>{if(!x)return;if(x.card){if(x.boxId)openFor(x.boxId);closePart();showEl([...(x.boxId?$("b-"+x.boxId):world).querySelectorAll(".pc")].find(c=>c.dataset.card==x.card))}else goFound(x.id)};
 /* a screen ID on a card: a click moves to that screen and opens its notes */
 world.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)goFound(b.dataset.go)});
 find.addEventListener("input",drawFound);
@@ -122,9 +136,14 @@ find.addEventListener("keydown",e=>{
 found.addEventListener("click",e=>{const b=e.target.closest("[data-hit]");if(b)goHit(hits[b.dataset.hit][1])});
 document.addEventListener("keydown",e=>{if(e.key!="/"||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))return;e.preventDefault();if($("pages").hidden)setSide(true);find.focus();find.select()});
 
-/* a link like #HOME-01 opens the sheet at that screen */
-const focusFrame=()=>showFrame(location.hash.slice(1));
-window.addEventListener("hashchange",focusFrame);
-setMode("dark");setPage("all");focusFrame();
+/* The address. #home (a page id) opens that page. #HOME-01 (a screen ID, as the storybook links) opens the page where that screen lives, moves to it and marks it. Nothing, or something unknown: "All screens". */
+const fromHash=()=>{const h=decodeURIComponent(location.hash.slice(1));
+ if(LIST.some(x=>x[0]==h)){if(h!=PAGE)setPage(h)}
+ else if(FR[h]){if(!PAGE)setPage(FR[h].page);else openFor(FR[h].page);showFrame(h)}
+ else if(!PAGE)setPage("all")};
+/* the sizes changed (the fonts came in, the side list opened or closed at the start): the screen the address names comes back into view, else the page is fitted again */
+const refit=()=>{const h=decodeURIComponent(location.hash.slice(1));if(!(FR[h]&&showFrame(h)))fit()};
+window.addEventListener("hashchange",fromHash);
+setMode("dark");fromHash();
 window.addEventListener("resize",fit);
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(!focusFrame())fit()});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(refit);

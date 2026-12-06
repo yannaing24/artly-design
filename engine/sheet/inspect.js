@@ -56,7 +56,8 @@ const showPart=el=>{world.querySelectorAll(".frame.sel").forEach(x=>x.classList.
  const r=el.getBoundingClientRect(),s=stage.getBoundingClientRect(),dx=Math.max(0,r.right+24-s.right),dy=Math.max(0,r.bottom+36-s.bottom);if(dx||dy){X-=dx;Y-=dy;apply()}};
 /* ---- the notes of one screen. The canvas shows only the caption: the notes, the "made of" list and the draft parts are here. ---- */
 /* at: the copy that was clicked, when the screen is shown again at the start of another line. The notes are those of the real screen; the panel then offers the jump to it. */
-const showScreen=(id,at=null)=>{const f=FRAMES.find(x=>x.id==id),fr=$("f-"+id);if(!f||!fr)return;closePart();(at||fr).classList.add("sel");
+/* on a feature page a screen of another feature may be there only as a copy ("shown again"): then the copy stands for it */
+const showScreen=(id,at=null)=>{const f=FRAMES.find(x=>x.id==id),fr=$("f-"+id)||at;if(!f||!fr)return;closePart();(at||fr).classList.add("sel");
  const [name,kind]=S[f.s],box=SHEET.find(p=>p.id==f.page),names=a=>[...new Set([...fr.querySelectorAll(".ph ["+a+"]")].map(e=>e.getAttribute(a)))];
  const line=(box.lines||[]).find(l=>l.steps.concat(...(l.branches||[]).map(b=>b.steps)).some(x=>stepOf(x)[0]==id)),grp=(box.groups||[]).find(g=>g.screens.includes(id));
  const made=names("data-c"),drafts=names("data-draft"),uis=names("data-ui"),kinds=names("data-kind"),looks=names("data-look"),rel=REL.screens[id];
@@ -76,7 +77,7 @@ const showScreen=(id,at=null)=>{const f=FRAMES.find(x=>x.id==id),fr=$("f-"+id);i
  if(!brain)h+=sec("New looks needed",looks.length?`<ul class="ins-notes">${looks.map(n=>`<li>${n}</li>`).join("")}</ul>`:"");
  insp.innerHTML=h;insp.hidden=false;insp.scrollTop=0;$("insp-x").addEventListener("click",closePart);
  insp.querySelectorAll("[data-m]").forEach(b=>b.addEventListener("click",()=>showPart((at||fr).querySelector(`.ph [data-c="${made[b.dataset.m]}"]`))));
- if($("insp-go"))$("insp-go").addEventListener("click",()=>{showScreen(id);showFrame(id)});
+ if($("insp-go"))$("insp-go").addEventListener("click",()=>goFound(id));   /* goFound (sheet.js) opens the page where the screen lives, when another feature page is open */
  /* the panel takes room from the canvas: keep the screen in sight */
  const r=(at||fr).getBoundingClientRect(),s=stage.getBoundingClientRect(),dx=Math.max(0,r.right+24-s.right);if(dx){X-=dx;apply()}};
 /* a click on a token name or a value copies it: engine/copy.js, shared with the storybook */
@@ -112,4 +113,4 @@ window.addEventListener("hashchange",closePart);
 const setSide=open=>{$("pages").hidden=!open;$("side").setAttribute("aria-expanded",String(open));$("side").title=(open?"Close":"Open")+" the page list"};
 $("side").addEventListener("click",()=>{const open=$("pages").hidden;setSide(open);try{localStorage.setItem("sheet-side",open?"open":"closed")}catch(e){}});
 let side=null;try{side=localStorage.getItem("sheet-side")}catch(e){}
-setSide(side!="closed");if(side=="closed"&&!focusFrame())fit();
+setSide(side!="closed");if(side=="closed")refit();
