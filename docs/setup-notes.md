@@ -16,7 +16,7 @@ Hand-off for the set-up in `docs/setup.md`, so a new chat can go on from here. D
 - [ ] 6. Replace example page (later)
 - [ ] 7. Rebuild first screens from tokens and compare with `rough/`
 - [ ] 8. Check every name and value with the designer
-- [ ] 9. First version. Git and deploy (2026-12-07): everything is committed on `main` and pushed to the new repo https://github.com/yannaing24/artly-design (remote `origin`; the template is the remote `template`). The built pages are live on GitHub Pages: https://yannaing24.github.io/artly-design/ (pushed from `dist/` to the `gh-pages` branch by hand; it does not update by itself). Still open: no `uat` branch, no version tag, no fresh git history.
+- [ ] 9. First version. Git and deploy (2026-12-07): everything is committed on `main` and pushed to the new repo https://github.com/yannaing24/artly-design (remote `origin`; the template is the remote `template`). The built pages are live on Vercel: https://artly-design.vercel.app (project `artly-design`; deployed by hand with `npx vercel deploy --prod --yes` from a temp folder that holds the files of `dist/` and a small `index.html`; it does not update by itself). GitHub Pages was used first and removed the same day, as the designer asked. Still open: no `uat` branch, no version tag, no fresh git history.
 
 ## Foundation tokens (in `tokens/tokens.js`, all approved)
 - Platforms: **phone only** (no hovered state, taps at least 44). **Dark only**: light and dark hold the same value.
