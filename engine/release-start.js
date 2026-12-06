@@ -9,6 +9,7 @@
      before, after   the old and the new value
      what    one plain line: what and why
      v       the version the change came in
+     for     on a part note, optional: the feature the part was made or changed for ("home", "post", "newpost"). The boxes "New components for ..." on the screen sheet read it.
    LINKS: where the two pages live, so each can open the other. ===== */
 /* The change list starts empty. Each file in changes/ adds its own lines, so two features never edit the same file. */
 const CHANGES=[];

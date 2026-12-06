@@ -18,6 +18,10 @@ python3 serve.py
 
 Then open `http://localhost:8790/storybook.html` and `http://localhost:8790/screen-sheet.html`. `serve.py` stops the browser from keeping old copies. You can also open the files in `dist/` directly in a normal browser.
 
+**How the screen sheet is arranged:** one gray box per feature, with its name tag at the top left. In a box, each flow is one line of screens, left to right, joined by arrows; a side way drops down on a new line with a bent arrow; edge cases sit in a tinted box. A flow that starts on a screen from another place starts with that screen shown again (marked "shown again", not counted as a screen): click it for its notes and a jump to where the screen itself sits. A screen shows only its ID, name and status: click it to read its developer notes, what it is made of and its draft parts. To find a screen, type in the search field on top of the list at the left (or press `/`): it looks in screen IDs, screen names, feature names and developer notes.
+
+**The storybook's part pages:** one block per variant (a real kind or a state of the part): the part on a gray canvas with numbered pointers to its own tokens, and its token tables under it. Smaller parts inside it are marked by name and listed under "Uses"; a click opens their page. Each block has two switches in its tool row, beside the zoom and the Guide button. A mode is on for that block only, one at a time, and every new page starts with both off. **Playground:** the part works for real: press it and tap it, and its states and tokens change (the switch is dimmed when there is nothing to play). **Inspect:** move over a piece to see its tokens, text style, corner, padding, gaps and size, as in a browser's inspector; a click keeps the panel, Esc lets go. A click on any token or value copies it (in the Inspect panel, "Tokens on this part", the token tables, the Foundations pages and the inspector of the screen sheet), with a short "Copied" beside it. How a page names its variants and how it plays is written at the top of `engine/story/story.js`.
+
 `dist/` is made by the build and is not saved in git, so features never clash in it. Run the build after every change and every merge.
 
 ## What is inside
@@ -26,17 +30,18 @@ Then open `http://localhost:8790/storybook.html` and `http://localhost:8790/scre
 |---|---|---|
 | `tokens/` | Every token: Primitive, Semantic, Component. Placeholder values until set-up | The designer |
 | `components/` | One file per component: how it is drawn, its kit entry, its storybook page | The designer, one file per component |
-| `pages/` | One file per sheet page: its screens and their developer notes | The designer, one file per page |
+| `pages/` | One file per feature box of the sheet (a big feature may use a few files): the lines of its flows, its screens and their developer notes. The data shape is explained at the top of `pages/00-shared.js` | The designer, one file per feature |
 | `changes/` | One file per feature: what is new, changed or fixed, for badges and change logs | The designer, one file per feature |
 | `release/versions.js` | The list of versions | Only at a release |
 | `docs/` | Naming system, set-up steps, review and hand-off note templates | Rarely |
+| `docs/features/` | The knowledge base: one file per screen or feature, with its purpose, concept, user flow, rules, open questions and a dated log. Start with its `README.md` | With every change to a screen or feature |
 | `engine/` | The code of the storybook and the sheet | Rarely |
 
 **Starter parts:** Button, Icon button, Badge, Chip, Avatar, Switch, Checkbox, List item, Top bar, Nav bar, Card. They have placeholder looks: adapt or delete them at set-up.
 
 The order of files in `components/` and `pages/` is the order in the menus. Number groups: 10s atoms, 40s molecules, 70s organisms.
 
-The build stops with a clear message if a token name is unknown or a screen ID is used twice.
+The build stops with a clear message if a token name is unknown, a screen ID is used twice, or the map of the sheet is wrong (a screen placed twice, placed nowhere, or not known).
 
 ## Branches
 

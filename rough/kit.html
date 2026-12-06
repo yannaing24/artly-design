@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Artly · kit (markup examples)</title>
+<script src="load.js"></script><!-- shared.css, icons.js and shared.js, always fresh -->
+</head>
+<body>
+<!-- Markup examples for every shared part. Copy from here. This page is not one of the 5 screens. -->
+<div class="screen">
+  <div class="statusbar"></div><!-- filled by shared.js. Add class "over" to float it on a cover picture -->
+
+  <!-- top bar (inner pages). Add class "over" + iconbtn "glass" to float it on a cover picture -->
+  <div class="topbar">
+    <button class="iconbtn"><i data-ic="back"></i></button>
+    <span class="title">Post</span>
+    <button class="iconbtn"><i data-ic="more"></i></button>
+  </div>
+
+  <!-- big text tabs (home) and line tabs (inner) -->
+  <div class="bigtabs"><b class="on">For you</b><b>Following</b><span class="av end"><img src="art/av-01.svg" alt=""></span></div>
+  <div class="tabs"><span class="on">Posts</span><span>Replies</span><span>Media</span></div>
+
+  <div class="scroll pad-nav">
+    <!-- post row -->
+    <article class="post">
+      <span class="av"><img src="art/av-02.svg" alt=""></span>
+      <div>
+        <div class="head"><span class="name">Kofi Mensah</span><i data-ic="badge" class="verified"></i><span class="meta">@kofidraws · 2h</span><i data-ic="more" class="end"></i></div>
+        <p class="text">Morning light over the valley. <span class="hash">#landscape #digital</span></p>
+        <a class="media r169"><img src="art/art-03.svg" alt=""></a>
+        <div class="actions">
+          <span class="act"><i data-ic="comment"></i>24</span>
+          <span class="act"><i data-ic="repost"></i>7</span>
+          <span class="act on"><i data-ic="heart" class="fill"></i>318</span>
+          <span class="act end"><i data-ic="bookmark"></i></span>
+        </div>
+      </div>
+    </article>
+
+    <!-- subscribers-only picture -->
+    <div style="padding:0 16px"><div class="media r169 locked"><img src="art/art-08.svg" alt="">
+      <div class="lockmsg"><i data-ic="lock" class="l"></i><b>For subscribers</b><button class="btn sm primary">Subscribe · $5/mo</button></div></div></div>
+
+    <!-- chips, stars, card, buttons -->
+    <div class="sect"><span>Gallery</span><a>See all<i data-ic="chevron" class="s"></i></a></div>
+    <div class="chips row"><span class="chip on">All</span><span class="chip">Likes</span><span class="chip accent"><i data-ic="sparkle"></i>Subscribers</span><span class="chip"><i data-ic="star" class="fill"></i>4.8</span></div>
+    <div style="padding:12px 16px"><div class="card"><span class="stars"><i data-ic="star" class="fill"></i><i data-ic="star" class="fill"></i><i data-ic="star" class="fill"></i><i data-ic="star" class="fill"></i><i data-ic="star" class="fill off"></i></span><p><b>Worth every cent</b></p><p class="muted">New sketches every week.</p></div></div>
+    <div style="display:flex;gap:10px;padding:0 16px"><button class="btn grow">Follow</button><button class="btn primary grow">Subscribe</button></div>
+
+    <!-- notification row -->
+    <div class="daylabel">Today</div>
+    <div class="notif unread">
+      <span class="avwrap"><span class="av"><img src="art/av-03.svg" alt=""></span><span class="kind like"><i data-ic="heart" class="fill"></i></span></span>
+      <div class="body"><b>Lena Vogel</b> liked your post <span class="meta">· 5m</span></div>
+      <span class="thumb"><img src="art/art-07.svg" alt=""></span>
+    </div>
+
+    <!-- option row with a switch, and a 2-way choice -->
+    <div class="rowopt"><i data-ic="comment"></i><div class="grow">Allow comments<small>Anyone can reply</small></div><span class="switch on"></span></div>
+    <div style="padding:12px 16px"><div class="seg"><span class="on">Everyone</span><span>Subscribers only</span></div></div>
+  </div>
+
+  <!-- pick ONE bar for the bottom: nav (main pages), bottombar (two buttons) or composer (reply) -->
+  <nav class="nav" data-active="home" data-unread="1"></nav><!-- filled by shared.js -->
+  <!-- <div class="bottombar"><button class="btn grow">Follow</button><button class="btn primary grow">Subscribe · $5/mo</button></div> -->
+  <!-- <div class="composer"><span class="av s"><img src="art/av-01.svg" alt=""></span><span class="field">Add a comment…</span><button class="iconbtn solid"><i data-ic="send"></i></button></div> -->
+</div>
+</body>
+</html>

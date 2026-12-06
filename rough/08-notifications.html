@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Artly · Notifications</title>
+<script src="load.js"></script><!-- shared.css, icons.js and shared.js, always fresh -->
+<style>
+/* Page CSS for the notifications screen. Every color comes from shared.css variables. */
+
+/* header: same big title as home, with a 40px button so both headers have one height */
+.bigtabs .iconbtn{width:40px;height:40px}
+
+/* filter chips: a little air under the row; the last chip is cut by the screen edge (scrolls sideways) */
+.filters{padding-bottom:4px}
+
+/* day label with a small count on the right */
+.daylabel{display:flex;justify-content:space-between;align-items:baseline}
+.daylabel .new{color:var(--accent)}
+
+/* row text: name bright, action softer once read, time muted */
+.notif .body{min-height:40px;display:flex;flex-direction:column;justify-content:center}
+.notif .body p{color:var(--text-2);text-wrap:balance}
+.notif .body p b{color:var(--text);font-weight:600;white-space:nowrap}
+.notif.unread .body p{color:var(--text)}
+.notif .meta{white-space:nowrap}
+.notif:not(.unread) .meta{color:var(--text-3)}
+.notif .verified{vertical-align:-3px;margin-left:3px}
+.notif .quote{margin-top:1px;color:var(--text-2);font-size:14px;line-height:20px}
+
+/* small kind icons: thicker lines so they read at 11px */
+.avwrap .kind svg{stroke-width:2.6}
+.avwrap .kind.star{color:var(--star)}
+
+/* right side of a row */
+.notif .thumb{margin-top:-2px}
+.notif .btn.sm{height:34px;padding:0 14px;margin-top:3px}
+.notif .side{height:40px;display:flex;align-items:center;flex:none;white-space:nowrap}
+.notif .gain{color:var(--accent);font:600 14px/1 var(--font)}
+
+/* Artly system badge in place of an avatar */
+.av.brand{display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+
+/* review bubble under the "rated your subscription" row */
+.review{margin-top:8px;padding:10px 14px 11px;border-radius:6px 16px 16px 16px;background:var(--surface);font-size:14px;line-height:20px;color:var(--text)}
+.review .stars{display:flex}
+.review .stars [data-ic]{width:14px;height:14px}
+.review .line{margin-top:4px}
+</style>
+</head>
+<body>
+<div class="screen">
+  <div class="statusbar"></div>
+
+  <div class="bigtabs">
+    <b class="on">Notifications</b>
+    <button class="iconbtn solid end" aria-label="Mark all as read"><i data-ic="check"></i></button>
+  </div>
+
+  <div class="chips row filters">
+    <span class="chip on">All</span>
+    <span class="chip">Likes</span>
+    <span class="chip">Comments</span>
+    <span class="chip">Follows</span>
+    <span class="chip accent"><i data-ic="sparkle"></i>Subscribers</span>
+  </div>
+
+  <div class="scroll pad-nav">
+    <div class="daylabel"><span>Today</span><span class="new">3 new</span></div>
+
+    <div class="notif unread">
+      <span class="avwrap"><span class="av"><img src="art/av-05.svg" alt=""></span><span class="kind accent"><i data-ic="sparkle" class="fill"></i></span></span>
+      <div class="body"><p><b>Diego Ruiz</b> subscribed to you <span class="meta">· 12m</span></p></div>
+      <span class="side gain">+$5/mo</span>
+    </div>
+
+    <div class="notif unread">
+      <span class="avwrap"><span class="av"><img src="art/av-03.svg" alt=""></span><span class="kind like"><i data-ic="heart" class="fill"></i></span></span>
+      <div class="body"><p><b>Lena Vogel</b> and <b>23 others</b> liked your post <span class="meta">· 1h</span></p></div>
+      <span class="thumb"><img src="art/art-07.svg" alt=""></span>
+    </div>
+
+    <div class="notif unread">
+      <span class="avwrap"><span class="av"><img src="art/av-02.svg" alt=""></span><span class="kind"><i data-ic="comment" class="fill"></i></span></span>
+      <div class="body">
+        <p><b>Kofi Mensah</b><i data-ic="badge" class="verified"></i> commented <span class="meta">· 2h</span></p>
+        <div class="quote">“That foam detail is so good.”</div>
+      </div>
+      <span class="thumb"><img src="art/art-07.svg" alt=""></span>
+    </div>
+
+    <div class="notif">
+      <span class="avwrap"><span class="av"><img src="art/av-06.svg" alt=""></span><span class="kind"><i data-ic="user" class="fill"></i></span></span>
+      <div class="body"><p><b>Amara Obi</b> started following you <span class="meta">· 4h</span></p></div>
+      <button class="btn sm primary">Follow back</button>
+    </div>
+
+    <div class="daylabel"><span>This week</span></div>
+
+    <div class="notif">
+      <span class="avwrap"><span class="av"><img src="art/av-04.svg" alt=""></span><span class="kind"><i data-ic="repost"></i></span></span>
+      <div class="body"><p><b>Sora Tanaka</b><i data-ic="badge" class="verified"></i> reposted your post <span class="meta">· 2d</span></p></div>
+      <span class="thumb"><img src="art/art-05.svg" alt=""></span>
+    </div>
+
+    <div class="notif">
+      <span class="avwrap"><span class="av"><img src="art/av-05.svg" alt=""></span><span class="kind star"><i data-ic="star" class="fill"></i></span></span>
+      <div class="body">
+        <p><b>Diego Ruiz</b> rated your subscription <span class="meta">· 3d</span></p>
+        <div class="review">
+          <span class="stars"><i data-ic="star" class="fill"></i><i data-ic="star" class="fill"></i><i data-ic="star" class="fill"></i><i data-ic="star" class="fill"></i><i data-ic="star" class="fill"></i></span>
+          <div class="line">“Worth it for the brush packs alone.”</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="notif">
+      <span class="avwrap"><span class="av brand"><i data-ic="sparkle" class="fill"></i></span></span>
+      <div class="body"><p><b>Artly</b> Your payout of <b>$86.00</b> is on the way <span class="meta">· 4d</span></p></div>
+      <span class="side dim"><i data-ic="chevron"></i></span>
+    </div>
+
+    <div class="notif">
+      <span class="avwrap"><span class="av"><img src="art/av-03.svg" alt=""></span><span class="kind"><i data-ic="tag"></i></span></span>
+      <div class="body">
+        <p><b>Lena Vogel</b> mentioned you <span class="meta">· 5d</span></p>
+        <div class="quote">“Color study inspired by <span class="hash">@minapark</span>”</div>
+      </div>
+      <span class="thumb"><img src="art/art-10.svg" alt=""></span>
+    </div>
+  </div>
+
+  <nav class="nav" data-active="bell"></nav>
+</div>
+</body>
+</html>

@@ -1,5 +1,5 @@
 /* Layout: a storybook for designers. Top bar, a left menu (Foundations, then components by level), the component page in the middle, "On this page" at the right. The page starts dark. Inside a stage every color, space, text style and corner is a token; the marks on the part are drawn from the real part. */
-:root{--bg:#0e0e10;--panel:#161618;--fg:#f4f4f5;--dim:#a1a1aa;--faint:#71717a;--line:#27272a;--inner:#1f1f23;--accent:#93c5fd;--pad:#3b82f6;--gap:#ec4899;--typ:#34d399;--rad:#fbbf24;--pin:#c4b5fd;--chip:#0b0b0d;--chipfg:#f4f4f5;--ff:Geist,system-ui,-apple-system,"Segoe UI",sans-serif;--fm:"Geist Mono",ui-monospace,Menlo,monospace;color-scheme:dark}
+:root{--bg:#0e0e10;--panel:#161618;--fg:#f4f4f5;--dim:#a1a1aa;--faint:#71717a;--line:#27272a;--inner:#1f1f23;--accent:#93c5fd;--pad:#3b82f6;--gap:#ec4899;--typ:#34d399;--rad:#fbbf24;--pin:#c4b5fd;--part:#c8c8d0;--chip:#0b0b0d;--chipfg:#f4f4f5;--ff:Geist,system-ui,-apple-system,"Segoe UI",sans-serif;--fm:"Geist Mono",ui-monospace,Menlo,monospace;color-scheme:dark}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f4f4f5;--panel:#ffffff;--fg:#18181b;--dim:#52525b;--faint:#a1a1aa;--line:#e4e4e7;--inner:#f4f4f5;--accent:#1d4ed8;--pad:#2563eb;--gap:#db2777;--typ:#059669;--rad:#d97706;--pin:#7c3aed;--chip:#18181b;--chipfg:#fafafa;color-scheme:light}}
 :root[data-theme="light"]{--bg:#f4f4f5;--panel:#ffffff;--fg:#18181b;--dim:#52525b;--faint:#a1a1aa;--line:#e4e4e7;--inner:#f4f4f5;--accent:#1d4ed8;--pad:#2563eb;--gap:#db2777;--typ:#059669;--rad:#d97706;--pin:#7c3aed;--chip:#18181b;--chipfg:#fafafa;color-scheme:light}
 body{background:var(--bg);color:var(--fg);font-family:var(--ff);font-size:14px;line-height:1.5}
@@ -95,19 +95,27 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .kl>em{font:500 11px var(--ff);font-style:normal;color:var(--text-subtle)}
 .kvr{display:grid;grid-template-columns:132px minmax(0,1fr);gap:8px 16px;align-items:end}
 .kvr>b{font:600 12px var(--ff);color:var(--text-default);padding-bottom:8px}
-.made{display:flex;flex-wrap:wrap;gap:8px}
-.made span{border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:13px;background:var(--panel)}
 .empty{border:1px dashed var(--line);border-radius:16px;padding:40px 20px;text-align:center;color:var(--dim)}
 @media (max-width:700px){.kvr{grid-template-columns:1fr}.kvr>b{padding-bottom:0}}
-/* ---- parts inside a bigger part: shown as a box with a name, not opened up ---- */
-/* a veil with the part's name: its own tokens are on its own page */
-.nest{position:absolute;box-sizing:border-box;border:1px dashed var(--dim);border-radius:6px;background:color-mix(in srgb,var(--panel) 42%,transparent)}
-.nest b{position:absolute;left:-1px;top:-1px;transform:translateY(-100%);font:600 10px/1.35 var(--ff);white-space:nowrap;color:var(--bg);background:var(--dim);border-radius:3px 3px 0 0;padding:0 4px}
-.nest.go{pointer-events:auto;cursor:pointer}.nest.go:hover{border-color:var(--accent)}.nest.go:hover b{color:var(--fg)}
+/* ---- a real part inside a bigger part: one thing with its name, not opened up. A dashed outline and a name tag (with a small diamond), never a numbered pointer.
+   Its tokens are on its own page: a click opens it. ---- */
+.nest{position:absolute;box-sizing:border-box;border:1px dashed var(--part);border-radius:6px}
+.nest b{position:absolute;left:-1px;bottom:100%;display:flex;align-items:center;gap:5px;font:600 10px/15px var(--ff);white-space:nowrap;color:var(--part);background:var(--chip);border:1px dashed var(--part);border-bottom:0;border-radius:4px 4px 0 0;padding:0 6px}
+.nest b.r{left:auto;right:-1px}
+.nest b.u{bottom:auto;top:100%;border-top:0;border-bottom:1px dashed var(--part);border-radius:0 0 4px 4px}
+.nest b.in{bottom:auto;top:-1px;border-bottom:1px dashed var(--part);border-radius:6px 0 4px 0}
+.nest b::before{content:"";width:5px;height:5px;transform:rotate(45deg);background:var(--part);flex:none}
+.nest b i{font-style:normal;font-weight:500;opacity:.75}
+.nest.go{pointer-events:auto;cursor:pointer}.nest.go:hover{border-style:solid;background:color-mix(in srgb,var(--part) 12%,transparent)}.nest.go:hover b{border-style:solid;color:var(--fg)}
+/* "Uses": the parts inside this one, as links to their pages */
+.uses{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 20px;font-size:13px;color:var(--dim)}
+.uses span{font-weight:600;color:var(--fg)}.uses em{font-style:normal}
+.uses button,.uses b{display:inline-flex;align-items:center;gap:6px;font:500 13px var(--ff);border:1px dashed var(--part);border-radius:999px;padding:3px 11px;background:var(--panel);color:var(--fg)}
+.uses button{cursor:pointer}.uses button:hover{border-style:solid;border-color:var(--accent)}
+.uses button::before,.uses b::before{content:"";width:5px;height:5px;transform:rotate(45deg);background:var(--part)}
+.vblock>.uses{margin:-4px 0 12px}
 .st-ui.wide{min-height:0}
-.st-ui.base{background:var(--surface-base)}
-.made button{font:500 13px var(--ff);border:1px solid var(--line);border-radius:999px;padding:3px 11px;background:var(--panel);color:var(--fg);cursor:pointer}
-.made button:hover{border-color:var(--accent)}
+.st-ui.base{background:var(--surface-default)}
 /* ---- Foundations pages ---- */
 .lay3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .lay3>div{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--panel);display:flex;flex-direction:column;gap:6px}

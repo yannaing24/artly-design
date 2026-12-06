@@ -1,29 +1,268 @@
 /* ---- App parts: layout only. Colors come from t(), numbers from token variables. ---- */
-.ui{font-family:var(--font-body);line-height:1.35}
+.ui{font-family:var(--font-body);line-height:1.35;-webkit-font-smoothing:antialiased}
 .ui .pad{padding:0 var(--page-padding-x)}
 .stack{display:flex;flex-direction:column;gap:var(--page-gap)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:var(--unit-2)}
-.h{font-family:var(--font-display);font-weight:700;font-size:var(--type-display-md);line-height:1.15;margin:0}
-svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-svg.ic.s{width:16px;height:16px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--unit-2);padding:var(--button-padding-y) var(--button-padding-x);border-radius:var(--radius-control);font-weight:600;font-size:var(--type-body-lg);white-space:nowrap}
+.h{font-family:var(--font-display);font-weight:700;font-size:var(--type-heading-lg);line-height:1.15;margin:0}
+/* icons are Remix Icon: drawn with fill. Sizes: md 20 (default), s = sm 16, l = lg 24 */
+svg.ic{width:var(--size-icon-md);height:var(--size-icon-md);fill:currentColor;flex:none}
+svg.ic.s{width:var(--size-icon-sm);height:var(--size-icon-sm)}
+svg.ic.l{width:var(--size-icon-lg);height:var(--size-icon-lg)}
+/* button: md is 12 + 20 + 12 = 44 high, sm is 8 + 20 + 8 = 36 high (the line height is unit.5) */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--unit-2);padding:var(--button-md-padding-y) var(--button-md-padding-x);border-radius:var(--radius-control);font-weight:600;font-size:var(--type-body-lg);line-height:var(--unit-5);white-space:nowrap}
+.btn.sm{padding:var(--button-sm-padding-y) var(--button-sm-padding-x);font-size:var(--type-label-md)}
 .btn.wide{display:flex;width:100%}
-.ibtn{width:40px;height:40px;display:grid;place-items:center;border-radius:var(--radius-control);flex:none}
-.bdg{display:inline-flex;align-items:center;padding:var(--badge-padding-y) var(--badge-padding-x);border-radius:var(--radius-full);font-weight:600;font-size:var(--type-caption);white-space:nowrap}
+/* a stack of avatars before the label: less padding around it, so the button keeps its height (sm 6 + 24 + 6 = 36, md 10 + 24 + 10 = 44) */
+.btn.lead{padding-top:var(--unit-2-5);padding-bottom:var(--unit-2-5);padding-left:var(--unit-2-5)}
+.btn.sm.lead{padding-top:var(--unit-1-5);padding-bottom:var(--unit-1-5);padding-left:var(--unit-1-5)}
+/* icon button: fixed sizes, xs 24 (only the glass button on a picture), sm 36 (class s), md 44, lg 56 (class l) */
+.ibtn{width:44px;height:44px;display:grid;place-items:center;border-radius:var(--radius-control);flex:none}
+.ibtn.xs{width:var(--unit-6);height:var(--unit-6)}
+.ibtn.s{width:36px;height:36px}
+.ibtn.l{width:56px;height:56px}
+.ibtn.gl{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+/* text field: one line in a pill, 12 + 20 + 12 = 44 high. It fills the width it is given. caret: the cursor line, drawn with the color set on it */
+.tfield{display:flex;align-items:center;min-width:0;padding:var(--textField-padding-y) var(--textField-padding-x);border-radius:var(--radius-control);font-size:var(--type-body-md);line-height:var(--unit-5);white-space:nowrap;overflow:hidden}
+.tfield .caret{width:var(--stroke-strong);height:var(--unit-5);margin:0 var(--unit-0-5);border-radius:1px;background:currentColor;flex:none}
+/* text field, the area kind: plain text with no fill and no border. It wraps, a line is 24 high, and the screen gives it its room. The caret stands in the line */
+.tarea{min-width:0;font-size:var(--type-body-lg);line-height:var(--unit-6);overflow-wrap:anywhere}
+.tarea .caret{display:inline-block;width:var(--stroke-strong);height:var(--unit-5);margin:0 var(--unit-0-5);border-radius:1px;background:currentColor;vertical-align:text-bottom}
+/* after the text the caret takes no room (the right margin takes back its width and its left margin), so it stays on the line of the last word */
+.tarea .caret.end{margin-right:calc(-1*(var(--stroke-strong) + var(--unit-0-5)))}
+/* radio: a fixed 24 round mark. Not chosen: a ring of 2. Chosen (on): no ring, the fill covers it, with a check of 16 */
+.radio{box-sizing:border-box;width:var(--unit-6);height:var(--unit-6);border:var(--stroke-strong) solid;border-radius:var(--radius-full);display:grid;place-items:center;flex:none}
+.radio.on{border-color:transparent}
+/* action pill: 8 + icon 20 + 8 = 36 high */
+.apill{display:inline-flex;align-items:center;gap:var(--actionPill-gap);padding:var(--actionPill-padding-y) var(--actionPill-padding-x);border-radius:var(--radius-control);font-weight:600;font-size:var(--type-label-md);line-height:var(--unit-5);white-space:nowrap}
+.bdg{display:inline-flex;align-items:center;gap:var(--badge-gap);padding:var(--badge-padding-y) var(--badge-padding-x);border-radius:var(--radius-full);font-weight:600;font-size:var(--type-caption);line-height:var(--unit-4);white-space:nowrap}
 .chps{display:flex;gap:var(--unit-2);overflow:hidden}
 .chp{display:inline-flex;align-items:center;padding:var(--chip-padding-y) var(--chip-padding-x);border:1px solid;border-radius:var(--radius-control);font-weight:500;font-size:var(--type-label-md);white-space:nowrap}
-.av{display:grid;place-items:center;border-radius:var(--radius-full);font-weight:600;flex:none;width:40px;height:40px;font-size:var(--type-label-md)}
-.av.l{width:64px;height:64px;font-size:var(--type-heading-md)}
+/* avatar: a round photo, or two initials for a person with no photo. Sizes are tokens (avatar.sm.size 24, avatar.md.size 32, avatar.lg.size 40). ring: the line around stacked avatars, drawn outside the picture */
+.av{display:block;border-radius:var(--radius-full);overflow:hidden;flex:none;width:var(--avatar-md-size);height:var(--avatar-md-size)}
+.av.s{width:var(--avatar-sm-size);height:var(--avatar-sm-size)}
+.av.l{width:var(--avatar-lg-size);height:var(--avatar-lg-size)}
+.av img{display:block;width:100%;height:100%;object-fit:cover}
+.av.ring{box-shadow:0 0 0 var(--stroke-strong) var(--avatar-ring)}
+.av.ini{display:grid;place-items:center;font-weight:600;font-size:var(--type-label-sm);line-height:1}
+.av.s.ini{font-size:var(--type-caption)}
+.av.l.ini{font-size:var(--type-label-md)}
+.avs{display:inline-flex}.avs .av+.av{margin-left:calc(-1*var(--unit-2))}
+/* in a stack the next avatar would cover the second letter of initials: they sit 2 to the left, and the next avatar overlaps them by 4 only */
+.avs .av.ini:not(:last-child){box-sizing:border-box;padding-right:var(--unit-1)}
+.avs .av.ini+.av{margin-left:calc(-1*var(--unit-1))}
 .sw{width:44px;height:26px;border-radius:var(--radius-full);position:relative;flex:none;display:block}.sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%}.sw.on i{left:21px}
 .ckb{width:22px;height:22px;border:1.5px solid;border-radius:6px;display:grid;place-items:center;flex:none}
 .li{display:flex;align-items:center;gap:var(--listItem-gap);padding:var(--listItem-padding-y) var(--listItem-padding-x)}
 .li+.li{border-top:1px solid var(--listItem-divider)}
 .li .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.li .tx b{font-weight:600;font-size:var(--type-body-md)}.li .tx small{font-size:var(--type-label-sm)}
-.top{height:56px;display:flex;align-items:center;gap:var(--unit-2);padding:0 var(--topBar-padding-x)}.top b{flex:1;font-weight:700;font-size:var(--type-title-md)}
-.nav{display:flex;padding:var(--unit-2) var(--navBar-padding-x) var(--unit-5);border-top:1px solid}
-.nav span{flex:1;display:flex;flex-direction:column;align-items:center;gap:var(--unit-1);font-weight:500;font-size:var(--type-caption)}
+/* top bar: 52 high, fixed. The title is in the middle: the start and the end take the same room at its sides. A long title is cut with three dots */
+.top{height:52px;display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;column-gap:var(--unit-2);padding:0 var(--topBar-padding-x)}
+.top>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font-weight:600;font-size:var(--type-title-md)}
+.top-s,.top-e{display:flex;align-items:center}.top-e{justify-content:flex-end}
+/* a Button at the end sits 4 further in: 16 from the edge of the screen */
+.top-e .btn{margin-right:var(--unit-1)}
+/* a word at the start (Cancel): a text action with no fill. The word starts 16 from the edge of the screen. Its tap area is 44 by 44 at least */
+.top-w{box-sizing:border-box;display:inline-flex;align-items:center;min-width:44px;min-height:44px;padding:0 var(--unit-1);font-size:var(--type-body-lg);white-space:nowrap}
+/* header tabs: big text tabs at the top of a screen */
+.htabs{display:flex;align-items:center;gap:var(--headerTabs-gap);padding:var(--unit-2) var(--page-padding-x) var(--unit-3-5)}
+.htabs b{font-family:var(--font-display);font-weight:700;font-size:var(--type-heading-md);line-height:var(--unit-6);white-space:nowrap}
+/* media: the pictures of a post. A picture keeps its own shape: --r is its width divided by its height, set on each picture.
+   Only the height is limited. --media-max-h (400) is the one fixed size of the part: it has no token, because 400 is not on the unit list. A taller picture is cut at 400, centered. */
+.media{--media-max-h:400px;display:block;position:relative;overflow:hidden;border-radius:var(--radius-container)}
+/* one picture: as wide as the column */
+.media .pic{position:relative;display:block;box-sizing:border-box;width:100%;min-width:0;overflow:hidden;aspect-ratio:var(--r);max-height:var(--media-max-h)}
+.media .pic img{display:block;width:100%;height:100%;object-fit:cover}
+/* multiple pictures (two or more): one row that scrolls sideways. All pictures have one height, and each width follows the shape of its picture.
+   Row height (--h): the height the first picture (--r1) has when it is as wide as the row minus 48, and never more than 400.
+   So after the first picture there is always room for the gap and 40 or more of the next one. 100cqw is the width of the row. The count sits on the picture in view. */
+.media.row{display:flex;gap:var(--media-row-gap);border-radius:0;container-type:inline-size}
+.media.row .pic{--h:min(var(--media-max-h),calc((100cqw - var(--unit-12))/var(--r1)));flex:none;width:calc(var(--h)*var(--r));height:var(--h);aspect-ratio:auto;max-height:none;border-radius:var(--radius-container)}
+/* editing (New post): a small glass remove button on the top right corner of every picture, and the count moves to the bottom left of the first one and says how many pictures were added */
+.media .pic>.ibtn{position:absolute;top:var(--unit-2);right:var(--unit-2)}
+.mcount.bl{top:auto;right:auto;left:var(--unit-2);bottom:var(--unit-2)}
+.mcount{position:absolute;top:var(--unit-2-5);right:var(--unit-2-5);display:inline-flex;align-items:center;gap:var(--unit-1);padding:var(--unit-1) var(--unit-2);border-radius:var(--radius-full);font-weight:600;font-size:var(--type-caption);line-height:var(--unit-4);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+/* locked: always one frame. The lock message gives the frame its size: the shape of the picture (--r on the part) and the same 400 limit, but never lower than the message needs. The blurred picture fills the frame behind it. */
+.media.locked .pic{position:absolute;inset:0;aspect-ratio:auto;max-height:none}
+.media.locked .pic img{filter:blur(22px);transform:scale(1.25)}
+.media .lock{position:relative;box-sizing:border-box;aspect-ratio:var(--r);max-height:var(--media-max-h);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:var(--unit-5);text-align:center}
+.media .lock .lkr{width:var(--unit-12);height:var(--unit-12);border-radius:var(--radius-full);display:grid;place-items:center;margin-bottom:var(--unit-3);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.media .lock>b{font-family:var(--font-display);font-weight:700;font-size:var(--type-heading-md);line-height:var(--unit-6)}
+.media .lock>small{margin-top:var(--unit-1);font-size:var(--type-label-sm)}
+.media .lock .btn{margin-top:var(--unit-4)}
+.media .lock .proof{display:flex;align-items:center;gap:var(--unit-2);margin-top:var(--unit-3);font-weight:500;font-size:var(--type-caption)}
+/* nav bar: a floating pill with icon tabs, and the glowing + button next to it. Tab size is fixed: 54 x 44 */
+.nav{display:flex;align-items:center;justify-content:center;gap:var(--unit-3)}
+.nav .grp{display:flex;gap:var(--navBar-gap);padding:var(--navBar-padding);border:var(--stroke-default) solid;border-radius:var(--radius-control)}
+.nav .it{position:relative;width:54px;height:44px;border-radius:var(--radius-control);display:grid;place-items:center}
+.nav .dot{position:absolute;top:var(--unit-2);right:var(--unit-4);width:var(--unit-2);height:var(--unit-2);border-radius:var(--radius-full);box-shadow:0 0 0 var(--stroke-strong) var(--navBar-bg)}
+/* post: the avatar on the left, everything else in the column next to it */
+.post{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:var(--post-gap);padding:var(--post-padding-y) var(--post-padding-x);border-bottom:var(--stroke-default) solid;font-size:var(--type-body-md)}
+.post.last{border-bottom:0}
+.post .hd{display:flex;align-items:center;gap:var(--unit-1-5);min-width:0;white-space:nowrap}
+.post .hd b{font-weight:600;font-size:var(--type-body-md)}
+.post .hd .mt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:var(--type-label-md)}
+/* the more button keeps its 44 tap size but must not make the row taller: it reaches 10 outside the row */
+.post .hd .ibtn{margin:calc(-1*var(--unit-2-5))}
+.post .tx{margin:var(--unit-0-5) 0 0;font-size:var(--type-body-md)}
+.post .tg{margin:var(--unit-1-5) 0 0;display:flex;gap:var(--unit-2);font-weight:500;font-size:var(--type-body-md)}
+.post .media{margin-top:var(--post-gap)}
+/* a row of multiple pictures runs to the right edge of the screen */
+.post .media.row{margin-right:calc(-1*var(--post-padding-x))}
+/* a post that is loading: gray shapes in the place of the avatar, the text, the picture and the pills */
+.post.loading i{display:block;border-radius:var(--radius-full)}
+.post .ph-av{width:var(--avatar-md-size);height:var(--avatar-md-size)}
+.post .ph-l{height:var(--unit-3);margin-top:var(--unit-2)}
+.post.loading .ph-pic{aspect-ratio:4/5;border-radius:var(--radius-container);margin-top:var(--post-gap)}
+.post .ph-pill{width:calc(var(--unit-8)*2);height:calc(var(--unit-8) + var(--unit-1))}
+.post .ac{display:flex;align-items:center;gap:var(--unit-2);margin-top:var(--unit-3)}
+.post .ac .ibtn{margin-left:auto}
 .card{border:1px solid;border-radius:var(--radius-container);overflow:hidden}
 .card.pd{padding:var(--card-padding)}
 .slbl{font-weight:600;font-size:var(--type-label-sm);text-transform:uppercase;letter-spacing:.06em}
 .ui [style*="--type-display"],.ui [style*="--type-heading"]{font-family:var(--font-display)}
 .sc .dock{position:absolute;left:0;right:0;bottom:0}
+/* empty state: an icon in a ring, a title, a small line and a button, in a column. 32 around it */
+.estate{display:flex;flex-direction:column;align-items:center;text-align:center;padding:var(--unit-8)}
+.es-ring{width:var(--unit-12);height:var(--unit-12);border-radius:var(--radius-full);display:grid;place-items:center;margin-bottom:var(--emptyState-gap)}
+.estate>b{font-weight:600;font-size:var(--type-title-md)}
+.estate>small{margin-top:var(--unit-1);font-size:var(--type-label-md)}
+.estate .btn{margin-top:var(--unit-5)}
+/* how a page can place something in the middle of the free area: between the bottom of the header tabs (54 status bar + 46 tabs = 100 from the top) and the top of the floating nav (32 + 58 = 90 from the bottom) */
+.ui .midfree{position:absolute;left:0;right:0;top:100px;bottom:calc(var(--unit-8) + 58px);display:flex;flex-direction:column;justify-content:center}
+/* progress row: a small picture, a text, and a line at its bottom edge that fills. 8 + 32 + 8 = 48 high */
+.prow{position:relative;display:flex;align-items:center;gap:var(--progressRow-gap);padding:var(--progressRow-padding-y) var(--progressRow-padding-x);font-weight:500;font-size:var(--type-label-md)}
+.prow-pic{width:var(--unit-8);height:var(--unit-8);border-radius:var(--unit-2);overflow:hidden;flex:none}
+.prow-pic img{display:block;width:100%;height:100%;object-fit:cover}
+.prow-track{position:absolute;left:0;right:0;bottom:0;height:var(--stroke-strong)}
+.prow-track i{display:block;height:100%}
+/* comment: the avatar on the left, everything else in the column next to it. A line under it */
+.cmt{display:flex;align-items:flex-start;gap:var(--comment-gap);padding:var(--comment-padding-y) var(--comment-padding-x);border-bottom:var(--stroke-default) solid}
+.cmt.last{border-bottom:0}
+.cmt-b{flex:1;min-width:0}
+.cmt-hd{display:flex;align-items:center;gap:var(--unit-1-5);min-width:0;white-space:nowrap}
+.cmt-hd b{font-weight:600;font-size:var(--type-body-md)}
+.cmt-mt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:var(--type-label-md)}
+/* the more button keeps its 44 tap size but must not make the row taller: it reaches 10 outside the row */
+.cmt-hd .ibtn{margin:calc(-1*var(--unit-2-5))}
+.cmt-tx{margin:var(--unit-0-5) 0 0;font-size:var(--type-body-md)}
+/* the small row under the text: like (a heart and its count) and Reply */
+.cmt-ac{display:flex;align-items:center;gap:var(--unit-4);margin-top:var(--unit-2);font-weight:600;font-size:var(--type-label-sm)}
+.cmt-ac span{display:inline-flex;align-items:center;gap:var(--unit-1)}
+/* subscribe teaser: small blurred pictures that overlap, one line of text and a small Button. A line above and below. 8 + 40 + 8 high, plus the two lines */
+.subt{display:flex;align-items:center;gap:var(--subscribeTeaser-gap);padding:var(--subscribeTeaser-padding-y) var(--subscribeTeaser-padding-x);border-top:var(--stroke-default) solid;border-bottom:var(--stroke-default) solid}
+.subt-tx{flex:1;min-width:0;font-size:var(--type-label-sm)}
+.subt-pics{display:flex;flex:none}
+/* one picture: 40, blurred, with a line in the page color around it, so the pictures look cut where they overlap */
+.subt-pics i{position:relative;display:block;box-sizing:border-box;width:var(--unit-10);height:var(--unit-10);border:var(--stroke-strong) solid;border-radius:var(--unit-3);overflow:hidden}
+.subt-pics i+i{margin-left:calc(-1*var(--unit-3))}
+.subt-pics img{display:block;width:100%;height:100%;object-fit:cover;filter:blur(3px);transform:scale(1.3)}
+.subt-pics u{position:absolute;inset:0;display:grid;place-items:center;text-decoration:none}
+.subt .btn{flex:none}
+/* toast: a pill with an icon, a short text and one action word at most. 12 + 20 + 12 high, plus the line */
+.toast{display:inline-flex;align-items:center;gap:var(--toast-gap);padding:var(--toast-padding-y) var(--toast-padding-x);border:var(--stroke-default) solid;border-radius:var(--radius-full);font-weight:600;font-size:var(--type-label-md);line-height:var(--unit-5);white-space:nowrap}
+.toast b{font-weight:600}
+/* where a toast sits on a screen: at the top, in the middle, 8 under the status bar (54) */
+.ui .attop{position:absolute;z-index:8;left:0;right:0;top:calc(54px + var(--unit-2));display:flex;justify-content:center}
+/* the same, 8 under the pinned tabs (54 + 46): where the New posts button floats over a scrolled feed */
+.ui .attop.tabs{z-index:6;top:calc(100px + var(--unit-2))}
+/* bottom sheet: the dark layer over the page, and at its bottom the sheet with a handle, an optional title and a content area. Only a container: the content is free.
+   16 at the sides and under the content (bottomSheet.padding). flush: the content runs from edge to edge, for rows with their own side padding. The last 16 are room for the phone's home indicator. */
+.ui .bsheet{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;justify-content:flex-end}
+.bs-panel{border-radius:var(--radius-overlay) var(--radius-overlay) 0 0;padding:var(--unit-2) 0 var(--unit-4)}
+.bs-handle{display:block;width:var(--unit-10);height:var(--unit-1);border-radius:var(--radius-full);margin:0 auto var(--unit-2)}
+.bs-title{display:block;padding:var(--unit-2) var(--bottomSheet-padding-x) var(--unit-3);font-weight:600;font-size:var(--type-title-md)}
+.bs-body{padding:0 var(--bottomSheet-padding-x) var(--bottomSheet-padding-y)}
+.bs-body.flush{padding-left:0;padding-right:0}
+/* media choice: one square tile of a picker grid. It fills the column of its grid. A ring in the top corner; chosen: a line around the tile and a disc with its number. A video shows its length in the bottom corner */
+.mchoice{position:relative;display:block;aspect-ratio:1;border-radius:var(--unit-2);overflow:hidden}
+.mchoice img{display:block;width:100%;height:100%;object-fit:cover}
+/* the line of a chosen tile: 3 wide, inside the tile */
+.mchoice u{position:absolute;inset:0;border:calc(var(--stroke-strong) + var(--stroke-default)) solid;border-radius:inherit}
+/* the mark: 24, 6 from the top and the right edge. Its line is part of the 24, so the ring and the disc have one size */
+.mchoice i{position:absolute;top:var(--unit-1-5);right:var(--unit-1-5);box-sizing:border-box;width:var(--unit-6);height:var(--unit-6);border:var(--stroke-strong) solid transparent;border-radius:var(--radius-full);display:grid;place-items:center;font-style:normal;font-weight:600;font-size:var(--type-caption);line-height:1}
+/* the length of a video: a small glass label, 6 from the bottom and the left edge */
+.mchoice small{position:absolute;left:var(--unit-1-5);bottom:var(--unit-1-5);padding:var(--unit-0-5) var(--unit-1-5);border-radius:var(--radius-full);font-weight:600;font-size:var(--type-caption);line-height:var(--unit-4);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+/* the grid of a picker: 3 columns, 4 between the tiles */
+.mchoices{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--unit-1)}
+
+/* ===== draft parts, not components yet =====
+   Layout of the drafts that the flow screens use (pages/01-drafts.js). Colors come from t() with Semantic tokens.
+   A draft has no storybook page and no component tokens. When a draft becomes a real part, move its block up and give it tokens. */
+/* page helpers: a screen as a column, with a part that takes the room that is left */
+.dr-col{height:100%;display:flex;flex-direction:column}
+.dr-grow{flex:1;min-height:0;overflow:hidden}
+/* a scrolled feed: the status bar (54) and the tabs (46) stay pinned, and the posts scroll under them. The feed is cut at 100 from the top of the screen (844 high) */
+.dr-clip{height:744px;overflow:hidden}
+/* draft content of a Bottom sheet: a small line under the title, a foot with a button, and two wide buttons stacked (a confirmation) */
+.dr-btns{display:flex;flex-direction:column;gap:var(--unit-2);margin-top:var(--unit-2)}
+.dr-sheet-note{margin:calc(-1*var(--unit-2)) 0 var(--unit-3);font-size:var(--type-label-sm)}
+.bs-body.flush .dr-sheet-note{margin-left:var(--unit-4);margin-right:var(--unit-4)}
+.dr-sheet-f{padding-top:var(--unit-4)}
+/* the picture viewer page (HOME-17): the layout of a page, not a part. The count is the count of Media, shown on its own */
+.dr-vtop{flex:none;display:flex;align-items:center;justify-content:space-between;padding:var(--unit-1) var(--unit-3)}
+.dr-vtop .mcount{position:static}
+.dr-vtop .dr-sp{width:44px}
+.dr-vpic{flex:1;min-height:0;display:flex;align-items:center}
+.dr-vpic img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.dr-vbot{flex:none;padding-bottom:var(--unit-12)}
+/* the row of actions under the picture: pills at the start, and .dr-end pushes what follows to the end */
+.dr-actions{display:flex;align-items:center;gap:var(--unit-2);margin:var(--unit-3) var(--unit-4) 0}
+.dr-actions .dr-end{flex:1}
+/* faked looks of real parts: top bar, buttons, flat list rows */
+/* the real Top bar in a page column keeps its height */
+.dr-col>.top{flex:none}
+/* the phone's keyboard: a plain block, not a part */
+.dr-kb{flex:none;height:290px;padding:var(--unit-2) var(--unit-1) 0;display:flex;flex-direction:column;gap:var(--unit-3)}
+.dr-kb div{display:flex;justify-content:center;gap:var(--unit-1-5)}
+.dr-kb i{display:block;flex:1;max-width:var(--unit-8);height:var(--unit-10);border-radius:var(--unit-1-5)}
+.dr-kb i.w{flex:6;max-width:none}
+.dr-kb i.m{max-width:var(--unit-12)}
+/* subscribe sheet: price, the check list (UI level, marked data-ui), small line */
+.dr-sub{padding-top:var(--unit-2)}
+/* UI level (not components, marked data-ui): the artist row of the subscribe sheet, built from real parts */
+.ul-artist{display:flex;align-items:center;gap:var(--unit-2-5);padding:0 0 var(--unit-4)}
+.ul-who{flex:1;min-width:0}
+.ul-who b{display:flex;align-items:center;gap:var(--unit-1);font-weight:600;font-size:var(--type-body-lg)}
+.ul-who small{display:block;font-size:var(--type-label-md)}
+/* UI level of the Post page (not components, marked data-ui): the opened post, the section header of the comments and the reply bar. Built from real parts.
+   Its artist row is the .ul-artist above. Inside the opened post it takes the padding of the page */
+.ul-opened .ul-artist{padding:var(--unit-1) var(--unit-4) var(--unit-2-5)}
+.ul-art{position:relative;isolation:isolate;padding:0 var(--unit-4)}
+/* OPEN (2026-12-07): the opened post still cuts its picture square, as before. Media has no fixed shapes any more. Does the opened post follow the 400 rule of Media? */
+.ul-art .media .pic{aspect-ratio:1}
+/* the soft glow behind the art, made from the picture itself */
+.ul-art .ul-glow{position:absolute;z-index:-1;left:var(--unit-10);top:var(--unit-8);width:calc(100% - var(--unit-10)*2);height:calc(100% - var(--unit-6));border-radius:var(--radius-container);object-fit:cover;filter:blur(28px) saturate(1.3);opacity:.55}
+.ul-cap{margin:var(--unit-3) var(--unit-4) 0;font-size:var(--type-body-lg)}
+.ul-meta{margin:var(--unit-1) var(--unit-4) 0;font-size:var(--type-label-sm)}
+.ul-meta b{font-weight:600}
+.ul-actions{display:flex;align-items:center;gap:var(--unit-2);margin:var(--unit-3) var(--unit-4) 0}
+.ul-actions .ul-end{flex:1}
+.ul-sect{display:flex;align-items:center;justify-content:space-between;padding:var(--unit-3-5) var(--unit-4) var(--unit-1)}
+.ul-sect b{font-weight:600;font-size:var(--type-title-md)}
+.ul-sect b small{margin-left:var(--unit-2);font-weight:500;font-size:var(--type-label-md)}
+.ul-sect span{display:inline-flex;align-items:center;gap:var(--unit-0-5);font-size:var(--type-label-md)}
+.ul-sect span svg{transform:rotate(90deg)}
+/* the reply bar: fixed at the bottom. The Text field takes the room between the avatar and the send button. kb: the keyboard is open, so there is less room under the bar */
+.ul-reply{flex:none;display:flex;align-items:center;gap:var(--unit-2-5);padding:var(--unit-2-5) var(--unit-4) var(--unit-8);border-top:var(--stroke-default) solid}
+.ul-reply.kb{padding-bottom:var(--unit-2-5)}
+.ul-reply .tfield{flex:1}
+.dr-price{font-family:var(--font-display);font-weight:700;font-size:var(--type-heading-lg)}
+.dr-price small{font-family:var(--font-body);font-weight:500;font-size:var(--type-label-md)}
+.ul-perks{display:flex;flex-direction:column;gap:var(--unit-3);margin:var(--unit-4) 0 var(--unit-5)}
+.ul-perks span{display:flex;align-items:center;gap:var(--unit-2-5);font-size:var(--type-body-md)}
+.dr-fine{display:block;margin-top:var(--unit-3);text-align:center;font-size:var(--type-label-sm)}
+
+/* ---- New post: the one layout of every screen (designer, 2026-12-07). Every piece is a real part; these rules are only the page layout.
+   UI level (not components, marked data-ui, built in pages/30-new-post.js): the typing area with the avatar, and the tool row. ---- */
+/* the avatar, and beside it one column: the Text field (area), and under it the picked pictures (the real Media part), in line with the text */
+.ul-compose{display:flex;align-items:flex-start;gap:var(--unit-3);padding:var(--unit-3) var(--unit-4)}
+.ul-compose-b{flex:1;min-width:0}
+.ul-compose .tarea{margin-top:var(--unit-1)}
+.ul-compose .media{margin-top:var(--unit-3)}
+/* a row of pictures runs to the right edge of the screen, as in the feed */
+.ul-compose .media.row{margin-right:calc(-1*var(--unit-4))}
+/* who can see the post: the small quiet Button. It brings its own side padding (16), so the line has none */
+.ul-who-line{flex:none;padding-bottom:var(--unit-1-5)}
+.ul-toolrow{flex:none;display:flex;align-items:center;gap:var(--unit-1);padding:var(--unit-1) var(--unit-2);border-top:var(--stroke-default) solid}
+/* the keyboard is closed: the row sits at the bottom of the screen, over the home indicator of the phone */
+.ul-toolrow.end{padding-bottom:var(--unit-8)}

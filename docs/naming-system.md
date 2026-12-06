@@ -13,7 +13,7 @@ Sources: the designer's article "A Token System for Humans and Agents", the revi
 | Layer | What it holds | Light / dark | Example |
 |---|---|---|---|
 | **Primitive** | Raw values with no job yet: color scales, named palettes, the number list, font families | No | `blue.500`, `brand.300`, `unit.4`, `family.manrope` |
-| **Semantic** (also called System) | Values with a job (a role). The only place where light and dark switch | Yes | `surface.base`, `action.brand.strong.default`, `text.onColor`, `radius.control`, `type.body.md` |
+| **Semantic** (also called System) | Values with a job (a role). The only place where light and dark switch | Yes | `surface.default`, `action.brand.strong.default`, `text.onColor`, `radius.control`, `type.body.md` |
 | **Component** | Tokens for one part, so it can be changed alone | No | `button.lime.bg.pressed`, `badge.green.bg`, `button.sm.padding.x` |
 
 ### What may point to what
@@ -87,7 +87,7 @@ Surface, text, icon and border have no states, so their names are short. Action 
 
 | Token | For |
 |---|---|
-| `surface.base` | The page. The lowest background |
+| `surface.default` | The page. The lowest background. **Newer rule (2026-12-06):** this was `surface.base`; the designer renamed it |
 | `surface.overlay` | Cards and panels on the page |
 | `surface.float` | Things that float: modal, popover |
 | `surface.brand` | A background in the brand color |
@@ -129,7 +129,7 @@ Only `action.brand` is always there. Add other roles only when the UI needs them
 | `border.soft` | Soft lines, dividers |
 | `border.default` | Normal borders |
 | `border.strong` | Borders that must stand out |
-| `border.inverse` | Same value as `surface.base`. Mainly the ring around stacked avatars |
+| `border.inverse` | Same value as `surface.default`. Mainly the ring around stacked avatars |
 | `border.onFilled` | A border on a colored background |
 
 ### Semantic: Palette
@@ -388,7 +388,7 @@ Named by role, not by size. One change reshapes the product.
 - **No opacity tokens.** Take a Semantic token and set the opacity where it is used (inside the component token).
 - **Gradients:** one token per gradient, named by purpose (`gradient.ai`), not color. Its stops reuse Semantic tokens first.
 - **Text and icon stay separate groups.** "Bolder" icons are done in the value, never with a new name.
-- **`border.inverse`** has the same value as `surface.base`, so stacked avatars look cut out.
+- **`border.inverse`** has the same value as `surface.default`, so stacked avatars look cut out.
 - **Palette parts choose their own text** in their own token (`badge.blue.text` → `text.onSubtle`). A fill where no text can be read carries no text.
 - **Text pairs must pass contrast** (4.5 to 1) in light and dark. Check `text.onColor` on every strong action state and on `surface.brand`, and `text.onSubtle` on every subtle state. Show the numbers and ask before choosing.
 - **Inside a `surface.overlay` card, lines use `border.default`.**

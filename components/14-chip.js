@@ -6,5 +6,5 @@ KIT.push(["Chip","A choice in a row of filters. One chip is selected: chip.bg.se
 PAGES.chip={level:"Atoms",title:"Chip",desc:kitDesc("Chip"),on:()=>null,
   props:[{k:"state",label:"State",opts:["default","pressed","selected"]}],
   render:p=>chip("Saved",p.state),states:["default","pressed","selected"],
-  notes:{color:"Default is the overlay surface with a border. Selected takes the brand fill; its border takes the same fill.",spacing:"6 above and below, 12 at the sides (chip.padding). Chips sit 8 apart.",type:"type.label.md at weight 500.",radius:"The control corner (radius.control, 8)."},
+  notes:{color:"Default is the overlay surface with a border. Selected takes the brand fill; its border takes the same fill.",spacing:"6 above and below, 12 at the sides (chip.padding). Chips sit 8 apart.",type:"type.label.md at weight 500.",radius:"Fully round (radius.control)."},
   gallery:()=>kv("States",states(s=>chip("Chip",s),["default","pressed","selected"]))};

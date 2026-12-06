@@ -1,6 +1,57 @@
 /* ---- additions to the storybook chrome ---- */
+/* one stage block per variant: a heading and a frame that holds the block. The frame takes the height its page reports. */
+.vblock{margin-top:30px;padding-top:22px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.lede+.vblock,.relbox+.vblock{margin-top:8px;border-top:0;padding-top:0}
+.sb-main .vblock>h2{margin:0}
+.vfr{display:block;width:100%;height:520px;border:0;background:transparent}
+/* the token tables of a variant sit close under its stage block: one unit. All tables share their column widths. */
+.vtok{display:flex;flex-direction:column;gap:10px}
+.inspect+.sub+.ttw+.vtok,.ttw[hidden]+.vtok{margin-top:4px}
+.vtok .tt.all{table-layout:fixed}.vtok .tt.all th:first-child{width:150px}
+.vtok .tt.all td{vertical-align:top;white-space:normal;overflow-wrap:anywhere}
+.vtok .tt.all tbody tr{cursor:pointer}.vtok .tt.all td.w b{font-weight:600;color:var(--fg)}
+.vtok .at{padding:2px 0}.vtok .at small{display:block;margin-left:20px;font-size:11.5px;color:var(--faint)}
+.vtok .no{color:var(--faint)}.vtok .vgap{margin:0}
+.vtok .tt.other{table-layout:fixed}.vtok .tt.other th:first-child{width:150px}
+/* the page inside such a frame: only the stage block */
+html.sb-embed,html.sb-embed body{background:var(--bg);overflow:hidden}
+.sb-embed .sb-top,.sb-embed .sb-nav,.sb-embed .sb-toc{display:none}
+.sb-embed .sb-wrap{display:block;max-width:none;margin:0;padding:0}
+details.grp.more{margin-top:26px}
+details.grp.more>.gal{border:0;border-top:1px solid var(--line);border-radius:0}
 /* a part that sits on the page, like a card: its gallery takes the page surface too */
-.gal.base{background:var(--surface-base)}
+.gal.base{background:var(--surface-default)}
 /* text styles: big samples must not wrap into the note */
 .spec>div>span:nth-child(2){min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .rads .rbox i.sq{display:block;width:96px;height:64px;background:color-mix(in srgb,var(--fg) 8%,transparent);border:2px solid var(--fg)}
+/* ---- the stage is a canvas of its own: a quiet gray with a dot grid. It is storybook chrome, not an Artly token.
+   It differs from the page color (surface.default) and from the card color (surface.overlay), so a part with either fill shows its edges. ---- */
+:root{--canvas:#33333a;--canvas-dot:#4d4d57;--tile-edge:#4d4d57}
+.st-ui,.st-ui.base{background-color:var(--canvas);background-image:radial-gradient(var(--canvas-dot) 1px,transparent 1.5px);background-size:16px 16px}
+/* a part sits on a tile in the real page color, with a thin edge and a little room around it */
+.st-ui .st-z{background:var(--tile,var(--surface-default));border:1px solid var(--tile-edge);border-radius:14px;padding:22px 26px}
+/* a bar that belongs to the page has the page color as its own fill: it sits straight on the canvas, as a band */
+.st-ui.st-bare .st-z{background:none;border:0;border-radius:0;padding:0}
+.gal .st-edge{outline:1px solid var(--tile-edge)}
+/* the part keeps its own layers to itself (a sheet with a z-index), so the marks always sit on top of it */
+.st-ui{isolation:isolate}
+/* the quiet rest of a part when one piece is in focus (data-focus) */
+.sb-quiet{opacity:.3}
+/* the history of a part page: the notes of a baseline version, closed, in quiet words (no badge) */
+.relpast{display:block;margin-top:10px}
+.relpast summary{padding:8px 10px;font:500 12.5px var(--ff);color:var(--dim);cursor:pointer}
+.relpast .rbq{flex:none;min-width:64px;font:500 12px var(--ff);font-style:normal;color:var(--faint);text-transform:capitalize}
+/* "Kept at UI level": the page of what did not become a component, and the line on a part page that points to it */
+.kept{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.keptc{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px 18px}
+.keptc header{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.keptc h3{margin:0;font:600 16px var(--ff)}
+.keptc header small{font-size:12px;color:var(--faint);white-space:nowrap}
+.keptc .kw{margin:6px 0 12px;font-size:13.5px;color:var(--dim)}
+.keptc dl{margin:0;display:grid;grid-template-columns:118px 1fr;gap:8px 12px;font-size:13.5px}
+.keptc dt{color:var(--faint)}.keptc dd{margin:0}
+.keptc a{color:var(--accent);text-decoration:none;margin-right:8px;white-space:nowrap}.keptc a:hover{text-decoration:underline}
+.keptline{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-10px 0 20px;font-size:13px;color:var(--dim)}
+.keptline span{font-weight:600;color:var(--fg)}
+.keptline button{font:500 13px var(--ff);border:1px solid var(--line);border-radius:999px;padding:3px 11px;background:var(--panel);color:var(--fg);cursor:pointer}
+.keptline button:hover{border-color:var(--accent)}

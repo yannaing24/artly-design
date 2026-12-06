@@ -1,0 +1,165 @@
+/* Artly rough screens: one shared look for the first mock screens.
+   Raw values on purpose (no token names yet). Since 2026-12-06 the colors here are the decided token values (see tokens/tokens.js).
+   The designer picked this look on 2026-12-06: near-black page, neutral gray surfaces, violet accent, red like,
+   a glowing "add post" button, and a soft violet light in the top right corner of Home.
+   Earlier tries (blue, charcoal, warm "gallery", stronger lights, purple nav and page tints, purple like) were deleted. */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --font:"Inter",-apple-system,"SF Pro Text",system-ui,sans-serif;--font-display:var(--font);
+  --bg:#04020D;--surface:#18181B;--surface-2:#27272A;--line:#18181B; /* page.night, zinc.900, zinc.800, zinc.900 */
+  --text:#FFFFFF;--text-2:#A1A1AA;--text-3:#71717A; /* white, zinc.400, zinc.500 */
+  --accent:#8C7BFF;--on-accent:#FFFFFF;--accent-soft:#171144;--on-accent-soft:#FAFAFA; /* brand.400, white, brand.950, zinc.50 (text on a soft fill is light) */
+  --primary-bg:#5947F4;--primary-fg:#FFFFFF; /* brand.600, white */
+  --like:#F43F5E;--like-soft:rgba(244,63,94,.16);--star:#FBBF24; /* rose.500, the same at 16%, amber.400 */
+  --nav-active:#272345; /* the active tab in the nav is the only purple part of the nav */
+  --r-media:20px;--r-card:20px; /* radius.container */
+  /* fill and shadow of a glowing button: the same values as the tokens gradient.glow and shadow.glow */
+  --glow-fill:linear-gradient(180deg,#715FFC 0%,#5947F4 100%); /* gradient.glow */
+  --glow-shadow:inset 0 0 0 1.5px rgba(213,203,255,.95),inset 0 -14px 16px -8px rgba(233,227,255,.75),0 0 0 1px rgba(113,95,252,.55),0 4px 20px rgba(113,95,252,.9),0 0 44px rgba(89,71,244,.6)} /* shadow.glow */
+
+html,body{height:100%;background:var(--bg)}
+body{font:400 15px/21px var(--font);color:var(--text);-webkit-font-smoothing:antialiased}
+img{display:block;width:100%;height:100%;object-fit:cover}
+button{font:inherit;color:inherit;background:none;border:0}
+a{color:var(--accent);text-decoration:none}
+
+/* ---- screen shell ---- */
+.screen{position:relative;isolation:isolate;width:390px;height:844px;margin:0 auto;background:var(--bg);overflow:hidden;display:flex;flex-direction:column}
+.screen::after{content:"";position:absolute;left:50%;bottom:8px;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--text);z-index:9}
+.scroll{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none}
+.scroll::-webkit-scrollbar,.gallery::-webkit-scrollbar,.chips.row::-webkit-scrollbar{display:none}
+.pad-nav{padding-bottom:130px}
+.statusbar{height:54px;flex:none;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 10px 38px;font:600 16px/20px var(--font)}
+.statusbar .sys{display:flex;gap:6px;align-items:center;height:20px}
+.statusbar.over,.topbar.over{position:absolute;left:0;right:0;z-index:5;color:#fff}
+.statusbar.over{top:0}.topbar.over{top:54px}
+.topbar{height:52px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px}
+.topbar .title{font:600 17px/22px var(--font)}
+
+/* ---- icons (Remix Icon): <i data-ic="heart"></i>, add class "fill" for the filled drawing, "s" or "l" for size ---- */
+[data-ic]{display:inline-grid;place-items:center;width:24px;height:24px;flex:none} /* size.icon.lg */
+[data-ic] svg{width:100%;height:100%;fill:currentColor}
+[data-ic] svg .tick{fill:var(--on-accent)}
+[data-ic].s{width:16px;height:16px}
+[data-ic].l{width:24px;height:24px}
+.iconbtn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--text)}
+.iconbtn.solid{background:var(--surface)}
+.iconbtn.glass{background:rgba(38,38,38,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff}
+
+/* ---- text ---- */
+.h1{font:700 24px/30px var(--font-display);letter-spacing:-.3px}
+.name{font-weight:600}
+.meta{color:var(--text-2);font-size:14px}
+.muted{color:var(--text-2)}
+.dim{color:var(--text-3)}
+.hash{color:var(--accent)}
+.verified{color:var(--accent);width:16px;height:16px}
+
+/* ---- tabs ---- */
+.bigtabs{display:flex;align-items:center;gap:16px;padding:6px 16px 12px;flex:none}
+.bigtabs b{font:700 22px/28px var(--font-display);letter-spacing:-.3px;color:var(--text-3)}
+.bigtabs b.on{color:var(--text)}
+.bigtabs .end{margin-left:auto}
+.tabs{display:flex;border-bottom:1px solid var(--line);padding:0 16px;flex:none}
+.tabs span{flex:1;text-align:center;padding:12px 0;font-weight:500;color:var(--text-3);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs span.on{color:var(--text);border-color:var(--text)}
+
+/* ---- avatar ---- */
+.av{display:block;width:40px;height:40px;border-radius:50%;overflow:hidden;flex:none;background:var(--surface-2)}
+.av.s{width:28px;height:28px}
+.av.l{width:56px;height:56px}
+.av.xl{width:92px;height:92px;border:4px solid var(--bg)}
+
+/* ---- post row ---- */
+.post{display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.post .head{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
+.post .head .end{margin-left:auto;color:var(--text-3)}
+.post .text{margin-top:2px}
+.media{display:block;margin-top:10px;border-radius:var(--r-media);overflow:hidden;background:var(--surface-2);position:relative}
+.media.r45{aspect-ratio:4/5}.media.r11{aspect-ratio:1}.media.r169{aspect-ratio:16/9}.media.r34{aspect-ratio:3/4}
+.media2{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:4px;border-radius:var(--r-media);overflow:hidden}
+.media2>*{aspect-ratio:1;background:var(--surface-2)}
+.locked img{filter:blur(22px) brightness(.55);transform:scale(1.25)}
+.locked .lockmsg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;color:#fff}
+.actions{display:flex;gap:8px;margin-top:12px;align-items:center}
+.act{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:999px;background:var(--surface);color:var(--text);font:600 14px/1 var(--font)}
+.act [data-ic]{width:20px;height:20px} /* size.icon.md */
+.act.on{color:var(--like);background:var(--like-soft)}
+.act.end{margin-left:auto;width:36px;padding:0;justify-content:center}
+
+/* ---- chips, buttons ---- */
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips.row{flex-wrap:nowrap;overflow-x:auto;padding:0 16px;scrollbar-width:none;flex:none}
+.chip{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:999px;background:var(--surface);color:var(--text);font:500 14px/1 var(--font);white-space:nowrap;flex:none}
+.chip [data-ic]{width:16px;height:16px}
+.chip.on{background:var(--text);color:var(--bg)}
+.chip.accent{background:var(--accent-soft);color:var(--on-accent-soft)}
+.chip.ghost{background:none;padding:0 2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 22px;border-radius:999px;background:var(--surface-2);color:var(--text);font:600 16px/1 var(--font);white-space:nowrap;flex:none}
+.btn.primary{background:var(--primary-bg);color:var(--primary-fg)}
+.btn.outline{background:none;box-shadow:inset 0 0 0 1px var(--text-3)}
+.btn.sm{height:36px;padding:0 16px;font-size:14px}
+.btn.grow{flex:1}
+
+/* ---- bars fixed at the bottom ---- */
+.bottombar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:10px;padding:32px 16px 34px;background:linear-gradient(to bottom,transparent,var(--bg) 40%);z-index:6}
+.composer{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;padding:10px 16px 34px;background:var(--bg);border-top:1px solid var(--line);z-index:6}
+.composer .field{flex:1;height:44px;border-radius:999px;background:var(--surface);display:flex;align-items:center;padding:0 16px;color:var(--text-3)}
+.nav{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:12px;padding:40px 16px 30px;background:linear-gradient(to bottom,transparent,var(--bg) 62%);z-index:6}
+.nav .group{display:flex;gap:4px;padding:6px;border-radius:999px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.nav .item{position:relative;width:54px;height:44px;border-radius:999px;display:grid;place-items:center;color:var(--text-3)}
+.nav .item.on{background:var(--nav-active);color:var(--text)}
+.nav .item .dot{position:absolute;top:9px;right:15px;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--surface)}
+.nav .add{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent)}
+
+/* ---- profile parts ---- */
+.cover{position:relative;height:300px;flex:none;background:var(--surface-2)}
+.cover::after{content:"";position:absolute;left:0;right:0;bottom:0;height:130px;background:linear-gradient(to bottom,transparent,var(--bg))}
+.sect{display:flex;justify-content:space-between;align-items:center;padding:22px 16px 10px;color:var(--text-2);font-size:14px}
+.sect a{color:var(--text-2);display:inline-flex;align-items:center;gap:2px}
+.gallery{display:flex;gap:10px;overflow-x:auto;padding:0 16px;scrollbar-width:none}
+.gallery>*{flex:none;width:148px;height:168px;border-radius:var(--r-card);overflow:hidden;background:var(--surface-2)}
+.card{background:var(--surface);border-radius:var(--r-card);padding:16px}
+.stars{display:inline-flex;gap:2px;color:var(--star)}
+.stars [data-ic]{width:16px;height:16px}
+.stars .off{color:var(--text-3)}
+
+/* ---- notification rows ---- */
+.daylabel{padding:18px 16px 4px;color:var(--text-2);font:600 13px/18px var(--font)}
+.notif{position:relative;display:flex;gap:12px;align-items:flex-start;padding:12px 16px}
+.notif .body{flex:1;min-width:0}
+.notif .thumb{width:44px;height:44px;border-radius:10px;overflow:hidden;flex:none;background:var(--surface-2)}
+.notif.unread::before{content:"";position:absolute;left:5px;top:29px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.avwrap{position:relative;flex:none}
+.avwrap .kind{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);color:var(--text);border:2px solid var(--bg)}
+.avwrap .kind.accent{background:var(--accent);color:var(--on-accent)}
+.avwrap .kind.like{background:var(--like);color:#fff}
+.avwrap .kind [data-ic]{width:11px;height:11px}
+
+/* ---- form parts ---- */
+.rowopt{display:flex;align-items:center;gap:12px;padding:14px 16px;border-top:1px solid var(--line)}
+.rowopt .grow{flex:1;min-width:0}
+.rowopt small{display:block;color:var(--text-2);font-size:13px;line-height:18px}
+.switch{width:50px;height:30px;border-radius:999px;background:var(--surface-2);position:relative;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff}
+.switch.on{background:var(--accent)}
+.switch.on::after{left:23px}
+.seg{display:flex;padding:4px;border-radius:999px;background:var(--surface)}
+.seg span{flex:1;text-align:center;border-radius:999px;font:600 14px/36px var(--font);color:var(--text-2)}
+.seg span.on{background:var(--surface-2);color:var(--text)}
+.addtile{border:1.5px dashed var(--text-3);border-radius:var(--r-media);display:grid;place-items:center;color:var(--text-2)}
+.divider{height:1px;background:var(--line)}
+
+/* ---- the glowing parts ---- */
+/* glowing button: the "add post" button now, the Subscribe button later (class "glowbtn") */
+.nav .add,.glowbtn{background:var(--glow-fill);box-shadow:var(--glow-shadow);color:#fff}
+/* violet light in the top right corner: put <div class="glowtop"></div> first in .screen (only Home has it).
+   It spreads along the top edge to about the middle and has a short tail down the right edge.
+   Shape drawn by the designer ("be natural"). Layers: core, top spread, right tail, soft blend */
+.glowtop{position:absolute;left:0;right:0;top:0;height:250px;z-index:-1;pointer-events:none;opacity:.92;
+  background:
+    radial-gradient(100% 100% at 100% 0%,rgba(168,146,255,.9) 0%,rgba(128,108,248,.5) 30%,rgba(92,76,198,.18) 60%,rgba(88,73,191,0) 100%) top right/170px 120px no-repeat,
+    radial-gradient(100% 100% at 100% 0%,rgba(128,108,248,.5) 0%,rgba(104,88,226,.26) 40%,rgba(84,70,196,.08) 72%,rgba(60,48,150,0) 100%) top right/262px 80px no-repeat,
+    radial-gradient(100% 100% at 100% 0%,rgba(128,108,248,.5) 0%,rgba(104,88,226,.26) 40%,rgba(84,70,196,.08) 72%,rgba(60,48,150,0) 100%) top right/72px 172px no-repeat,
+    radial-gradient(100% 100% at 100% 0%,rgba(104,88,226,.14) 0%,rgba(84,70,196,.06) 55%,rgba(60,48,150,0) 100%) top right/300px 200px no-repeat}
+.glowtop~.bigtabs b:not(.on){color:rgba(255,255,255,.55)}

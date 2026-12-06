@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Artly · rough screens</title>
+<style>
+html,body{height:100%;margin:0;overflow:hidden}
+body{display:flex;flex-direction:column;background:#2b2b2b;color:#eee;font:14px/1.4 -apple-system,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+/* the canvas: #vp is the window, #world is the sheet that moves and scales */
+#vp{flex:1;position:relative;overflow:hidden;cursor:grab;touch-action:none;background-color:#2b2b2b;background-image:radial-gradient(#444 1px,transparent 1.5px);background-size:24px 24px}
+#vp.drag{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;display:flex;flex-direction:column;gap:120px;will-change:transform}
+section h2{margin:0 0 30px 8px;font:600 28px/1.2 -apple-system,system-ui,sans-serif;color:#e6e6e6;white-space:nowrap}
+.row{display:flex;gap:70px}
+figure{margin:0;flex:none}
+figcaption{height:22px;margin:0 0 16px 8px;color:#bbb;font-size:15px;white-space:nowrap}
+.frame{position:relative;width:390px;height:844px;border-radius:46px;overflow:hidden;box-shadow:0 0 0 8px #000,0 0 0 9px #4a4a4a;background:#000}
+.frame iframe{display:block;width:390px;height:844px;border:0}
+.frame.sheet{border-radius:18px;box-shadow:0 0 0 1px #4a4a4a}
+.frame .cover{position:absolute;inset:0}
+figure.live .cover{display:none}
+figure.live .frame{box-shadow:0 0 0 8px #000,0 0 0 11px #4c9aff}
+</style>
+</head>
+<body>
+<div id="vp"><div id="world"></div></div>
+<script>
+/* A canvas with the first screens. One row, one look. To test a new idea, add a row to ROWS under it (a third item in a screen entry is added to its address). Move and zoom it like a design tool.
+   A clear cover sits on every screen so a drag moves the canvas; double-click a screen to use it.
+   No toolbar (the designer asked to remove it). Move: drag or two-finger scroll. Zoom: pinch or Ctrl + scroll.
+   Keys: + and - zoom, 0 fits all, 1 is real size, Esc leaves a screen. Address: ?row=1 opens on the second row, if there is one. */
+const ROWS=[
+ {title:"Artly · first screens",theme:"",screens:[["01-home.html","1 · Home feed"],["02-post.html","2 · Post"],["03-new-post.html","3 · New post"],["05-profile.html","5 · Artist profile"],["08-notifications.html","8 · Notifications"]]},
+ {title:"Token proposals · all decided (kept as a record)",theme:"",screens:[["proposal.html","Colors, type, shape: one part at a time","",1120,8150]]}
+];
+const vp=document.getElementById("vp"),world=document.getElementById("world"),zv=document.getElementById("zv");
+const START_ROW=new URLSearchParams(location.search).get("row"); /* ?row=1 opens on the second row */
+let theme=new URLSearchParams(location.search).get("theme")||"a";
+world.innerHTML=ROWS.map(r=>`<section><h2>${r.title}</h2><div class="row">`+r.screens.map(([f,n,q="",w,h])=>`<figure><figcaption>${n}</figcaption><div class="frame${w?" sheet":""}"${w?` style="width:${w}px;height:${h}px"`:""}><iframe data-f="${f}" data-t="${r.theme}" data-q="${q}" title="${n}"${w?` style="width:${w}px;height:${h}px"`:""}></iframe><div class="cover"></div></div></figure>`).join("")+`</div></section>`).join("");
+function show(t){
+  theme=t;world.querySelectorAll("iframe").forEach(i=>i.src=i.dataset.f+"?v="+Date.now());
+  document.querySelectorAll("header [data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+}
+document.querySelectorAll("header [data-t]").forEach(b=>b.onclick=()=>show(b.dataset.t));
+show(theme);
+
+/* ---- move and zoom ---- */
+let x=0,y=0,z=1;
+function apply(){
+  world.style.transform=`translate(${x}px,${y}px) scale(${z})`;
+  vp.style.backgroundPosition=`${x}px ${y}px`;vp.style.backgroundSize=`${24*z}px ${24*z}px`;
+  if(zv)zv.textContent=Math.round(z*100)+"%";
+  try{localStorage.setItem("artly-view-6",JSON.stringify([x,y,z]))}catch(e){}
+}
+function zoomAt(nz,cx,cy){nz=Math.min(4,Math.max(.1,nz));x=cx-(cx-x)*nz/z;y=cy-(cy-y)*nz/z;z=nz;apply()}
+const mid=()=>[vp.clientWidth/2,vp.clientHeight/2];
+function fitTo(el,pad=40){
+  const w=el.offsetWidth,h=el.offsetHeight,ox=el===world?0:el.offsetLeft,oy=el===world?0:el.offsetTop;
+  z=Math.min((vp.clientWidth-pad*2)/w,(vp.clientHeight-pad*2)/h,1.5);
+  x=(vp.clientWidth-w*z)/2-ox*z;y=(vp.clientHeight-h*z)/2-oy*z;apply();
+}
+const fit=()=>fitTo(world);
+document.querySelectorAll("header [data-row]").forEach(b=>b.onclick=()=>fitTo(world.children[+b.dataset.row]));
+const Z={in:()=>zoomAt(z*1.25,...mid()),out:()=>zoomAt(z/1.25,...mid()),fit,one:()=>zoomAt(1,...mid())};
+document.querySelectorAll("header [data-z]").forEach(b=>b.onclick=Z[b.dataset.z]);
+const leave=()=>world.querySelectorAll("figure.live").forEach(f=>f.classList.remove("live"));
+addEventListener("keydown",e=>{
+  if(e.key==="Escape")return leave();
+  if(e.metaKey||e.ctrlKey)return;
+  const k={"+":"in","=":"in","-":"out","0":"fit","1":"one"}[e.key];if(k)Z[k]();
+});
+const step=d=>Math.exp(-Math.max(-30,Math.min(30,d))/100);
+vp.addEventListener("wheel",e=>{
+  e.preventDefault();const r=vp.getBoundingClientRect();
+  if(e.ctrlKey||e.metaKey)zoomAt(z*step(e.deltaY),e.clientX-r.left,e.clientY-r.top);
+  else{x-=e.deltaX;y-=e.deltaY;apply()}
+},{passive:false});
+/* pinch that starts inside a screen in use comes up as a message (see shared.js) */
+addEventListener("message",e=>{if(e.data&&typeof e.data.zoomDelta==="number")zoomAt(z*step(e.data.zoomDelta),...mid())});
+/* Safari pinch */
+let gz=1;
+vp.addEventListener("gesturestart",e=>{e.preventDefault();gz=z});
+vp.addEventListener("gesturechange",e=>{e.preventDefault();const r=vp.getBoundingClientRect();zoomAt(gz*e.scale,e.clientX-r.left,e.clientY-r.top)});
+/* drag to move */
+let drag=null;
+vp.addEventListener("pointerdown",e=>{
+  if(!e.target.closest("figure.live"))leave();
+  drag=[e.clientX,e.clientY];vp.setPointerCapture(e.pointerId);vp.classList.add("drag");
+});
+vp.addEventListener("pointermove",e=>{if(!drag)return;x+=e.clientX-drag[0];y+=e.clientY-drag[1];drag=[e.clientX,e.clientY];apply()});
+const drop=()=>{drag=null;vp.classList.remove("drag")};
+vp.addEventListener("pointerup",drop);vp.addEventListener("pointercancel",drop);
+vp.addEventListener("dblclick",e=>{const f=e.target.closest("figure");leave();if(f)f.classList.add("live")});
+
+let saved=null;try{saved=JSON.parse(localStorage.getItem("artly-view-6"))}catch(e){}
+if(START_ROW!==null&&world.children[+START_ROW])fitTo(world.children[+START_ROW]);
+else if(Array.isArray(saved)&&saved.length===3&&saved.every(Number.isFinite)){[x,y,z]=saved;apply()}else fit();
+</script>
+</body>
+</html>

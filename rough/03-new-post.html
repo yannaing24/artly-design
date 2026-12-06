@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Artly · New post</title>
+<script src="load.js"></script><!-- shared.css, icons.js and shared.js, always fresh -->
+<style>
+/* page CSS: new post. Colors only from the shared variables. */
+.topbar{position:relative}
+.topbar .title{position:absolute;left:50%;transform:translateX(-50%)}
+.topbar .btn{margin-right:4px}
+.body{flex:1;min-height:0;display:flex;flex-direction:column}
+
+/* writing area */
+.write{padding:8px 16px 18px;min-height:96px}
+.typed{font:400 17px/24px var(--font);margin-top:2px}
+.caret{display:inline-block;width:2px;height:21px;margin-left:2px;border-radius:1px;background:var(--accent);vertical-align:-4px}
+
+/* picked pictures: big tile + side column */
+.picks{display:flex;gap:8px;padding:0 16px;flex:none}
+.pick{position:relative;border-radius:var(--r-media);overflow:hidden;background:var(--surface-2)}
+.pick.big{width:220px;height:220px;flex:none}
+.side{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.side .pick{aspect-ratio:1}
+.side .addtile{flex:1;min-height:0}
+.addin{display:flex;align-items:center;gap:6px;font:600 14px/1 var(--font)}
+.addin [data-ic]{width:18px;height:18px}
+.rm{position:absolute;top:8px;right:8px;width:28px;height:28px}
+.rm [data-ic]{width:14px;height:14px}
+.rm [data-ic] svg{stroke-width:2.6}
+.side .rm{top:6px;right:6px;width:24px;height:24px}
+.side .rm [data-ic]{width:12px;height:12px}
+.count{position:absolute;left:8px;bottom:8px;height:24px;padding:0 9px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;
+  font:600 12px/1 var(--font);letter-spacing:.2px;color:#fff;background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.count [data-ic]{width:12px;height:12px}
+
+/* options */
+.opts{margin-top:20px}
+.val{display:inline-flex;align-items:center;gap:4px;color:var(--text-2)}
+.rowopt>[data-ic]{color:var(--text-2)}
+.opts .rowopt:last-child{border-bottom:1px solid var(--line)}
+
+/* slim tool row */
+.tools{flex:none;display:flex;align-items:center;height:76px;padding:0 16px 28px 5px}
+.tools .iconbtn{color:var(--accent)}
+.tools .left{margin-left:auto;font-size:13px;color:var(--text-2)}
+.tools .left b{color:var(--text);font-weight:600}
+</style>
+</head>
+<body>
+<div class="screen">
+  <div class="statusbar"></div>
+
+  <div class="topbar">
+    <button class="iconbtn"><i data-ic="close"></i></button>
+    <span class="title">New post</span>
+    <button class="btn sm primary">Post</button>
+  </div>
+
+  <div class="body">
+    <!-- writing area: tags are typed here as #words, there is no tag picker -->
+    <div class="write">
+      <p class="typed">Big wave, small boat. Gouache on paper, scanned. <span class="hash">#gouache #ocean</span><i class="caret"></i></p>
+    </div>
+
+    <!-- picked pictures -->
+    <div class="picks">
+      <div class="pick big">
+        <img src="art/art-07.svg" alt="">
+        <button class="iconbtn glass rm"><i data-ic="close"></i></button>
+        <span class="count"><i data-ic="image"></i>1/2</span>
+      </div>
+      <div class="side">
+        <div class="pick">
+          <img src="art/art-05.svg" alt="">
+          <button class="iconbtn glass rm"><i data-ic="close"></i></button>
+        </div>
+        <div class="addtile"><span class="addin"><i data-ic="plus"></i>Add</span></div>
+      </div>
+    </div>
+
+    <!-- options -->
+    <div class="opts">
+      <div class="rowopt"><i data-ic="globe"></i><div class="grow">Who can see this</div><span class="val">Everyone<i data-ic="chevron" class="s"></i></span></div>
+      <div class="rowopt"><i data-ic="comment"></i><div class="grow">Allow comments</div><span class="switch on"></span></div>
+      <div class="rowopt"><i data-ic="pencil"></i><div class="grow">Work in progress<small>Adds a WIP label to the post</small></div><span class="switch"></span></div>
+    </div>
+  </div>
+
+  <!-- slim tool row -->
+  <div class="tools">
+    <button class="iconbtn"><i data-ic="image"></i></button>
+    <button class="iconbtn"><i data-ic="camera"></i></button>
+    <span class="left"><b>2</b> of 10 pictures</span>
+  </div>
+</div>
+</body>
+</html>

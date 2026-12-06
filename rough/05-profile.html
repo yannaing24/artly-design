@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Artly · Artist profile</title>
+<script src="load.js"></script><!-- shared.css, icons.js and shared.js, always fresh -->
+<style>
+/* Page CSS for the artist profile. Every color comes from the shared.css variables. */
+
+/* cover: a little shorter than the shared one, soft shade at the top for the status bar, shorter fade at the bottom */
+.cover{height:280px}
+.cover::before{content:"";position:absolute;left:0;right:0;top:0;height:120px;z-index:1;
+  background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 55%,transparent),transparent)}
+.cover::after{height:124px;
+  background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--bg) 60%,transparent) 50%,var(--bg) 90%)}
+
+/* avatar over the cover edge */
+.phead{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;margin-top:-78px;padding:0 16px}
+/* Follow sits right of the avatar, like X. Subscribe is not here: it goes under the Subscribers tab */
+.phead .btn{margin-bottom:2px;padding:0 22px}
+.phead .av{margin-left:-4px}
+
+/* name, handle, bio, stats */
+.pinfo{padding:8px 16px 0}
+.pname{display:flex;align-items:center;gap:7px}
+.pname .verified{width:20px;height:20px}
+.pbio{margin-top:6px}
+.stats{margin-top:13px}
+.stats .chip{padding:0 12px}
+.stats .chip b{font-weight:600}
+.stats .chip span{margin-left:-2px;color:var(--text-2)}
+.stats .star{color:var(--star)}
+
+/* tabs under the name block, then the open tab (Posts) as a picture grid */
+.ptabs{margin-top:16px;padding:0 6px}
+.ptabs span{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:5px;font-size:14px}
+.ptabs [data-ic]{width:13px;height:13px}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:12px 16px 0}
+.pgrid>*{aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--surface-2)}
+
+</style>
+</head>
+<body>
+<div class="screen">
+  <div class="statusbar over"></div>
+  <div class="topbar over">
+    <button class="iconbtn glass" aria-label="Back"><i data-ic="back"></i></button>
+    <button class="iconbtn glass" aria-label="More"><i data-ic="more"></i></button>
+  </div>
+
+  <div class="scroll" style="padding-bottom:34px">
+    <div class="cover"><img src="art/cover-01.svg" alt=""></div>
+
+    <div class="phead">
+      <span class="av xl"><img src="art/av-02.svg" alt=""></span>
+      <button class="btn sm primary">Follow</button>
+    </div>
+
+    <div class="pinfo">
+      <h1 class="h1 pname">Kofi Mensah<i data-ic="badge" class="verified"></i></h1>
+      <div class="meta">@kofidraws</div>
+      <p class="pbio">Painting quiet places that do not exist. Brush packs and process videos for subscribers.</p>
+      <div class="chips stats">
+        <span class="chip"><i data-ic="user"></i><b>12.4K</b><span>followers</span></span>
+        <span class="chip"><i data-ic="image"></i><b>318</b><span>posts</span></span>
+        <span class="chip"><i data-ic="star" class="fill star"></i><b>4.8</b></span>
+      </div>
+    </div>
+
+    <!-- tabs: Posts is open. Subscribers = posts for paying fans. About holds the style labels (Fantasy, Digital). Reviews = subscription ratings. -->
+    <div class="tabs ptabs">
+      <span class="on">Posts</span>
+      <span><i data-ic="lock"></i>Subscribers</span>
+      <span>About</span>
+      <span>Reviews</span>
+    </div>
+    <div class="pgrid">
+      <a><img src="art/art-01.svg" alt=""></a>
+      <a><img src="art/art-11.svg" alt=""></a>
+      <a><img src="art/art-06.svg" alt=""></a>
+      <a><img src="art/art-12.svg" alt=""></a>
+      <a><img src="art/art-09.svg" alt=""></a>
+      <a><img src="art/art-13.svg" alt=""></a>
+      <a><img src="art/art-14.svg" alt=""></a>
+      <a><img src="art/cover-01.svg" alt=""></a>
+      <a><img src="art/art-15.svg" alt=""></a>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
