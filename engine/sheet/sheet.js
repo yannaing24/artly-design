@@ -15,8 +15,8 @@ const frameHtml=(id,mark="")=>{const f=FR[id],name=S[f.s][0];
 const arrow=(label="")=>`<div class="fl-arw">${label?`<span>${label}</span>`:""}<i></i></div>`;
 /* the start of a flow that leaves from a screen that lives elsewhere: that real screen is drawn again, with a quiet "shown again" mark.
    It is not a second screen: no ID of its own (data-of names the real one), not in FRAMES, so the count, search and "Changes" only know the real one. */
-const copyHtml=id=>{const f=FR[id];
- return `<div class="frame copy" data-of="${id}"><div class="fh" title="${id}, shown again. Click for its notes"><code>${id}</code><span class="fn">${S[f.s][0]}</span><span class="again">shown again</span></div><div class="ph">${S[f.s][2]}</div></div>`};
+const copyHtml=(id,mark="")=>{const f=FR[id];
+ return `<div class="frame copy" data-of="${id}"><div class="fh" title="${id}, shown again. Click for its notes"><code>${id}</code><span class="fn">${S[f.s][0]}</span>${mark?`<span class="mk">${mark}</span>`:""}<span class="again">shown again</span></div><div class="ph">${S[f.s][2]}</div></div>`};
 const stepsHtml=(steps,marks={})=>steps.map(stepOf).map(([id,lab],i)=>(i?arrow(lab):"")+frameHtml(id,marks[id])).join("");
 /* edge cases of one flow: a tinted area at the end of its row, screens side by side, no arrows */
 const edgeHtml=(ids,marks={},title="Edge cases")=>ids&&ids.length?`<div class="fl-edge"><h4 class="fl-tag">${title}</h4><div class="fl-row">${ids.map(id=>frameHtml(id,marks[id])).join("")}</div></div>`:"";
@@ -24,22 +24,35 @@ const edgeHtml=(ids,marks={},title="Edge cases")=>ids&&ids.length?`<div class="f
 const lineHtml=l=>{const st=l.steps.map(stepOf),lead=l.from?FW+AW:0;
  return `<div class="fl-line"><h3>${l.title}</h3><div class="fl-row">${l.from?copyHtml(l.from)+arrow(st[0][1]):""}${stepsHtml(l.steps,l.marks)}${edgeHtml(l.edges,l.marks,l.edgeTitle)}</div>${(l.branches||[]).map(b=>{const cx=lead+st.findIndex(x=>x[0]==b.at)*(FW+AW)+FW/2;
   return `<div class="fl-row branch" style="padding-left:${cx+EW}px"><i class="fl-elbow" style="left:${cx}px">${b.label?`<span>${b.label}</span>`:""}</i>${stepsHtml(b.steps,l.marks)}</div>`}).join("")}</div>`};
-/* a tinted box for the whole feature (edge cases or scenarios that belong to no one flow): screens side by side, no arrows */
-const groupHtml=g=>`<div class="fl-grp"><h3 class="fl-tag">${g.title}</h3>${g.sub?`<p class="fl-sub">${g.sub}</p>`:""}<div class="fl-row">${g.screens.map(id=>frameHtml(id,(g.marks||{})[id])).join("")}</div></div>`;
-/* a "New components for <feature>" card: the part drawn on its own on the page color, its name and kind, the suggestion (what to do in the storybook), why, and the screens that use it */
+/* a tinted box for the whole feature (edge cases or scenarios that belong to no one flow): screens side by side, no arrows.
+   from: optional, one real screen drawn again at its start, to compare with (fromMark: a small mark on it, like "Now").
+   ideas:true: an IDEAS row. Screen variants to compare, not decided ("just brainstorming"): a dashed edge and an "Ideas" tag, in its own row under the flows.
+   Rough new pieces on these screens stay there: they make no card in a "New components" box (IDEAS in collect.js) until the designer confirms. */
+const groupHtml=g=>`<div class="fl-grp${g.ideas?" fl-ideas":""}"><h3 class="fl-tag">${g.ideas?`<i class="fl-idea">Ideas</i>`:""}${g.title}</h3>${g.sub?`<p class="fl-sub">${g.sub}</p>`:""}<div class="fl-row">${g.from?copyHtml(g.from,g.fromMark):""}${g.screens.map(id=>frameHtml(id,(g.marks||{})[id])).join("")}</div></div>`;
+/* "New components for <feature>", stage 1 (suggestion): the part drawn on its own on the page color, its name and kind, the suggestion (what to do in the storybook), why, and the screens that use it */
 const cardHtml=(p,it)=>{const sm=sampleOf(p.parts.samples[it.name]);
  return `<div class="pc" data-card="${it.name}"><div class="pc-draw ui light themed"${t({bg:"surface.base",fg:"text.default"})}>${sm.draw()}</div><div class="pc-cap"><b>${it.name}</b><span class="pc-kind">${it.kind}</span></div><p class="pc-sug">→ ${sm.suggest||"To decide"}</p>${sm.why?`<p>${sm.why}</p>`:""}<div class="pc-ids">${it.ids.map(i=>`<button type="button" data-go="${i}" title="Go to ${i}">${i}</button>`).join("")}</div></div>`};
-const partsHtml=p=>{const its=PARTCARDS[p.id],row=(title,h)=>h?`<div class="fl-line"><h3>${title}</h3><div class="pc-row">${h}</div></div>`:"";
- return `<div class="fl-lines">${its.length?"":`<p class="pc-none">${p.parts.none||"Nothing left: every part is in the storybook"}</p>`}${row("New parts",its.filter(i=>i.kind=="New part").map(i=>cardHtml(p,i)).join(""))}${row("New kinds and looks of parts we have",its.filter(i=>i.kind!="New part").map(i=>cardHtml(p,i)).join(""))}${row("Already in the storybook",(p.parts.real||[]).map(n=>LINKS.storybook&&SBID[n]?`<a class="pc-chip" href="${LINKS.storybook}#${SBID[n]}" target="_blank" rel="noopener" title="Open ${n} in the storybook">${n} ↗</a>`:`<span class="pc-chip">${n}</span>`).join(""))}${(p.parts.questions||[]).length?`<div class="fl-line"><h3>Questions for the designer</h3><ul class="pc-q">${p.parts.questions.map(q=>`<li>${q}</li>`).join("")}</ul></div>`:""}</div>`};
-/* one gray box per feature, its name tag on the top left edge. Flows on the left, feature-wide groups on the right.
-   A box with beside:"id" is not stacked under the others: it sits to the right of the box with that id. */
-const boxHtml=p=>`<section class="fl-box" id="b-${p.id}" data-page="${p.id}"><h2 class="fl-tag">${p.title}</h2>${p.sub?`<p class="fl-sub">${p.sub}</p>`:""}<div class="fl-in">${p.parts?partsHtml(p):""}<div class="fl-lines">${(p.lines||[]).map(lineHtml).join("")}</div>${(p.groups||[]).length?`<div class="fl-grps">${p.groups.map(groupHtml).join("")}</div>`:""}</div></section>`;
-world.innerHTML=SHEET.filter(p=>!p.beside||!SHEET.some(x=>x.id==p.beside)).map(p=>{const side=SHEET.filter(x=>x.beside==p.id);return side.length?`<div class="fl-side">${boxHtml(p)}${side.map(boxHtml).join("")}</div>`:boxHtml(p)}).join("");
+/* the tag of a card in stage 2: only for a change note in review, the same rule as the storybook's badges (relOf in release-end.js). New when one of those notes is new, else Changed (or Fixed). */
+const cardRel=id=>{const cs=relOf(REL.version).filter(c=>c.page==id);return cs.length?[cs.some(c=>c.kind=="new"&&!c.token)?"new":cs.some(c=>c.kind!="fixed")?"changed":"fixed",cs[0].what]:null};
+/* stage 2 (developer notes, BUILTCARDS in collect.js): the part drawn at real size, its name with the tag New or Changed, the developer notes,
+   1 or 2 screens of the feature where it is seen best (a click moves there), and a link to its storybook page */
+const builtHtml=it=>`<div class="pc" data-card="${it.name}" data-part="${it.id||""}"><div class="pc-draw ui light themed"${t({bg:"surface.base",fg:"text.default"})}>${it.draw()}</div><div class="pc-cap"><b>${it.name}</b>${relBadge(cardRel(it.id))}</div><div class="pc-dev"><b>Developer notes</b><ul>${it.notes.map(n=>`<li>${n}</li>`).join("")}</ul></div><div class="pc-ids">${it.ids.map(i=>`<button type="button" data-go="${i}" title="Go to ${i}">${i}</button>`).join("")||`<span class="pc-noid">No screen of this feature draws it now</span>`}${LINKS.storybook&&it.id?`<a class="pc-open" href="${LINKS.storybook}#${it.id}" target="_blank" rel="noopener" title="Open ${it.name} in the storybook">Storybook ↗</a>`:""}</div></div>`;
+const partsHtml=p=>{const its=PARTCARDS[p.id],bs=BUILTCARDS[p.id],ui=p.parts.ui||[],row=(title,h)=>h?`<div class="fl-line"><h3>${title}</h3><div class="pc-row">${h}</div></div>`:"";
+ return `<div class="fl-lines">${its.length||bs.length?"":`<p class="pc-none">${p.parts.none||"Nothing left: every part is in the storybook"}</p>`}${row("In the storybook · developer notes",bs.map(builtHtml).join(""))}${row("New parts",its.filter(i=>i.kind=="New part").map(i=>cardHtml(p,i)).join(""))}${row("New kinds and looks of parts we have",its.filter(i=>i.kind!="New part").map(i=>cardHtml(p,i)).join(""))}${ui.length?`<div class="fl-line"><h3>Kept at UI level · not components</h3><ul class="pc-q pc-ui">${ui.map(([n,why])=>`<li><b>${n}</b>: ${why}</li>`).join("")}</ul></div>`:""}${row("Already in the storybook",(p.parts.real||[]).map(n=>LINKS.storybook&&SBID[n]?`<a class="pc-chip" href="${LINKS.storybook}#${SBID[n]}" target="_blank" rel="noopener" title="Open ${n} in the storybook">${n} ↗</a>`:`<span class="pc-chip">${n}</span>`).join(""))}${(p.parts.questions||[]).length?`<div class="fl-line"><h3>Questions for the designer</h3><ul class="pc-q">${p.parts.questions.map(q=>`<li>${q}</li>`).join("")}</ul></div>`:""}</div>`};
+/* one gray box per feature, its name tag on the top left edge. Flows on the left (an Ideas row under them), feature-wide groups on the right.
+   A box with beside:"id" is not stacked under the others: it sits to the right of the box with that id, on the same page. */
+const boxHtml=p=>{const gs=p.groups||[],side=gs.filter(g=>!g.ideas);
+ return `<section class="fl-box${p.parts?" fl-cards":""}" id="b-${p.id}" data-page="${p.id}"><h2 class="fl-tag">${p.title}</h2>${p.sub?`<p class="fl-sub">${p.sub}</p>`:""}<div class="fl-in">${p.parts?partsHtml(p):""}<div class="fl-lines">${(p.lines||[]).map(lineHtml).join("")}${gs.filter(g=>g.ideas).map(groupHtml).join("")}</div>${side.length?`<div class="fl-grps">${side.map(groupHtml).join("")}</div>`:""}</div></section>`};
+/* PAGES, like pages in Figma: every entry of the page list is a page with a canvas of its own, not a filter.
+   - a feature: only its box and the boxes that sit beside it ("New components for ...") are drawn. Nothing of another feature is in the canvas.
+   - "All screens": every box.
+   pageHtml(k) draws the canvas of one page. setPage(k), further down, switches: it keeps the place and zoom of the page it leaves and gives the new page its own (fitted the first time). */
+const homeOf=boxId=>{const p=SHEET.find(x=>x.id==boxId);return p&&p.beside&&SHEET.some(x=>x.id==p.beside)?p.beside:boxId};
+const pageHtml=k=>SHEET.filter(p=>homeOf(p.id)==p.id&&(k=="all"||p.id==k)).map(p=>{const side=SHEET.filter(x=>x.id!=p.id&&homeOf(x.id)==p.id);return side.length?`<div class="fl-side">${boxHtml(p)}${side.map(boxHtml).join("")}</div>`:boxHtml(p)}).join("");
 
 /* a name tag (and the line under it) sits outside the flow of its box: make the box at least as wide as them, so a short box never looks cut */
 const fitTags=()=>world.querySelectorAll(".fl-box,.fl-grp,.fl-edge").forEach(b=>{b.style.minWidth="";const w=Math.max(...[...b.children].filter(c=>c.matches(".fl-tag,.fl-sub")).map(c=>c.offsetLeft+c.offsetWidth));if(w>b.offsetWidth)b.style.minWidth=w+48+"px"});
-fitTags();
-$("count").textContent=FRAMES.length+" screens · "+SHEET.filter(p=>!p.parts).length+" features · "+fmtDate(VERSIONS[0][1]);
+{const nf=SHEET.filter(p=>!p.parts).length;$("count").textContent=FRAMES.length+" screens · "+nf+(nf==1?" feature · ":" features · ")+fmtDate(VERSIONS[0][1])}
 /* set-up not done yet (no "setupDone": true in project.json): the tokens are the template's placeholders, so say it.
    PROJ, PROJ_READ and THEMES come from engine/core.js (project.json, as build.py writes it into the page). */
 if(PROJ_READ&&PROJ.setupDone!==true)$("setup").hidden=false;
@@ -83,23 +96,69 @@ stage.addEventListener("pointerup",up);stage.addEventListener("pointercancel",up
 stage.addEventListener("wheel",e=>{e.preventDefault();const r=stage.getBoundingClientRect();
  if(e.ctrlKey||e.metaKey)zoomAt(e.clientX-r.left,e.clientY-r.top,Z*Math.exp(-e.deltaY*.01));else{X-=e.deltaX;Y-=e.deltaY;apply()}},{passive:false});
 
-/* ---- the list at the left: "Changes", "All screens", then one entry per feature box. A click on a box moves the canvas to it. ---- */
-/* a box gets a badge when one of its screens has one: +N for new screens, else the word */
-const pageBadge=k=>{const rs=FRAMES.filter(f=>f.page==k&&REL.screens[f.id]).map(f=>REL.screens[f.id]),n=rs.filter(r=>r[0]=="new").length;return k=="all"||k=="changes"||!rs.length?"":relBadge(n?[n,n+" new"]:rs[0])};
-const LIST=[["changes","Changes",FRAMES.filter(f=>REL.screens[f.id]).length],["all","All screens",FRAMES.length]].concat(SPAGES.map(([k,title])=>[k,title,PARTCARDS[k]?PARTCARDS[k].length:FRAMES.filter(f=>f.page==k).length]));
-$("pages").innerHTML=`<div class="ss-find"><input type="search" id="find" placeholder="Find a screen   /" aria-label="Find a screen by ID, name or note" autocomplete="off" spellcheck="false"><div class="ss-found" id="found" hidden></div></div><small>Workbench</small>${LINKS.storybook?`<a class="navlink" href="${LINKS.storybook}" target="_blank" rel="noopener">Storybook<span>↗</span></a>`:""}<small class="gap">Features</small>`+LIST.map(([k,title,n])=>`<button type="button" id="p-${k}" data-p="${k}" aria-pressed="false"><span>${title}</span>${pageBadge(k)}<em>${n}</em></button>`).join("");
-/* "Changes" keeps every screen in its place, so the flows stay whole, and fades the screens with no badge */
-const setPage=k=>{world.querySelectorAll(".frame").forEach(fr=>{fr.classList.toggle("off",k=="changes"&&!REL.screens[fr.dataset.of||fr.id.slice(2)])});
+/* ---- CHANGES: one setting for the whole sheet while it is open; it stays when the page changes.
+   The switch "Changes" sits in the tool bar at the bottom right, beside the zoom (shell.html). On: on the open page a screen with no badge fades,
+   and a screen with a badge gets a ring in the color of its badge (green New, amber Changed). A "shown again" copy follows its real screen.
+   A developer-notes card in a "New components" box does the same (cardRel). Beside the switch: All changes, Only new, Only changed (changed or fixed).
+   The list in the side panel shows the same screens, each with the line of its change note; a click goes to the screen (its page opens first).
+   It all reads REL.screens (release-end.js, from the change notes in changes/), like the badges, so they always agree. #changes opens "All screens" with the switch on. ---- */
+const CHG={on:false,only:"all",at:""};
+const chgKind=id=>(REL.screens[id]||[""])[0];
+const chgShown=id=>{const k=chgKind(id);return !!k&&(CHG.only=="all"||(CHG.only=="new")==(k=="new"))};
+/* the screens with a badge on page k ("all": every page), in the order of the sheet */
+const chgAll=k=>FRAMES.filter(f=>(k=="all"||homeOf(f.page)==k)&&REL.screens[f.id]);
+
+/* ---- the list at the left: "All screens", then one entry per feature. Each entry is a PAGE with its own canvas (see pageHtml above).
+   A box that sits beside a feature ("New components for ...") has no entry of its own: it is on the page of that feature. ---- */
+/* a page gets a badge when one of its screens has one: +N for new screens, else the word */
+const pageBadge=k=>{const rs=chgAll(k).map(f=>REL.screens[f.id]),n=rs.filter(r=>r[0]=="new").length;return k=="all"||!rs.length?"":relBadge(n?[n,n+" new"]:rs[0])};
+const LIST=[["all","All screens",FRAMES.length]].concat(SHEET.filter(p=>homeOf(p.id)==p.id).map(p=>[p.id,p.title,p.parts?PARTCARDS[p.id].length+BUILTCARDS[p.id].length:FRAMES.filter(f=>homeOf(f.page)==p.id).length]));
+$("pages").innerHTML=`<div class="ss-find"><input type="search" id="find" placeholder="Find a screen   /" aria-label="Find a screen by ID, name or note" autocomplete="off" spellcheck="false"><div class="ss-found" id="found" hidden></div></div><small>Workbench</small>${LINKS.storybook?`<a class="navlink" href="${LINKS.storybook}" target="_blank" rel="noopener">Storybook<span>↗</span></a>`:""}<small class="gap">Pages</small>`+LIST.map(([k,title,n])=>`<button type="button" id="p-${k}" data-p="${k}" aria-pressed="false" title="${title}"><span>${title}</span>${pageBadge(k)}<em>${n}</em></button>`).join("")+`<div class="ss-cl" id="chgs" hidden></div>`;
+/* PAGE: the page that is open. VIEWS: the place and zoom of every canvas, kept while the sheet is open.
+   The address says which page is open (#example), so a link opens a page and a reload stays on it. "All screens" with the Changes switch on is #changes. */
+let PAGE=null;const VIEWS={};
+const hashOf=()=>PAGE=="all"&&CHG.on?"changes":PAGE;
+const syncHash=()=>{try{const h=decodeURIComponent(location.hash.slice(1));if(PAGE&&h!=hashOf()&&!(FR[h]&&homeOf(FR[h].page)==PAGE))history.replaceState(null,"","#"+hashOf())}catch(e){}};
+const setPage=k=>{if(!LIST.some(x=>x[0]==k))k="all";
+ if(PAGE)VIEWS[PAGE]={X,Y,Z};
+ if(PAGE!=k){/* the marks of the inspector (inspect.js: .pick, .hov, .dist) live in the canvas: they are kept when the page is drawn again */
+  const keep=[...world.children].filter(e=>e.matches(".pick,.hov,.dist"));if(PAGE&&typeof closePart=="function")closePart();world.innerHTML=pageHtml(k);world.append(...keep);fitTags();setMode(document.documentElement.dataset.mode||THEMES[0])}
+ PAGE=k;paintChg();
  world.querySelectorAll(".hit").forEach(x=>x.classList.remove("hit"));
  $("pages").querySelectorAll("button[data-p]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p==k?"true":"false"));
- const box=$("b-"+k);box?showBox(box):fit()};
+ /* its own place and zoom; the first time the whole page is in view */
+ const v=VIEWS[k];if(v){X=v.X;Y=v.Y;Z=v.Z;apply()}else fit();
+ syncHash()};
+/* something points to a screen or a card of the box boxId: when a feature page is open and it is another one, the page of that box opens first. On "All screens" nothing switches. */
+const openFor=boxId=>{const home=homeOf(boxId);if(PAGE!="all"&&PAGE!=home)setPage(home)};
 $("pages").addEventListener("click",e=>{const b=e.target.closest("button[data-p]");if(b)setPage(b.dataset.p)});
+
+/* ---- CHANGES (see the top of the CHANGES part above): paint the open page, the switch and its choice, and the list in the side panel ---- */
+const paintChg=()=>{world.classList.toggle("chg",CHG.on);
+ world.querySelectorAll(".frame").forEach(fr=>{const id=fr.dataset.of||fr.id.slice(2),k=CHG.on&&chgShown(id);fr.classList.toggle("off",CHG.on&&!k);if(k)fr.dataset.cg=chgKind(id);else delete fr.dataset.cg});
+ world.querySelectorAll(".pc[data-part]").forEach(c=>{const r=CHG.on&&cardRel(c.dataset.part),k=r&&(CHG.only=="all"||(CHG.only=="new")==(r[0]=="new"));if(k)c.dataset.cg=r[0];else delete c.dataset.cg});
+ $("chg-on").setAttribute("aria-checked",String(CHG.on));$("chg-only").hidden=!CHG.on;
+ $("chg-only").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.only==CHG.only)));
+ toolW();drawChgList()};
+/* the hint at the bottom left stops before the tool bar */
+const toolW=()=>stage.style.setProperty("--toolw",$("tools").offsetWidth+36+"px");
+/* the list: one row per screen shown (ID, name, tag, the line of its change note). On "All screens", a quiet page name over each group. */
+const drawChgList=()=>{const box=$("chgs");box.hidden=!CHG.on;if(!CHG.on)return;const all=PAGE=="all",fs=chgAll(PAGE).filter(f=>chgShown(f.id));let last="";
+ box.innerHTML=`<small class="gap">Changes on ${all?"all pages":"this page"}<em>${fs.length}</em></small>`+(fs.length?fs.map(f=>{const r=REL.screens[f.id],pg=homeOf(f.page),head=all&&pg!=last?`<p class="cl-pg">${SPAGES.find(p=>p[0]==pg)[1]}</p>`:"";last=pg;
+  return head+`<button type="button" data-cl="${f.id}" aria-current="${f.id==CHG.at}" title="Go to ${f.id}"><span><code>${f.id}</code><b>${S[f.s][0]}</b>${relBadge(r)}</span><em>${r[1]||""}</em></button>`}).join("")
+  :`<p>No ${{all:"changes",new:"new screens",changed:"changed screens"}[CHG.only]} on ${all?"any page":"this page"}.</p>`)};
+const setChg=(on,only=CHG.only)=>{CHG.on=on;CHG.only=only;paintChg();syncHash()};
+$("chg-on").addEventListener("click",()=>setChg(!CHG.on));
+$("chg-only").addEventListener("click",e=>{const b=e.target.closest("[data-only]");if(b)setChg(true,b.dataset.only)});
+/* a row: go to the screen (its page opens first if needed, as with search), open its notes and mark it */
+$("chgs").addEventListener("click",e=>{const b=e.target.closest("[data-cl]");if(!b)return;CHG.at=b.dataset.cl;goFound(CHG.at);$("chgs").querySelectorAll("[data-cl]").forEach(x=>x.setAttribute("aria-current",String(x.dataset.cl==CHG.at)))});
 
 /* ---- search: the field on top of the list ("/" puts the cursor there, Esc clears it). It looks in the screen ID, the name, the feature and the developer notes.
    "ex-01" and "ex 01" find EX-01: every word typed must be in the screen's text, and the letters and numbers typed are also held against the ID. ---- */
 const FIND=FRAMES.map(f=>{const name=S[f.s][0],box=SPAGES.find(p=>p[0]==f.page)[1];return {id:f.id,name,box,idn:f.id.toLowerCase().replace(/[^a-z0-9]/g,""),top:(f.id+" "+name+" "+box).toLowerCase(),all:(f.id+" "+name+" "+box+" "+f.notes.join(" ")).toLowerCase()}});
-/* the cards of a "New components" box are found by the name of the part */
-SHEET.filter(p=>p.parts).forEach(p=>PARTCARDS[p.id].forEach(it=>{const sm=sampleOf(p.parts.samples[it.name]);FIND.push({card:it.name,id:"",name:it.name,box:p.title+" · "+it.kind,idn:"",top:(it.name+" "+it.kind).toLowerCase(),all:(it.name+" "+it.kind+" "+(sm.why||"")+" "+(sm.suggest||"")).toLowerCase()})}));
+/* the cards of a "New components" box are found by the name of the part (both stages) */
+SHEET.filter(p=>p.parts).forEach(p=>{PARTCARDS[p.id].forEach(it=>{const sm=sampleOf(p.parts.samples[it.name]);FIND.push({card:it.name,boxId:p.id,id:"",name:it.name,box:p.title+" · "+it.kind,idn:"",top:(it.name+" "+it.kind).toLowerCase(),all:(it.name+" "+it.kind+" "+(sm.why||"")+" "+(sm.suggest||"")).toLowerCase()})});
+ BUILTCARDS[p.id].forEach(it=>FIND.push({card:it.name,boxId:p.id,id:"",name:it.name,box:p.title+" · developer notes",idn:"",top:(it.name+" component").toLowerCase(),all:(it.name+" "+it.notes.join(" ")).toLowerCase()}))});
 const findScreens=q=>{const words=q.toLowerCase().split(/[\s_-]+/).filter(Boolean),qn=q.toLowerCase().replace(/[^a-z0-9]/g,"");if(!words.length)return null;
  return FIND.map(x=>{const inId=qn&&x.idn.includes(qn),inTop=words.every(w=>x.top.includes(w)),inAll=words.every(w=>x.all.includes(w));if(!inId&&!inAll)return null;
   /* best first: the ID itself, the start of an ID, a part of an ID, then the name or the feature, then only the notes */
@@ -108,8 +167,8 @@ const find=$("find"),found=$("found");let hits=[],pickAt=0;
 const drawFound=()=>{const r=findScreens(find.value);hits=r?r.slice(0,8):[];pickAt=0;found.hidden=!r;if(!r)return;
  found.innerHTML=r.length?hits.map(([score,x],i)=>`<button type="button" data-hit="${i}" aria-selected="${i==0}"><span>${x.card?"":`<code>${x.id}</code>`}${x.name}</span><em>${x.box}${score||x.card?"":" · in the notes"}</em></button>`).join("")+(r.length>hits.length?`<p>${r.length-hits.length} more. Type more letters.</p>`:""):`<p>No screen found</p>`};
 /* go to a found screen: open its notes, then move and zoom the canvas to it and mark it */
-const goFound=id=>{if(!id)return;showScreen(id);showFrame(id)};
-const goHit=x=>{if(!x)return;if(x.card){closePart();showEl([...world.querySelectorAll(".pc")].find(c=>c.dataset.card==x.card))}else goFound(x.id)};
+const goFound=id=>{if(!id||!FR[id])return;openFor(FR[id].page);showScreen(id);showFrame(id)};
+const goHit=x=>{if(!x)return;if(x.card){openFor(x.boxId);closePart();showEl([...$("b-"+x.boxId).querySelectorAll(".pc")].find(c=>c.dataset.card==x.card))}else goFound(x.id)};
 /* a screen ID on a card: a click moves to that screen and opens its notes */
 world.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)goFound(b.dataset.go)});
 find.addEventListener("input",drawFound);
@@ -120,9 +179,16 @@ find.addEventListener("keydown",e=>{
 found.addEventListener("click",e=>{const b=e.target.closest("[data-hit]");if(b)goHit(hits[b.dataset.hit][1])});
 document.addEventListener("keydown",e=>{if(e.key!="/"||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))return;e.preventDefault();if($("pages").hidden)setSide(true);find.focus();find.select()});
 
-/* a link like #EX-01 opens the sheet at that screen */
-const focusFrame=()=>showFrame(location.hash.slice(1));
-window.addEventListener("hashchange",focusFrame);
-setMode(THEMES[0]);setPage("all");focusFrame();
+/* The address. #example (a page id) opens that page. #EX-01 (a screen ID, as the storybook links) opens the page where that screen lives, moves to it and marks it.
+   #changes opens "All screens" with the Changes switch on. Nothing, or something unknown: "All screens". */
+const fromHash=()=>{const h=decodeURIComponent(location.hash.slice(1));
+ if(h=="changes"){CHG.on=true;CHG.only="all";if(PAGE=="all")paintChg();else setPage("all")}
+ else if(LIST.some(x=>x[0]==h)){if(h!=PAGE)setPage(h)}
+ else if(FR[h]){if(!PAGE)setPage(homeOf(FR[h].page));else openFor(FR[h].page);return showFrame(h)}
+ else if(!PAGE)setPage("all");return false};
+/* the sizes changed (the fonts came in, the side list opened or closed at the start): the screen the address names comes back into view, else the page is fitted again */
+const refit=()=>{fitTags();toolW();const h=decodeURIComponent(location.hash.slice(1));if(!(FR[h]&&showFrame(h)))fit()};
+window.addEventListener("hashchange",fromHash);
+setMode(THEMES[0]);fromHash();
 window.addEventListener("resize",fit);
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{fitTags();if(!focusFrame())fit()});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(refit);

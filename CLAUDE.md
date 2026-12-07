@@ -45,5 +45,11 @@ If `project.json` still says "My App", this is a fresh copy of the template. Run
 
 **Subagents**
 
-20. **Build work goes to subagents**, several at once, split by file so they never edit the same file. Give each a time limit, and stop a stuck one. Report each one as it finishes.
+20. **Speed or tokens: ask per project.** At set-up, ask: "speed first (several agents in parallel, more tokens) or tokens first (fewer agents)?" Save it in `project.json` as `workStyle` (`"speed"` or `"tokens"`; `null` = ask). Follow it. With speed, split work by file so agents never edit the same file, give each a time limit, stop a stuck one and report each as it finishes.
 21. **Check before you say "ready".** After a subagent builds screens, check them by picture in a cheap subagent first.
+22. **Brainstorm variants stay rough.** Parts made in a brainstorm are rough UI that live only on their screen, in an "Ideas" row on the sheet. They go to the "New components" box or the storybook only after the designer confirms. If not confirmed, they stay in the Ideas row.
+23. **Overlay parts show only the layer.** In the storybook, a bottom sheet, dialog or toast shows only the dim layer and the part, with no fake page behind.
+24. **Kept at UI level.** When the designer decides a piece stays inside screens and is not a component, add it to the storybook menu "Not components → Kept at UI level" (reason and a small preview) and to the feature file, so nobody adds it again by mistake.
+25. **"New components" box stays with the feature.** After a feature's parts are in the storybook, its box stays beside the feature on the sheet and shows developer notes, with only 1 or 2 example screens per card (`docs/features/README.md`).
+26. **Real sample pictures only.** Mock screens use real pictures from `samples/` (`IMG` keys in `components/01-samples.js`), with source and licence written in `samples/SOURCES.md`. Never draw fake art. Never use faces without a free licence (not randomuser.me). Avatars too.
+27. **Deploy by `docs/deploy.md`.** Build, then deploy `dist/` only. Ask the designer which host at set-up. Never deploy or publish without the designer's yes. Open and check every link before you send it.

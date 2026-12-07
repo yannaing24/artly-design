@@ -39,8 +39,10 @@ Put the question and the recommended answer at the top of each section. The desi
 
 0. **Fresh git.** A copy of the template still has the template's `.git`, so `origin` points to the template. Ask: "Start fresh git history? (recommended)". On yes: delete `.git`, run `git init -b main`, and commit. From then on **commit early and often**: a small commit after every approved step.
 1. **Name:** ask for the product name and write it in `project.json`. It shows in the page titles.
+   - **Work style:** ask "Speed first (several agents in parallel, more tokens) or tokens first (fewer agents)?" It depends on the project, so ask each time. Save it as `"workStyle": "speed"` or `"tokens"` in `project.json`.
+   - **Host:** ask where to deploy. Vercel is recommended (not GitHub Pages). Details in `docs/deploy.md`. Nothing is deployed before the designer's yes.
 2. **Rough screens first, and fast.** Ask for the first rough screens or pictures (8 to 10 screens). Draw them in `rough/` with plain values, no tokens. The design system is built from them, not before them.
-   - Rough screens are only for picking a look. **No art agents** and **no long self-check loops.** Draw sample art (pictures, avatars) with a quick script: shapes and gradients.
+   - Rough screens are only for picking a look. **No art agents** and **no long self-check loops.** Use real sample pictures from `samples/` (free licence, source written in `samples/SOURCES.md`), never drawn fake art. Avatars need real faces from a free-licence source too; until then leave faces out.
    - The rough canvas works like a real canvas from the start: drag to move, zoom, Fit and 100%.
    - Ask **"Which icon set?"** now (Remix, Lucide, Material, or own), before screens are drawn with made-up icons.
    - Tell the designer: until set-up is done, the storybook and the sheet show the template's placeholder tokens, with the banner **"Placeholder tokens · set-up not done yet"**.
@@ -69,6 +71,6 @@ Change a token in one place: `tokens/tokens.js`. These files read it:
 | `engine/sheet/inspect.js` | The token panel when you click a screen. |
 | `engine/tokens-json.js` | The developer export, `dist/tokens.json`. |
 | `components/*.js`, `pages/*.js`, `changes/*.js` | Use token names only (through `t()` and `ic()`), never hex values. |
-| `project.json` | The product name and `setupDone`. |
+| `project.json` | The product name, `setupDone` and `workStyle`. |
 
 To rename a token or a scale: change it in `tokens/tokens.js`, search for the old name in `components/`, `pages/` and `changes/`, then build. The build stops if a name was missed.

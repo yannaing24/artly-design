@@ -9,7 +9,7 @@ g=lambda d:sorted(glob.glob(d+"/*.js"))
 PROJECT=json.load(open("project.json",encoding="utf-8"));NAME=PROJECT["name"]
 # the whole project.json goes into both pages as window.PROJECT, before every other script (setupDone, themes ...)
 PROJ_JS="<script>window.PROJECT="+json.dumps(PROJECT,ensure_ascii=False).replace("</","<\\/")+";</script>\n"
-COMMON=["tokens/tokens.js","tokens/icons.js","engine/release-start.js",*g("changes"),"release/versions.js","engine/release-end.js","engine/core.js","engine/story/pages-start.js",*g("components"),"engine/story/nav.js"]
+COMMON=["tokens/tokens.js","tokens/icons.js","engine/release-start.js",*g("changes"),"release/versions.js","engine/release-end.js","engine/core.js","engine/copy.js","engine/story/pages-start.js",*g("components"),"engine/story/nav.js"]
 SHEET=COMMON+[*g("pages"),"engine/sheet/collect.js"]
 os.makedirs("dist",exist_ok=True)
 def node(code,name):
@@ -35,9 +35,9 @@ def page(parts):
     s="".join(parts);i=s.index("<style")
     return ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'+PROJ_JS
      +s[:i]+'<style>body{margin:0}[hidden]{display:none!important}</style>\n</head>\n<body>\n'+s[i:].rstrip()+'\n</body>\n</html>\n')
-E="engine/story/";sj="\n".join(rd(f) for f in COMMON+[E+"docs.js",E+"structure.js",E+"story.js"])+"\n"+uses+"\n"+rd(E+"release.js")
+E="engine/story/";sj="\n".join(rd(f) for f in COMMON+[E+"docs.js",E+"structure.js",E+"modes.js",E+"story.js"])+"\n"+uses+"\n"+rd(E+"release.js")
 check(sj,"storybook")
-open("dist/storybook.html","w",encoding="utf-8").write(page([rd(E+"head.html").replace("{{NAME}}",NAME),'<style id="chrome">',*(rd(f) for f in(E+"chrome.css",E+"chrome-extra.css","engine/release.css")),'</style>\n<style id="appcss">',rd("engine/app.css"),"</style>\n",rd(E+"shell.html").replace("{{COUNTS}}",counts).replace("{{NAME}}",NAME),"<script>",sj,"</script>"]))
+open("dist/storybook.html","w",encoding="utf-8").write(page([rd(E+"head.html").replace("{{NAME}}",NAME),'<style id="chrome">',*(rd(f) for f in(E+"chrome.css",E+"chrome-extra.css",E+"modes.css","engine/release.css")),'</style>\n<style id="appcss">',rd("engine/app.css"),"</style>\n",rd(E+"shell.html").replace("{{COUNTS}}",counts).replace("{{NAME}}",NAME),"<script>",sj,"</script>"]))
 E="engine/sheet/";hj="\n".join(rd(f) for f in SHEET+[E+"sheet.js",E+"inspect.js"])
 check(hj,"screen-sheet")
 open("dist/screen-sheet.html","w",encoding="utf-8").write(page([rd(E+"head.html").replace("{{NAME}}",NAME),"<style>",*(rd(f) for f in(E+"sheet.css",E+"inspect.css","engine/release.css","engine/app.css")),"</style>\n",rd(E+"shell.html").replace("{{NAME}}",NAME),"<script>",hj,"</script>"]))

@@ -44,6 +44,15 @@ The order of files in `components/` and `pages/` is the order in the menus. Numb
 
 The build stops with a clear message if a token name is unknown or a screen ID is used twice.
 
+## Features
+
+- **Token names are click-to-copy** everywhere, with a copy icon on hover.
+- **Sheet pages are separate canvases** (like Figma pages), not filters.
+- **Changes on the sheet:** a "Changes" switch shows rings (green New, amber Changed). Filter All / New / Changed, and a Changes list.
+- **Ideas row:** brainstorm variants stay rough on their screen until the designer confirms them.
+- **Storybook menu "Not components → Kept at UI level":** pieces kept inside screens, each with its reason and a small preview.
+- **Real sample pictures** with a free licence are in `samples/` (sources in `samples/SOURCES.md`).
+
 ## Branches
 
 | Branch | For |
@@ -70,4 +79,4 @@ Each release has a tag (`v0.1.0`, `v0.2.0`), so you can ask: "Undo version 0.2.0
 
 ## Deploy
 
-Deploy `main` and `uat` as two separate sites, so reviewers can compare them. Build a copy of each branch in a temporary folder, so the working folder stays on its branch. Free links are public: anyone with the link can open them.
+Deploy `main` and `uat` as two separate sites (Vercel recommended; steps and rollback in `docs/deploy.md`), so reviewers can compare them. Build a copy of each branch in a temporary folder, so the working folder stays on its branch. Free links are public: anyone with the link can open them.

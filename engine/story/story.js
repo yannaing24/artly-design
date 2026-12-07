@@ -19,6 +19,13 @@
    - data-focus on one element inside the part (written by the page's render): only that piece is read and marked, the rest of the part is quiet context.
      Give the quiet pieces the class sb-quiet (dimmed). Use it to show one piece of a part as a block, for example one nav item in its bar.
    - A page with no such option has one block.
+   HOW A PART PLAYS IN PLAYGROUND MODE (modes.js; the Playground and Inspect switches are in the tool row of every block, and each block has its own mode). The engine changes the options of the page and draws the part again, so the real tokens change.
+   With no hook, the State option says it all: a state "pressed" shows while the pointer is down and goes when it is let go;
+   a pair of states (on / off, checked / unchecked, default / selected, default / active) changes at a tap and stays. A page with neither does not play: the Playground switch of its block is dimmed ("Nothing to play here").
+   A page that needs more says it with play:{...} in its page data:
+   - tap:(p,el)=>({option:value}) what a tap changes for good. p: the options now (the variant too). el: the element that was tapped (to tell which item of a bar it was). Nothing returned: nothing changes.
+   - press:(p,el)=>({option:value}) what shows only while the pointer is down. It may set an option that is not in props (render then reads it, for example p.press).
+   - when:[...] the variants that play; in the other blocks the Playground switch is dimmed.
    INNER PARTS: a real part inside the part (an element with its own data-c) is one outline with its name, and is on the "Uses" list. Only the part's own tokens are marked and listed. */
 const MODES=[["color","Color","--pin"],["spacing","Spacing","--pad"],["type","Typography","--typ"],["radius","Radius","--rad"]];
 let cur="button",insp="color",sel={},Z=1;
@@ -62,6 +69,8 @@ let NTAGS=[];
 /* ONE PIECE IN FOCUS: a page may draw the part with one piece marked data-focus (one nav item, in its bar). Then only that piece is read and marked; the rest is quiet context. */
 const inFocus=root=>{const fo=root.querySelector("[data-focus]");return e=>!fo||fo.closest("[data-c]")!=root||fo.contains(e)};
 const innerParts=root=>{const f=inFocus(root);return [...root.querySelectorAll("[data-c]")].filter(e=>e.parentElement.closest("[data-c]")==root&&f(e))};
+/* the pieces near this part that were kept at UI level (KEPT, components/90-kept-at-ui-level.js, field near): one line on the part page that points to their page */
+const keptHtml=id=>{const l=(typeof KEPT=="undefined"?[]:KEPT).filter(u=>u.near==id);return l.length?`<p class="keptline" id="keptline"><span>Kept at UI level</span>${l.map(u=>esc(u.name)).join(", ")}: drawn by the screen, ${l.length>1?"not components":"not a component"}.<button type="button" data-go="uilevel">See why</button></p>`:""};
 /* "Uses": those parts by name, read from what is drawn. Each name opens that part's page. */
 const usesHtml=(names,blk)=>{const TI=TITLES();return names.length?`<p class="uses"${blk?"":' id="uses"'}><span>Uses</span>${names.map(n=>TI[n]&&TI[n]!=cur?`<button type="button" data-go="${TI[n]}">${esc(n)}</button>`:`<b>${esc(n)}</b>`).join("")}</p>`:blk?`<p class="uses"><span>Uses</span><em>no other part</em></p>`:""};
 
@@ -72,8 +81,9 @@ let WIDE=true,BIG=false,NEED={T:0,B:0},AVOID=[],RK=[],GUIDE=true,ZOOM=1;
 /* a small part on screen: its marks go just outside it, with thin lines; a big part carries its marks on itself */
 const SMALL=rr=>rr.h<48||(Z<1.6&&rr.w<420);
 function drawPage(){const pg=PAGES[cur];document.body.classList.toggle("sb-org",pg.kind!="doc");
+ if(!EMBED){MODE="";PANSRC=null;insPlace(null)}   /* a new page starts with both modes off, and the panel of Inspect mode (modes.js) goes */
 
- if(pg.kind=="doc"){$("main").innerHTML=`<p class="crumb">Foundations</p><h1>${pg.title}</h1><p class="lede">${pg.desc}</p>${pg.body()}`;
+ if(pg.kind=="doc"){$("main").innerHTML=`<p class="crumb">${pg.level||"Foundations"}</p><h1>${pg.title}</h1><p class="lede">${pg.desc}</p>${pg.body()}`;
   $("main").querySelectorAll(".themed").forEach(e=>{e.classList.remove("light","dark");e.classList.add(mode()?"dark":"light")});
   $("toc").innerHTML=`<h4>On this page</h4>`+[...$("main").querySelectorAll("h2[id]")].map(h=>`<button type="button" data-to="${h.id}">${h.textContent}</button>`).join("");
   window.__sb={page:cur,doc:1,sections:$("main").querySelectorAll("h2").length,rows:$("main").querySelectorAll("tbody tr").length,bad:[...BAD]};return}
@@ -85,7 +95,7 @@ function drawPage(){const pg=PAGES[cur];document.body.classList.toggle("sb-org",
  /* inside a frame: only the stage block of one variant */
  if(EMBED){$("main").innerHTML=STAGE;$("toc").innerHTML="";drawProps();drawStage();return}
  const V=variantsOf(pg),many=!!V.k&&V.list.length>1,src=x=>location.pathname.split("/").pop()+"?embed="+encodeURIComponent(JSON.stringify(x))+"#"+cur;
- $("main").innerHTML=`<p class="crumb">Components · ${pg.level}</p><h1>${pg.title}</h1><p class="lede">${pg.desc}</p>${usesHtml(V.uses)}
+ $("main").innerHTML=`<p class="crumb">Components · ${pg.level}</p><h1>${pg.title}</h1><p class="lede">${pg.desc}</p>${usesHtml(V.uses)}${keptHtml(cur)}
  ${many?V.list.map((x,i)=>`<section class="vblock" id="v-${i}" data-v="${esc(cap(x.v))}"><h2>${esc(cap(x.v))}</h2>${V.usesDiffer?usesHtml(x.uses,1):""}<iframe class="vfr" loading="lazy" title="${esc(pg.title+": "+x.v)}" src="${esc(src({page:cur,k:V.k,v:x.v,states:x.states,i,m:mode()?"dark":"light"}))}"></iframe>${tokTables(V,x)}</section>`).join(""):STAGE+tokTables(V,V.list[0])}
  ${V.miss.length?`<p class="sub" id="allmiss">No option of this page shows: ${V.miss.map(k=>`<code>${k}</code>`).join(", ")}.</p>`:""}
  <details class="grp more" id="variants"><summary><span>More examples</span><small>sizes and mixes, as the part's file draws them</small></summary><div class="gal ui themed ${mode()?"dark":"light"}${pg.base?" base":""}" id="gal">${pg.gallery()}</div></details>`;
@@ -99,7 +109,7 @@ const SVG_EYE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 
 const ZOOMS=[1,2,4];
 function drawProps(){if(!$("props"))return;const pg=PAGES[cur],zi=ZOOMS.indexOf(ZOOM);
  $("props").innerHTML=`<div class="pl">${pg.props.map(p=>`<div class="dd"><button type="button" class="ddb" aria-haspopup="listbox" aria-expanded="false"><span>${p.label}</span><b>${cap(sel[p.k])}</b>${SVG_CHEV}</button><div class="ddm" role="listbox" aria-label="${p.label}" hidden>${p.opts.map(o=>`<button type="button" role="option" data-p="${p.k}" data-v="${o}" aria-selected="${sel[p.k]==o}">${cap(o)}${SVG_CHECK}</button>`).join("")}</div></div>`).join("")}</div>
- <div class="pr" id="stbar"><div class="zoom" role="group" aria-label="Zoom" title="Zoom: 100% is the real size"><svg class="zi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><button type="button" data-zs="-1" aria-label="Zoom out"${zi<=0?" disabled":""}>−</button><span title="${ZOOM==1?"Real size":"Zoomed in"}">${ZOOM*100}%</span><button type="button" data-zs="1" aria-label="Zoom in"${zi>=ZOOMS.length-1?" disabled":""}>+</button></div><button type="button" class="gbtn" data-gt aria-pressed="${GUIDE}" title="${GUIDE?"Hide the numbers and marks":"Show the numbers and marks"}">${GUIDE?SVG_EYE:SVG_EYEOFF}<span>Guide</span></button></div>`}
+ <div class="pr" id="stbar">${modesHtml()}<div class="zoom" role="group" aria-label="Zoom" title="Zoom: 100% is the real size"><svg class="zi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><button type="button" data-zs="-1" aria-label="Zoom out"${zi<=0?" disabled":""}>−</button><span title="${ZOOM==1?"Real size":"Zoomed in"}">${ZOOM*100}%</span><button type="button" data-zs="1" aria-label="Zoom in"${zi>=ZOOMS.length-1?" disabled":""}>+</button></div><button type="button" class="gbtn" data-gt aria-pressed="${GUIDE}" title="${GUIDE?"Hide the numbers and marks":"Show the numbers and marks"}">${GUIDE?SVG_EYE:SVG_EYEOFF}<span>Guide</span></button></div>`}
 const closeMenus=()=>document.querySelectorAll("#props .ddm").forEach(m=>{m.hidden=true;m.previousElementSibling.setAttribute("aria-expanded","false")});
 document.addEventListener("click",e=>{if(!e.target.closest("#props .dd"))closeMenus()});
 document.addEventListener("keydown",e=>{if(e.key=="Escape")closeMenus()});
@@ -119,7 +129,9 @@ function drawStage(){const pg=PAGES[cur];if(pg.kind=="doc"||!$("stage"))return;c
  const big=box.width>W*.42,strip=box.width>box.height*3.2;BIG=big;$("stui").classList.add("wide");
  Z=Math.min(ZOOM,(W-48-(band?0:56))/box.width);z0.style.zoom=Z;
  $("modenote").textContent=pg.notes[insp]||"";NEED={T:0,B:0};annotate();
-  {$("stui").style.paddingTop=Math.max(64,NEED.T+12)+"px";$("stui").style.paddingBottom=Math.max(64,NEED.B+12)+"px";annotate()}
+  /* with a mode on (Playground, Inspect) the pointers are hidden: the room around the part stays the same, so the part does not move while it is played */
+  {$("stui").style.paddingTop=(MODE?64:Math.max(64,NEED.T+12))+"px";$("stui").style.paddingBottom=(MODE?64:Math.max(64,NEED.B+12))+"px";annotate()}
+ modeStage();
 }
 /* One style for every part: a numbered pin on each place, and the legend under the part. The same token in several places has one row and one number. */
 const place=(items,rr,W,under,over="")=>{const ov=$("stov");items.forEach(it=>{if(!it.tg)it.tg=[it]});ov.innerHTML=under+over;
@@ -283,8 +295,8 @@ function tokTables(V,x){const cell=k=>{const tok=k.replace(/ at \d+%$/,""),op=(/
 /* ---- events ---- */
 /* a row of a token table: the State picker of the stage block above it takes that state (only that block) */
 $("main").addEventListener("click",e=>{const tr=e.target.closest(".vtok tr[data-pick]");if(!tr)return;const pick=JSON.parse(decodeURIComponent(tr.dataset.pick)),blk=tr.closest(".vblock"),f=blk&&blk.querySelector("iframe");
- if(f)f.contentWindow.postMessage({sbPick:pick},"*");else{Object.assign(sel,pick);drawProps();drawStage()}});
-if(EMBED)addEventListener("message",e=>{const d=e.data;if(d&&d.sbPick&&e.source==parent){for(const k in d.sbPick)if(k in sel)sel[k]=d.sbPick[k];drawProps();drawStage()}});
+ if(f)f.contentWindow.postMessage({sbPick:pick},"*");else{dropPlay();Object.assign(sel,pick);drawProps();drawStage()}});
+if(EMBED)addEventListener("message",e=>{const d=e.data;if(d&&d.sbPick&&e.source==parent){dropPlay();for(const k in d.sbPick)if(k in sel)sel[k]=d.sbPick[k];drawProps();drawStage()}});
 /* a frame of a variant says how high its block is: the frame takes that height */
 addEventListener("message",e=>{const d=e.data;if(d&&d.sbGo&&PAGES[d.sbGo]&&[...document.querySelectorAll("iframe.vfr")].some(f=>f.contentWindow==e.source)){go(d.sbGo);try{history.replaceState(null,"","#"+d.sbGo)}catch(x){}return}if(!d||d.sbFrame==null)return;const f=document.querySelector("#v-"+d.sbFrame+" iframe");if(f&&e.source==f.contentWindow)f.style.height=d.h+"px"});
 const setMode=m=>{const r=document.documentElement;r.dataset.mode=m;r.dataset.theme=m;document.querySelectorAll("#mode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m==m))};
@@ -296,7 +308,7 @@ $("main").addEventListener("click",e=>{const gb=e.target.closest("[data-go]");if
  const db=e.target.closest("#props .ddb");if(db){const m=db.nextElementSibling,open=m.hidden;closeMenus();m.hidden=!open;db.setAttribute("aria-expanded",String(open));if(open){const c=m.querySelector('[aria-selected="true"]');if(c)c.focus()}return}
  const zb=e.target.closest("#stbar button[data-zs]");if(zb){const i=Math.max(0,Math.min(ZOOMS.length-1,ZOOMS.indexOf(ZOOM)+ +zb.dataset.zs));ZOOM=ZOOMS[i];drawProps();drawStage();return}
  const gd=e.target.closest("#stbar button[data-gt]");if(gd){GUIDE=!GUIDE;drawProps();$("stage").classList.toggle("noguide",!GUIDE);return}
- const pb=e.target.closest("#props button[data-v]");if(pb){sel[pb.dataset.p]=pb.dataset.v;drawProps();drawStage()}});
+ const pb=e.target.closest("#props button[data-v]");if(pb){dropPlay();sel[pb.dataset.p]=pb.dataset.v;drawProps();drawStage()}});
 const unfocus=()=>{document.querySelectorAll(".lit").forEach(x=>x.classList.remove("lit"));document.querySelectorAll(".focus").forEach(x=>x.classList.remove("focus"));document.querySelectorAll("#stov .spot").forEach(x=>x.remove())};
 const spot=()=>{const st=$("stage"),ov=$("stov"),ui=$("stui");if(!st||!ov||!ui)return;const S0=st.getBoundingClientRect();
  const holes=[...ov.querySelectorAll(".hlbox.lit,.band.lit,.mark.lit")].map(e=>{const b=e.getBoundingClientRect();return [b.left-S0.left+st.scrollLeft,b.top-S0.top,b.width,b.height]}).filter(h=>h[2]>0&&h[3]>0);if(!holes.length)return;
@@ -310,7 +322,8 @@ $("main").addEventListener("mouseleave",unfocus);
 $("main").addEventListener("mouseover",e=>{const row=e.target.closest("#ttable [data-ks],#legend [data-ks]");if(row)return focusKeys(row.dataset.ks.split(" "));
  const mk=e.target.closest("#stov [data-k]");if(mk){const r=[...document.querySelectorAll("#legend [data-ks]")].find(x=>x.dataset.ks.split(" ").includes(mk.dataset.k));return focusKeys(r?r.dataset.ks.split(" "):[mk.dataset.k])}
  unfocus()});
-let rsz;addEventListener("resize",()=>{clearTimeout(rsz);rsz=setTimeout(drawStage,120)});
+/* only a change of width draws the stage again: a variant frame that only grows taller (a mode was turned on) keeps its Inspect piece */
+let rsz,RW=innerWidth;addEventListener("resize",()=>{if(innerWidth==RW)return;RW=innerWidth;clearTimeout(rsz);rsz=setTimeout(drawStage,120)});
 addEventListener("hashchange",()=>{const id=location.hash.slice(1).split("-")[0];if(PAGES[id]&&id!=cur)go(id)});
 /* start: dark, like the reference. A plain #name opens that page. Extra words (a mode, light, an option) are for pictures and tests. */
 /* THEMES (core.js, from project.json "themes"): with one theme the page always starts in it, the Light / Dark switch is hidden, and every color table has one value column.
@@ -324,7 +337,7 @@ KIT.forEach(k=>{if(!NAVS.some(g=>g[1].some(it=>it[0]==k[0])))BAD.add("kit part w
 {const HW=location.hash.slice(1).split("-");setMode(ONE_THEME?THEMES[0]:EMBED&&EMBED.m?EMBED.m:HW.includes("light")?"light":"dark");if(PAGES[HW[0]])cur=HW[0];const mo=MODES.find(x=>HW.includes(x[0]));if(mo)insp=mo[0];
  if(HW.includes("noguide"))GUIDE=false;{const zz=HW.find(x=>/^z[124]$/.test(x));if(zz)ZOOM=+zz.slice(1)}
  /* inside a frame: the page is the one variant. Its option is fixed and leaves the pickers, and State lists only the states this variant has. */
- if(EMBED&&PAGES[EMBED.page]){cur=EMBED.page;const pg=PAGES[cur];PAGES[cur]={...pg,props:pg.props.filter(p=>p.k!=EMBED.k&&(!p.when||p.when.includes(EMBED.v))).map(p=>p.k=="state"&&EMBED.states?{...p,opts:EMBED.states}:p),render:p=>pg.render({[EMBED.k]:EMBED.v,...p})};   /* the variant is fixed */
+ if(EMBED&&PAGES[EMBED.page]){cur=EMBED.page;const pg=PAGES[cur];PAGES[cur]={...pg,props:pg.props.filter(p=>p.k!=EMBED.k&&(!p.when||p.when.includes(EMBED.v))).map(p=>p.k=="state"&&EMBED.states?{...p,opts:EMBED.states}:p),render:p=>pg.render({[EMBED.k]:EMBED.v,...p})};   /* the variant is fixed; only a play (modes.js) may change it, inside its own block */
   document.documentElement.classList.add("sb-embed");new ResizeObserver(()=>parent.postMessage({sbFrame:EMBED.i,h:Math.ceil($("main").getBoundingClientRect().bottom)+2},"*")).observe($("main"))}
  (PAGES[cur].props||[]).forEach(p=>{const o=p.opts.find(x=>HW.includes(x.replace(/ /g,"_")));if(o)sel[p.k]=o});drawNav();drawPage();
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawStage);

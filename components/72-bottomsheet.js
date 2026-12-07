@@ -19,8 +19,10 @@ const BSDEMO={
  "list with title":["Save to",1,()=>li("heart","Favorites","12 items",ic("check","listItem.icon"))+li("bell","Read later","3 items")+li("plus","New list","")],
  "list, no title":["",1,()=>li("bell","Turn on alerts","")+li("gear","Settings","")+li("close","Hide this","")],
  "actions":["Delete this item?",0,()=>bsActions(btn("primary","Delete","default","","wide"),btn("secondary","Cancel","default","","wide"))]};
-/* storybook only: the dim layer and the sheet, with no fake screen under it. One quiet line lies under the dim layer so its strength can be seen. */
-const bsDemo=k=>`<div style="position:relative;width:360px;height:380px;overflow:hidden">${bottomSheet(BSDEMO[k][2](),BSDEMO[k][0],BSDEMO[k][1])}<p style="position:absolute;left:0;right:0;top:var(--unit-12);margin:0;text-align:center;font-size:var(--type-body-md)">Text on the page, under the dim layer</p></div>`;
+/* storybook only: the dim layer and the sheet, with NO fake screen under it (the rule for overlay parts). A small tag on the dim layer says how much it darkens
+   (read from bottomSheet.scrim, so it follows the token). The tag is storybook chrome (.sb-dim, engine/story/modes.css), outside the part: it is never inspected or copied. */
+const dimPct=tok=>opOf(tok)||100;
+const bsDemo=k=>`<div style="position:relative;width:360px;height:380px;overflow:hidden">${bottomSheet(BSDEMO[k][2](),BSDEMO[k][0],BSDEMO[k][1])}<span class="sb-dim">dim ${dimPct("bottomSheet.scrim")}%</span></div>`;
 KIT.push(["Bottom sheet","A panel that comes up from the bottom over a dim layer: a handle, a title if needed, and a list of rows or a few actions.",()=>bsDemo("list with title")]);
 PAGES.bottomsheet={level:"Organisms",title:"Bottom sheet",desc:kitDesc("Bottom sheet"),on:()=>null,base:1,
   props:[{k:"content",label:"Content",opts:Object.keys(BSDEMO),sample:1}],

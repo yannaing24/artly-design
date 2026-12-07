@@ -39,3 +39,15 @@ Object.assign(PAGES,{
   <h2 id="values">One name, two values</h2>${D_tbl(["Token","Light","Dark"],["surface.base","surface.overlay","text.default","text.subtle","border.soft","action.brand.strong.default","action.neutral.subtle.default"].filter(k=>T[k]).map(k=>[`<code>${k}</code>`,D_sw(T[k][0]),D_sw(T[k][1])]))}
   <h2 id="rules">How dark mode is made</h2><ul class="rules"><li><b>The switch lives only in the Semantic layer.</b> Primitive values and components do not know about themes.</li><li><b>Dark mode is a neutral charcoal,</b> with no glowing colored fills.</li></ul>`}});
 /* the check "every menu item has a page" is at the end of story.js: it must run after every page file, and structure.js comes after this file */
+/* "Not components → Kept at UI level": pieces on the screens that did NOT become a component, each with the reason and a small drawn preview.
+   Made from KEPT (components/90-kept-at-ui-level.js): add an entry there for a new decision. The preview is the entry's draw(), in the current theme. */
+const fmtDay=d=>{const p=d.split("-");return +p[2]+" "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][p[1]-1]+" "+p[0]};
+PAGES.uilevel={kind:"doc",level:"Not components",title:"Kept at UI level",desc:"Pieces on the screens that look like a part, but were decided not to be a component. The screen draws them from parts we have. Each one has the reason, the day it was decided, and a preview.",body:()=>{const L=typeof KEPT=="undefined"?[]:KEPT;
+ return `<h2 id="list">What stays at UI level</h2><p class="sub">${L.length} ${L.length==1?"decision":"decisions"}. Each one is still drawn on its screens; it has no page of its own here and no tokens of its own.</p>
+ ${L.length?`<div class="kept">${L.map(u=>{let pic="";try{pic=u.draw?u.draw():""}catch(e){}
+  return `<section class="keptc" id="kept-${u.name.toLowerCase().replace(/[^a-z]+/g,"-")}"><header><h3>${esc(u.name)}</h3><small>Decided ${fmtDay(u.date)}</small></header>
+  <p class="kw">${u.what}</p>${pic?`<div class="keptpic ui themed ${mode()?"dark":"light"}"${t({bg:"surface.base",fg:"text.default"})}>${pic}</div>`:""}
+  <dl><dt>Why not a component</dt><dd>${u.why}</dd>
+  <dt>Later</dt><dd>${u.later?"It can become a component when a second real place needs it. "+u.later:"Not planned."}</dd>
+  ${u.screens&&u.screens.length?`<dt>On screens</dt><dd>${u.screens.map(id=>`<a href="${LINKS.sheet}#${id}" target="_blank" rel="noopener">${id} ↗</a>`).join(" ")}</dd>`:""}</dl></section>`}).join("")}</div>`:`<p class="sub">Nothing yet. Add an entry to <code>components/90-kept-at-ui-level.js</code>.</p>`}
+ <h2 id="rule">The rule</h2><ul class="rules"><li><b>A component</b> is used on its own in more than one real place.</li><li><b>UI level</b> is one piece of a bigger thing, the body of one page, or a few parts in a row on one page. The screen draws it from parts we have.</li><li><b>It can change:</b> when a second real place needs it, it becomes a component then.</li></ul>`}};

@@ -96,3 +96,25 @@ CHANGES.push({"v":"0.2.0","kind":"new","screen":"SET-01","what":"New screen: set
 | `sample:1` | The option only changes sample content (text, picture). It is a picker, not its own variant block. |
 | `when:[…]` | The option belongs to some variants only. |
 | `data-focus` | Marks one piece of a part, so pointers and tables show only that piece. |
+
+## Sheet pages, changes, ideas and developer notes (`pages/`)
+
+- Each box is its own page (canvas) on the sheet. A "New components" box sits on its feature's page with `beside:"<feature id>"`.
+- To mark a screen new or changed, add a line to `changes/` with `screen:"ID"`, like `CHANGES.push({v:"0.2.0",kind:"changed",screen:"EX-04",what:"One line."})`. The badge, the Changes switch and its list all read it.
+- "Just brainstorming" variants: a group with `ideas:true`, its screens with status "Idea". `from:"EX-04"` shows the current screen beside them. Rough pieces on idea screens stay there: no sample card, no storybook page, until the designer says yes.
+- When a part reaches the storybook, move it in the box from `samples` to `built`: 1 to 4 short developer notes and 1 or 2 screens where it is seen best.
+- Pieces kept inside screens go in the box's `parts.ui` as `[name, reason]`. The format is written at the top of `pages/00-shared.js`.
+
+## Storybook: kept pieces, Playground and Inspect, copy
+
+- To keep a piece at UI level, add one entry to `KEPT` in `components/90-kept-at-ui-level.js`: `name`, `date`, `what`, `why`, `screens`, `later`, optional `near` (the part page that should point to it) and `draw` (draw it from real parts, the same markup the screen uses). It shows under Not components → Kept at UI level.
+- Playground mode plays a part's `pressed` state, or a pair of states (on/off, default/selected). For more, add `play:{tap, press, when}` to the page (see the top of `engine/story/story.js`).
+- Inspect mode needs nothing extra: hover a piece to see its tokens, click to pin, Esc to let go.
+- Token names copy on click everywhere. To make other text copyable, give it `data-copy`, or `data-copy="text to copy"`. Nothing inside a drawn part copies.
+- Overlay parts (bottom sheet, dialog, toast) show only the dim layer and the part. Put `.sb-dim` on the dim layer, with the percentage read from the scrim token.
+
+## Sample pictures (`samples/`)
+
+- Real public-domain pictures live in `samples/art/`, with source and licence in `samples/SOURCES.md`. Use them in screens as `IMG.art01` and so on.
+- To add one: put the JPG (at most 600 px) in `samples/art/`, add its row to `SOURCES.md`, then run `python3 rough/make-samples.py` and build.
+- Faces for avatars only from a free-licence source, with the source written down. Never randomuser.me or other unlicensed sites.

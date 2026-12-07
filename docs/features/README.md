@@ -28,3 +28,15 @@ When the designer confirms the flow:
 2. Give each part a suggestion: **new variant of** an existing part (which one), **merge with** another part, **new component**, **keep as a page** (not a part), or **drop** (already covered). Add a one-line why and the screens that use it.
 3. Put this list on the sheet, not as a long chat reply. In chat, only point to it.
 4. Nothing enters the storybook before the designer says yes. Each part that does gets a change note and a "New" or "Changed" badge.
+
+## Ideas (brainstorm variants)
+
+Variants made in a brainstorm may create new parts, but they are only rough UI. They live on their own screen, in an "Ideas" row on the sheet. They go to the "New components" box or the storybook only when the designer confirms. If not confirmed, they stay in the Ideas row.
+
+## After the parts are in the storybook
+
+The feature's "New components" box stays on the sheet beside the feature. It shows **developer notes**, with only 1 or 2 example screens per card.
+
+## Kept at UI level
+
+When the designer decides a piece stays inside screens and is not a component, add it to the storybook menu "Not components → Kept at UI level" (reason and a small preview). Also write it in the feature file under "Decisions + why", so nobody adds it again by mistake.

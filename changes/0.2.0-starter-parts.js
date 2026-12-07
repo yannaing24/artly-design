@@ -13,3 +13,4 @@ CHANGES.push({"v":"0.2.0","kind":"changed","page":"listitem","what":"Smaller par
 CHANGES.push({"v":"0.2.0","kind":"changed","page":"topbar","what":"The Icon buttons inside are marked by name; a Uses list links to them."});
 CHANGES.push({"v":"0.2.0","kind":"changed","page":"navbar","what":"Shown as variant blocks; sample-only options are pickers."});
 CHANGES.push({"v":"0.2.0","kind":"changed","page":"card","what":"The List items inside are marked by name; a Uses list links to them."});
+CHANGES.push({"v":"0.2.0","kind":"changed","page":"bottomsheet","what":"The storybook shows only the dim layer and the sheet, with a small \"dim 50%\" tag on the dim layer, and no text of a fake page under it."});

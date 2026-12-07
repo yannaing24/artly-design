@@ -18,7 +18,7 @@ const target=hit=>{let el=hit&&hit.closest(".ph .sc, .ph .sc *");if(!el)return n
  while(!el.matches(".sc")&&!(el.dataset.c||el.dataset.t||hasText(el)||el.matches("svg,img")||numTok(el).length))el=el.parentElement;return el};
 const kindOf=el=>el.matches(".sc")?"Screen":el.matches("svg.ic")?"Icon":el.matches("svg,img")||/^Image/.test(el.dataset.t||"")?"Picture":hasText(el)?"Text":"Box";
 const escT=s=>s.replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
-/* a token name is a button: a click copies it */
+/* a token name is a button with data-copy: a click copies it (engine/copy.js). EVERY token name shown in this panel goes through tok(), so each one can be copied. */
 const tok=(n,x="")=>`<button type="button" class="ins-tok" data-copy="${n}" title="Copy ${n}">${n}${x}</button>`;
 const rowsC=a=>a.map(t=>`<div class="itk"><i style="background:${t.pct?`color-mix(in srgb,${t.col} ${t.pct}%,transparent)`:t.col}"></i><span>${tok(t.tok,t.pct?` at ${t.pct}%`:"")}<small>${t.lab}</small></span></div>`).join("");
 const rowsN=a=>a.map(([l,d,v])=>`<div class="ins-row"><span>${l}</span><div>${tok(d)}<small>${escT(String(v))}</small></div></div>`).join("");
@@ -63,10 +63,10 @@ const showScreen=(id,at=null)=>{const f=FRAMES.find(x=>x.id==id),fr=$("f-"+id);i
  if(at)h+=`<p>Shown again here, as the start of this line. The screen itself sits in another place.</p><button type="button" class="ins-own" id="insp-go">Go to ${id}</button>`;
  if(rel)h+=sec("This release",`<p>${REL.sample?"Sample badge · ":""}${rel[1]||""}${LINKS.storybook?` <a class="chg" href="${LINKS.storybook}#changes" target="_blank" rel="noopener">All changes ↗</a>`:""}</p>`);
  h+=sec("Developer notes · draft",`<ul class="ins-notes">${f.notes.map(n=>`<li>${n}</li>`).join("")}</ul>`);
- h+=sec("Where",`<p>${box.title} · ${line?"flow “"+line.title+"”"+(line.from?", from "+line.from:""):edge?"edge case of “"+edge.title+"”":grp?"group “"+grp.title+"”":""}</p>`);
+ h+=sec("Where",`<p>${box.title} · ${line?"flow “"+line.title+"”"+(line.from?", from "+line.from:""):edge?"edge case of “"+edge.title+"”":grp?(grp.ideas?"Ideas “"+grp.title+"”, not decided":"group “"+grp.title+"”"):""}</p>`);
  h+=sec("Page",`<p>${kind.split(" · ")[0]}</p>`+(page0(f.s)?tok(page0(f.s)):""));
  h+=sec("Made of",made.length?`<div class="ins-near">${made.map((n,i)=>`<button type="button" data-m="${i}" title="Show ${n} on this screen">${n}${SBID[n]?relBadge(REL.story[SBID[n]]):""}</button>`).join("")}</div>`:"<p>No storybook parts.</p>");
- h+=sec("Draft parts · not components yet",drafts.length?`<div class="ins-near">${drafts.map(n=>`<span>${n}</span>`).join("")}</div>`:"");
+ h+=sec(IDEAS.has(id)?"Rough pieces · only on this idea":"Draft parts · not components yet",drafts.length?`<div class="ins-near">${drafts.map(n=>`<span>${n}</span>`).join("")}</div>`:"");
  h+=sec("New kinds needed",kinds.length?`<ul class="ins-notes">${kinds.map(n=>`<li>${n}</li>`).join("")}</ul>`:"");
  h+=sec("New looks needed",looks.length?`<ul class="ins-notes">${looks.map(n=>`<li>${n}</li>`).join("")}</ul>`:"");
  insp.innerHTML=h;insp.hidden=false;insp.scrollTop=0;$("insp-x").addEventListener("click",closePart);
@@ -74,9 +74,7 @@ const showScreen=(id,at=null)=>{const f=FRAMES.find(x=>x.id==id),fr=$("f-"+id);i
  if($("insp-go"))$("insp-go").addEventListener("click",()=>{showScreen(id);showFrame(id)});
  /* the panel takes room from the canvas: keep the screen in sight */
  const r=(at||fr).getBoundingClientRect(),s=stage.getBoundingClientRect(),dx=Math.max(0,r.right+24-s.right);if(dx){X-=dx;apply()}};
-insp.addEventListener("click",async e=>{const b=e.target.closest("[data-copy]");if(!b)return;const n=b.dataset.copy;let ok=true;
- try{await navigator.clipboard.writeText(n)}catch(_){const a=document.createElement("textarea");a.value=n;document.body.append(a);a.select();ok=document.execCommand("copy");a.remove()}
- b.dataset.said=ok?"Copied":"Not copied";setTimeout(()=>delete b.dataset.said,1200)});
+/* a click on a token name copies it: engine/copy.js does it for every [data-copy] (tok() above gives each token name one), and shows "Copied" */
 
 /* ---- hover: a thin frame. With something selected: the distance to what is under the pointer ---- */
 const hov=document.createElement("div"),dist=document.createElement("div");hov.className="hov";dist.className="dist";hov.hidden=true;world.append(hov,dist);
@@ -109,4 +107,4 @@ window.addEventListener("hashchange",closePart);
 const setSide=open=>{$("pages").hidden=!open;$("side").setAttribute("aria-expanded",String(open));$("side").title=(open?"Close":"Open")+" the page list"};
 $("side").addEventListener("click",()=>{const open=$("pages").hidden;setSide(open);try{localStorage.setItem("sheet-side",open?"open":"closed")}catch(e){}});
 let side=null;try{side=localStorage.getItem("sheet-side")}catch(e){}
-setSide(side!="closed");if(side=="closed"&&!focusFrame())fit();
+setSide(side!="closed");if(side=="closed")refit();

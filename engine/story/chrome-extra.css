@@ -41,3 +41,19 @@ details.grp.more>.gal{border:0;border-top:1px solid var(--line);border-radius:0}
 .vtok .at.two small{margin-left:34px}
 /* project.json has no "setupDone": true yet: a slim note above the top bar */
 .sb-setup{padding:5px 16px;text-align:center;font:500 12.5px/1.4 var(--ff);color:#1c1917;background:#fbbf24}
+/* "Kept at UI level" (menu group "Not components"): one card per decision with a drawn preview, and the line on a part page that points to it */
+.kept{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.keptc{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px 18px}
+.keptc header{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.keptc h3{margin:0;font:600 16px var(--ff)}
+.keptc header small{font-size:12px;color:var(--faint);white-space:nowrap}
+.keptc .kw{margin:6px 0 12px;font-size:13.5px;color:var(--dim)}
+.keptc dl{margin:0;display:grid;grid-template-columns:118px 1fr;gap:8px 12px;font-size:13.5px}
+.keptc dt{color:var(--faint)}.keptc dd{margin:0}
+.keptpic{margin:0 0 14px;padding:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.keptc a{color:var(--accent);text-decoration:none;margin-right:8px;white-space:nowrap}.keptc a:hover{text-decoration:underline}
+.keptline{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-10px 0 20px;font-size:13px;color:var(--dim)}
+.keptline span{font-weight:600;color:var(--fg)}
+.keptline button{font:500 13px var(--ff);border:1px solid var(--line);border-radius:999px;padding:3px 11px;background:var(--panel);color:var(--fg);cursor:pointer}
+.keptline button:hover{border-color:var(--accent)}
+@media (max-width:560px){.kept{grid-template-columns:1fr}.keptc dl{grid-template-columns:1fr}}
