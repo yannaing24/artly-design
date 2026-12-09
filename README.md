@@ -36,7 +36,7 @@ Then open `http://localhost:8790/storybook.html` and `http://localhost:8790/scre
 | `docs/features/` | One file per feature: purpose, flow, screens, parts, decisions, log | With every screen change |
 | `engine/` | The code of the storybook and the sheet | Rarely |
 
-**Starter parts:** Button, Icon button, Badge, Chip, Avatar, Switch, Checkbox, List item, Top bar, Nav bar, Card. They have placeholder looks: adapt or delete them at set-up.
+**Starter parts:** Button, Icon button, Badge, Chip, Avatar, Switch, Checkbox, List item, Top bar, Nav bar, Toast, Empty state, Card, Bottom sheet. They have placeholder looks: adapt or delete them at set-up.
 
 To add a part, a page or a change note, copy the examples in `docs/how-to-add.md`.
 
@@ -49,6 +49,11 @@ The build stops with a clear message if a token name is unknown or a screen ID i
 - **Token names are click-to-copy** everywhere, with a copy icon on hover.
 - **Sheet pages are separate canvases** (like Figma pages), not filters.
 - **Changes on the sheet:** a "Changes" switch shows rings (green New, amber Changed). Filter All / New / Changed, and a Changes list.
+- **New sections look different:** a sheet section with a screen that is not "Ready" yet is blue with a NEW chip (its "New components" box too). It turns gray by itself.
+- **Review page:** "New components (review)" gathers every new and changed part, each with our suggestion and a one-line why, and a summary on top.
+- **Part pages: Usage and What changed.** Under each preview, a gray Usage box (how to use the part) and, while in review, a What changed box in the badge color (New, Changed, Fixed) on the variant that changed. The variant heading gets the badge too.
+- **Show links:** every change-log line has a Show link that jumps to the exact variant, state or token row and lights it up. The build warns when a change note points nowhere.
+- **Token tables show the role token:** one swatch and the role (Semantic) token each part token points to.
 - **Ideas row:** brainstorm variants stay rough on their screen until the designer confirms them.
 - **Storybook menu "Not components → Kept at UI level":** pieces kept inside screens, each with its reason and a small preview.
 - **Real sample pictures** with a free licence are in `samples/` (sources in `samples/SOURCES.md`).

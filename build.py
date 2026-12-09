@@ -23,7 +23,7 @@ def check(js,name):
 info=json.loads(node("globalThis.document={head:{insertAdjacentHTML(){}}};\n"+"\n".join(rd(f) for f in SHEET)+"""
 const U={};FRAMES.forEach(f=>new Set([...S[f.s][2].matchAll(/data-c="([^"]+)"/g)].map(m=>m[1])).forEach(n=>(U[n]=U[n]||[]).push(f.id)));
 const ids=FRAMES.map(f=>f.id),dup=ids.filter((x,i)=>ids.indexOf(x)!=i);
-console.log(JSON.stringify({uses:U,navs:NAVS,bad:[...BAD],dup,screens:ids.length}));""","data"))
+console.log(JSON.stringify({uses:U,navs:NAVS,bad:[...BAD],dup,screens:ids.length,nowhere:chNowhere(ids)}));""","data"))
 if info["bad"]:sys.exit("UNKNOWN TOKENS: "+", ".join(info["bad"]))
 if info["dup"]:sys.exit("THE SAME SCREEN ID TWICE: "+", ".join(info["dup"]))
 n=lambda grp:len(next(x[1] for x in info["navs"] if x[0]==grp))
@@ -50,12 +50,20 @@ def git(*a):
     r=subprocess.run(["git",*a],capture_output=True,text=True)
     return r.stdout.split("\n") if r.returncode==0 else None
 warn=[]
+# a change note whose Show link points nowhere (chNowhere in engine/release-end.js)
+warn+=info["nowhere"]
 # a component file changed (vs git HEAD, or new) but no changed change note mentions its page
 ch=git("diff","--name-only","HEAD","--","components","changes","release/versions.js")
 if ch is not None:
     ch=set(filter(None,ch+(git("ls-files","--others","--exclude-standard","--","components","changes")or[])))
     notes="".join(rd(f) for f in ch if os.path.exists(f) and(f.startswith("changes/")or f=="release/versions.js"))
+    # text only (the Usage lines, the old notes, the description or comments) is not a change to the part: no note needed
+    def look(src):
+        src=re.sub(r'/\*.*?\*/',"",src,flags=re.S);src=re.sub(r'usage:\[.*?\],',"",src,flags=re.S);src=re.sub(r'notes:\{.*?"\},',"",src,flags=re.S)
+        return re.sub(r'(KIT\.push\(\["[^"]+",)"[^"]*"',r'\1""',src)
     for f in sorted(x for x in ch if x.startswith("components/") and x.endswith(".js") and os.path.exists(x)):
+        old=git("show","HEAD:"+f)
+        if old is not None and look("\n".join(old))==look(rd(f)):continue
         ids=re.findall(r'COMPS\.push\(\s*"([^"]+)"',rd(f))
         if ids and not any(re.search(r'["\']'+re.escape(i)+r'["\']',notes) for i in ids):
             warn.append(f"{f} changed, but no change note in changes/ mentions it ({', '.join(ids)}). Add one so it shows as New or Changed.")
@@ -67,6 +75,7 @@ if os.path.isdir("docs/features"):
         src=rd(f)
         ids=re.findall(r'SHEET\.push\(\{\s*id:\s*"([^"]+)"',src)
         if not ids:continue
+        if "review:true" in src:continue  # the review page is not a feature
         keys={norm(x) for x in re.findall(r'SHEET\.push\(\{\s*id:\s*"([^"]+)"',src)+re.findall(r'SHEET\.push\(\{[^\n]*?title:\s*"([^"]+)"',src)+[re.sub(r"^\d+[-_]","",os.path.basename(f)[:-3])]}-{""}
         if not any(k and ft and(k in ft or ft in k) for k in keys for ft in feats):
             warn.append(f"{f} has no feature file in docs/features/ (looked for: {', '.join(sorted(keys))}). Make one from docs/templates/FEATURE.md.")

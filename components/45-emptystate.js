@@ -19,12 +19,9 @@ const emptyState=(icon,title,sub="",button="",fill=0)=>`<div class="estate${fill
 const ESDEMO={"title, line and button":()=>emptyState("inbox","Nothing here yet","Things you save show up here.",btn("primary","Browse")),
  "title and line":()=>emptyState("search","No results","Try another word."),
  "error with button":()=>emptyState("alert","Something went wrong","Check your connection and try again.",btn("secondary","Try again"))};
-KIT.push(["Empty state","An icon in a round ring, a title, a small line and a Button, for an empty list, no results or an error. On a screen it centers itself between the top bar and the nav bar.",()=>ESDEMO["title, line and button"]()]);
+KIT.push(["Empty state","An icon, a title, a short line and a button for an empty page.",()=>ESDEMO["title, line and button"]()]);
 PAGES.emptystate={level:"Molecules",title:"Empty state",desc:kitDesc("Empty state"),on:()=>null,base:1,
   props:[{k:"content",label:"Content",opts:Object.keys(ESDEMO),sample:1}],
   render:p=>`<div style="width:360px">${ESDEMO[p.content]()}</div>`,states:[],
-  notes:{color:"The ring is emptyState.ring, the icon emptyState.icon. The title is emptyState.text, the small line emptyState.text.subtle. The Button brings its own tokens.",
-   spacing:"32 around the block (emptyState.padding), 16 between the ring and the title (emptyState.gap), 4 above the small line, 20 above the Button. The ring is 48 (unit.12). On a screen (fill) it takes the free room between the top bar or tabs and the nav bar and sits in its middle.",
-   type:"Title: type.title.md at weight 600. Small line: type.label.md. The icon is 24 (size.icon.lg). Text is centered.",
-   radius:"The ring is fully round (radius.full)."},
+  usage:["Use it when a list is empty, a search finds nothing, or a page fails to load.", "The title says what is going on, the line says what to do.", "The button gives one way forward."],
   gallery:()=>kv("Content",`<div class="kr" style="align-items:flex-start">${Object.keys(ESDEMO).map(k=>kl(cap(k),`<div style="width:320px">${ESDEMO[k]()}</div>`)).join("")}</div>`)};

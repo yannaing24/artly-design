@@ -7,9 +7,9 @@ const AV_STANDIN="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://ww
 const avInitials=s=>{const w=String(s).trim().split(/\s+/);return (w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2)).toUpperCase()};
 const avatar=(s,size="",photo=null)=>{const src=photo===true?AV_STANDIN:photo;
  return src?`<span class="av ${size} pic" data-c="Avatar"${t({bg:"avatar.bg"})}><img src="${src}" alt=""></span>`:`<span class="av ${size}" data-c="Avatar"${t({bg:"avatar.bg",fg:"avatar.text"})}>${avInitials(s)}</span>`};
-KIT.push(["Avatar","A person's photo in a circle, in two sizes. A person with no photo shows two initials: avatar.bg with avatar.text.",()=>`<div class="kr">${avatar("AK","",true)}${avatar("AK")}${avatar("AK","l",true)}${avatar("AK","l")}</div>`]);
+KIT.push(["Avatar","A person's photo in a circle, in two sizes.",()=>`<div class="kr">${avatar("AK","",true)}${avatar("AK")}${avatar("AK","l",true)}${avatar("AK","l")}</div>`]);
 PAGES.avatar={level:"Atoms",title:"Avatar",desc:kitDesc("Avatar"),on:()=>null,
   props:[{k:"content",label:"Content",opts:["photo","initials"]},{k:"size",label:"Size",opts:["medium","large"]}],
   render:p=>avatar("AK",p.size=="large"?"l":"",p.content=="photo"),states:[],
-  notes:{color:"avatar.bg points to action.brand.subtle: it is the fill behind the initials, and it shows while a photo loads. avatar.text (text.brand) is the color of the initials. A photo has no text.",spacing:"Fixed sizes, not tokens: 40 and 64.",type:"Initials: two letters at weight 600, type.label.md for medium, type.heading.md for large. A photo has no text.",radius:"Fully round (radius.full)."},
+  usage:["Photo: when the person has one.", "Initials: two letters when there is no photo.", "Medium in lists and rows, large on a profile."],
   gallery:()=>kv("Photo",`<div class="kr">${kl("Medium",avatar("AK","",true))}${kl("Large",avatar("AK","l",true))}</div>`)+kv("Initials",`<div class="kr">${kl("Medium",avatar("AK"))}${kl("Large",avatar("AK","l"))}</div>`)};

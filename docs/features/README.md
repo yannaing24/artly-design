@@ -24,10 +24,13 @@ While a flow is a test, new parts may stay as **drafts**: drawn only on the scre
 
 When the designer confirms the flow:
 
-1. Gather every new part of the feature into **one sheet section**, "New components for [feature]".
-2. Give each part a suggestion: **new variant of** an existing part (which one), **merge with** another part, **new component**, **keep as a page** (not a part), or **drop** (already covered). Add a one-line why and the screens that use it.
-3. Put this list on the sheet, not as a long chat reply. In chat, only point to it.
-4. Nothing enters the storybook before the designer says yes. Each part that does gets a change note and a "New" or "Changed" badge.
+1. Gather every new or changed part of the feature into **one sheet section**, "New components for [feature]". Mark a new part on its screen with `data-draft="Name"`, and a part we have that is drawn changed with `data-changed="Part"` (its card is tagged "Changed part").
+2. Give each card **one suggestion** and a one-line why: **Make a component**, **New variant of [part]**, **Change [part] for everyone**, or **Keep at UI level**. The card also lists the screens that use it. A card with no suggestion stops the build.
+3. The page **"New components (review)"** (`pages/90-review.js`) gathers the cards of every feature by itself, with a summary on top grouped by suggestion. Parts we suggest to keep at UI level are left out there and named in one line.
+4. Put this list on the sheet, not as a long chat reply. In chat, only point to it.
+5. Nothing enters the storybook before the designer says yes. Each part that does gets a change note and a "New" or "Changed" badge.
+
+While a section still has a screen that is not "Ready" (ideas do not count), it is blue with a NEW chip, and its "New components" box too. It turns gray by itself when every screen is Ready.
 
 ## Ideas (brainstorm variants)
 

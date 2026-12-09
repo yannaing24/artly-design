@@ -38,18 +38,20 @@ If `project.json` still says "My App", this is a fresh copy of the template. Run
 
 **Parts, screens and notes**
 
-16. **Every added or changed part gets a change note** in `changes/` and a "New" or "Changed" badge, in the same step.
-17. **Draft parts in a flow test:** new parts may stay as drafts on the sheet. When the flow is confirmed, gather them in one sheet section "New components for [feature]", each with a suggestion and a one-line why (`docs/features/README.md`). Nothing enters the storybook before the designer's yes.
-18. **One feature file per feature** in `docs/features/` (from `docs/templates/FEATURE.md`). Update it in the same commit as the screens.
-19. **Developer notes are short:** 1 to 4 short lines per screen, only what a developer cannot see (what a tap does, rules, edge cases).
+16. **Every added or changed part gets a change note** in `changes/` and a "New" or "Changed" badge, in the same step. Write it short, in easy English, and name the variant or state first ("Ghost: no fill until it is pressed."), so the badge, the What changed box and the Show link go there. The build warns when a note points nowhere.
+17. **Usage, not notes.** Under each part's preview there are only two boxes: a gray Usage box (2 to 5 easy lines on when and how to use it; no token names, colors or px) and, only while in review, a What changed box on the changed variant (a new part: on every variant). It uses the badge color (New, Changed, Fixed) with a badge on each line.
+18. **New things look different.** A sheet section that still has a screen that is not "Ready" (ideas do not count) gets the blue background and a NEW chip; its Components box follows it. Old sections keep their normal color. No border, no glow. It turns off by itself.
+19. **Every new or changed part gets a suggestion.** In a flow test, new parts may stay as drafts on the sheet. When the flow is confirmed, gather them in one sheet section "New components for [feature]": a new part (`data-draft`) or a changed part (`data-changed`, card "Changed part"), each with one suggestion (Make a component, New variant of [part], Change [part] for everyone, Keep at UI level) and a one-line why. The page "New components (review)" gathers them all with a summary (`docs/features/README.md`). Nothing enters the storybook before the designer's yes.
+20. **One feature file per feature** in `docs/features/` (from `docs/templates/FEATURE.md`). Update it in the same commit as the screens.
+21. **Developer notes are short:** 1 to 4 short lines per screen, only what a developer cannot see (what a tap does, rules, edge cases).
 
 **Subagents**
 
-20. **Speed or tokens: ask per project.** At set-up, ask: "speed first (several agents in parallel, more tokens) or tokens first (fewer agents)?" Save it in `project.json` as `workStyle` (`"speed"` or `"tokens"`; `null` = ask). Follow it. With speed, split work by file so agents never edit the same file, give each a time limit, stop a stuck one and report each as it finishes.
-21. **Check before you say "ready".** After a subagent builds screens, check them by picture in a cheap subagent first.
-22. **Brainstorm variants stay rough.** Parts made in a brainstorm are rough UI that live only on their screen, in an "Ideas" row on the sheet. They go to the "New components" box or the storybook only after the designer confirms. If not confirmed, they stay in the Ideas row.
-23. **Overlay parts show only the layer.** In the storybook, a bottom sheet, dialog or toast shows only the dim layer and the part, with no fake page behind.
-24. **Kept at UI level.** When the designer decides a piece stays inside screens and is not a component, add it to the storybook menu "Not components → Kept at UI level" (reason and a small preview) and to the feature file, so nobody adds it again by mistake.
-25. **"New components" box stays with the feature.** After a feature's parts are in the storybook, its box stays beside the feature on the sheet and shows developer notes, with only 1 or 2 example screens per card (`docs/features/README.md`).
-26. **Real sample pictures only.** Mock screens use real pictures from `samples/` (`IMG` keys in `components/01-samples.js`), with source and licence written in `samples/SOURCES.md`. Never draw fake art. Never use faces without a free licence (not randomuser.me). Avatars too.
-27. **Deploy by `docs/deploy.md`.** Build, then deploy `dist/` only. Ask the designer which host at set-up. Never deploy or publish without the designer's yes. Open and check every link before you send it.
+22. **Speed or tokens: ask per project.** At set-up, ask: "speed first (several agents in parallel, more tokens) or tokens first (fewer agents)?" Save it in `project.json` as `workStyle` (`"speed"` or `"tokens"`; `null` = ask). Follow it. With speed, split work by file so agents never edit the same file, give each a time limit, stop a stuck one and report each as it finishes.
+23. **Check before you say "ready".** After a subagent builds screens, check them by picture in a cheap subagent first.
+24. **Brainstorm variants stay rough.** Parts made in a brainstorm are rough UI that live only on their screen, in an "Ideas" row on the sheet. They go to the "New components" box or the storybook only after the designer confirms. If not confirmed, they stay in the Ideas row.
+25. **Overlay parts show only the layer.** In the storybook, a bottom sheet, dialog or toast shows only the dim layer and the part, with no fake page behind.
+26. **Kept at UI level.** When the designer decides a piece stays inside screens and is not a component, add it to the storybook menu "Not components → Kept at UI level" (reason and a small preview) and to the feature file, so nobody adds it again by mistake.
+27. **"New components" box stays with the feature.** After a feature's parts are in the storybook, its box stays beside the feature on the sheet and shows developer notes, with only 1 or 2 example screens per card (`docs/features/README.md`).
+28. **Real sample pictures only.** Mock screens use real pictures from `samples/` (`IMG` keys in `components/01-samples.js`), with source and licence written in `samples/SOURCES.md`. Never draw fake art. Never use faces without a free licence (not randomuser.me). Avatars too.
+29. **Deploy by `docs/deploy.md`.** Build, then deploy `dist/` only. Ask the designer which host at set-up. Never deploy or publish without the designer's yes. Open and check every link before you send it.

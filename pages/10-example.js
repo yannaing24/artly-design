@@ -2,6 +2,9 @@
    It shows every way to place a screen: two flows (rows with arrows), a flow that starts from a screen of another row (drawn again),
    a branch (a bent arrow down to a side way), an edge case (the tinted area at the end of the row) and an Ideas row (a variant to compare, not decided).
    The data shape is at the top of pages/00-shared.js. */
+/* a changed part: Top bar with a text action on the right (today it takes only icons). data-changed names the part we have;
+   its card in "New components for Example" says what we suggest: a new variant, a change for everyone, or keep it at UI level. */
+const topbarText=(title,left,action)=>`<div class="top" data-c="Top bar" data-changed="Top bar"${t({bg:"topBar.bg",fg:"topBar.text"})}>${left?ibtn(left):""}<b>${title}</b><span${t({fg:"text.brand"})} style="flex:none;font-size:var(--type-label-sm);font-weight:600">${action}</span></div>`;
 /* a draft part: not in the storybook yet. data-draft names it; the box "New components for Example" at the end of this file makes its card. */
 const unreadDot=()=>`<i data-draft="Unread dot"${t({bg:"badge.brand.bg"},"display:block;flex:none;width:8px;height:8px;border-radius:50%")}></i>`;
 SHEET.push({id:"example",title:"Example",sub:"Sample screens built from the starter parts. Replace them.",
@@ -25,10 +28,10 @@ SHEET.push({id:"example",title:"Example",sub:"Sample screens built from the star
  <div class="dock">${navbar(0)}</div></div>`]},
 {id:"EX-03",status:"Draft",notes:[
   "Newest first. A dot marks an unread row.",
-  "Opening a row marks it read.",
+  "Opening a row marks it read. Mark all read clears every dot.",
   "With no notifications: EX-05."],
  s:["Notifications","Inner page · follows the theme",`<div class="sc ui light themed"${t({bg:"surface.base",fg:"text.default"})}>${sb("text.default")}
- ${topbar("Notifications","back","")}
+ ${topbarText("Notifications","back","Mark all read")}
  ${seclbl("Today")}<div class="pad">${card(li("bell","New reply","2 min ago",unreadDot())+li("heart","Someone saved your item","1 h ago",unreadDot()),0)}</div>
  ${seclbl("Earlier")}<div class="pad">${card(li("user","New follower","Yesterday")+li("gear","Settings changed","Mon"),0)}</div>
  <div class="dock">${navbar(0)}</div></div>`]},
@@ -69,17 +72,18 @@ SHEET.push({id:"example",title:"Example",sub:"Sample screens built from the star
  <div class="dock">${navbar(0)}</div></div>`]}]});
 
 /* Box "New components for Example": not a flow, it adds no screens. It sits beside the Example box, on its page. It shows both stages:
-   - samples (stage 1, suggestion): one card for every draft part, new kind or new look that the Example screens use and the storybook does not have yet.
+   - samples (stage 1, suggestion): one card for every draft part, changed part, new kind or new look that the Example screens use and the storybook does not have yet.
      The list is NOT typed here: the sheet reads the marks on the screens named in "from" (data-draft = a new part, data-kind = a new kind of a part we have,
      data-look = a new look or state; screens of an Ideas row are left out). This file says, for each mark: why (one line), how it is drawn on its own,
      and the suggestion: what to do in the storybook. Nothing goes into the storybook before the designer says yes. A mark with no sample stops the build.
    - built (stage 2, developer notes): a part that is in the storybook now. Toast is the example: short developer notes, 1 or 2 screens, a storybook link.
    - ui: pieces kept at UI level (not components), with the reason. */
-SHEET.push({id:"example-parts",title:"New components for Example",sub:"Toast is in the storybook. Unread dot is still a draft.",beside:"example",
+SHEET.push({id:"example-parts",title:"New components for Example",sub:"Toast is in the storybook. Unread dot and the Top bar change are still drafts.",beside:"example",
  parts:{from:["example"],real:[],
   none:"Nothing left: every Example part is in the storybook",
   built:{
    "Toast":{screens:["EX-04"],notes:["Sits at the top, 8 under the status bar (toastTop). Leaves by itself after a few seconds.","Kinds info, success, error set the icon and its color (toast.info.icon, toast.success.icon, toast.error.icon). One action word at most (toast.action.text)."]}},
   samples:{
-   "Unread dot":{why:"Marks an unread row on Notifications. Badge already has the color.",draw:()=>`<div style="width:260px;padding:var(--unit-4) 0">${card(li("bell","New reply","2 min ago",unreadDot()),0)}</div>`,suggest:"Badge variant (dot, no text)"}},
+   "Unread dot":{why:"Marks an unread row. Badge already has the color, so a dot kind of Badge is enough.",draw:()=>`<div style="width:260px;padding:var(--unit-4) 0">${card(li("bell","New reply","2 min ago",unreadDot()),0)}</div>`,suggest:"New variant of Badge"},
+   "Top bar":{why:"Notifications needs a text action on the right, like Mark all read.",draw:()=>`<div style="width:290px">${topbarText("Notifications","back","Mark all read")}</div>`,suggest:"New variant of Top bar"}},
   ui:[["Section label","Plain text over a list (seclbl in pages/00-shared.js). One text style, no states."]]}});

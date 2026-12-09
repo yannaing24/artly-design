@@ -80,6 +80,22 @@ const TITLES=()=>Object.fromEntries(Object.entries(PAGES).filter(([id,p])=>p.kin
 let WIDE=true,BIG=false,NEED={T:0,B:0},AVOID=[],RK=[],GUIDE=true,ZOOM=1;
 /* a small part on screen: its marks go just outside it, with thin lines; a big part carries its marks on itself */
 const SMALL=rr=>rr.h<48||(Z<1.6&&rr.w<420);
+/* A note: a string or a list of short lines. Token-like names show as code. A lead word before a colon is bold ("Primary: ..."). */
+const noteHtml=n=>{if(!n)return "";const esc=x=>String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;"),code=x=>esc(x).replace(/\b([a-z][a-zA-Z0-9]*(?:\.[a-zA-Z0-9<>*]+)+)\b/g,m=>/^\d/.test(m)?m:`<code>${m}</code>`);
+ const lead=x=>x.replace(/^([A-Z][^:.<]{0,28}):/,"<b>$1:</b>");
+ return Array.isArray(n)?`<ul>${n.map(l=>`<li>${lead(code(l))}</li>`).join("")}</ul>`:`<p>${lead(code(n))}</p>`};
+/* Under the preview, two boxes only:
+   - "What changed" in the badge color (New, Changed or Fixed): the change notes of this part while they are in review. In a variant frame only the notes of that variant
+     (a note that names a state shows in every block; a new part shows in every block). Gone by itself after the release.
+   - gray "Usage" (pg.usage): 2 to 5 short lines on when and how to use the part. No token names, colors or px: the token tables show those. */
+const notesBoxes=pg=>{let ch=[];try{ch=chOf(cur).filter(c=>relInReview(c))}catch(e){}  /* release.js loads later: on the first draw there are no changes yet */
+ /* in a variant frame: a change that names this kind of block shows only in its own block; one that names a state, or a new part, shows in every block */
+ const full=pg.full||pg,kp=EMBED&&(full.props||[]).find(p=>p.k==EMBED.k);
+ const mine=ch.filter(c=>{if(c.kind=="new"||!kp)return true;const rv=rvOf(c);return !rv||!kp.opts.map(String).includes(rv)||String(EMBED.v)==rv});
+ /* the box takes the badge color of its biggest change (New > Changed > Fixed); each line has its own badge, the same as in the change log */
+ const top=["new","changed","fixed"].find(k=>mine.some(c=>c.kind==k))||"changed",rb=c=>typeof relBadge=="function"?relBadge([c.kind,c.what])+" ":"";
+ const chg=mine.length?`<div class="mnote mnote-${top}"><h4>What changed</h4><ul class="mn-ch">${mine.map(c=>`<li>${rb(c)}<span>${noteHtml(c.what).replace(/^<p>|<\/p>$/g,"")}</span></li>`).join("")}</ul></div>`:"";
+ const use=pg.usage&&pg.usage.length?`<div class="mnote"><h4>Usage</h4>${noteHtml(pg.usage)}</div>`:"";return chg+use};
 function drawPage(){const pg=PAGES[cur];document.body.classList.toggle("sb-org",pg.kind!="doc");
  if(!EMBED){MODE="";PANSRC=null;insPlace(null)}   /* a new page starts with both modes off, and the panel of Inspect mode (modes.js) goes */
 
@@ -90,7 +106,7 @@ function drawPage(){const pg=PAGES[cur];document.body.classList.toggle("sb-org",
  sel=Object.fromEntries(pg.props.map(p=>[p.k,p.opts.includes(sel[p.k])?sel[p.k]:(p.def||p.opts[0])]));
  const STAGE=`<div class="mtabs" id="mtabs" role="group" aria-label="What to show">${MODES.map(([k,l,c])=>`<button type="button" data-k="${k}" aria-pressed="${k==insp}"><i style="background:var(${c})"></i>${l}</button>`).join("")}</div>
  <div class="inspect" id="inspect"><div class="props" id="props"></div><div class="stwrap"><div class="stage" id="stage"></div><aside class="legend" id="legend" hidden></aside></div></div>
- <p class="sub" id="modenote"></p>
+ <div class="sub mnotes" id="modenote"></div>
  <div class="ttw" id="ttable" hidden></div>`;
  /* inside a frame: only the stage block of one variant */
  if(EMBED){$("main").innerHTML=STAGE;$("toc").innerHTML="";drawProps();drawStage();return}
@@ -128,7 +144,7 @@ function drawStage(){const pg=PAGES[cur];if(pg.kind=="doc"||!$("stage"))return;c
  /* a strip (much wider than tall) or a big part gets its labels in rows above and below, so no line runs through its text. A small part gets two columns, left and right. */
  const big=box.width>W*.42,strip=box.width>box.height*3.2;BIG=big;$("stui").classList.add("wide");
  Z=Math.min(ZOOM,(W-48-(band?0:56))/box.width);z0.style.zoom=Z;
- $("modenote").textContent=pg.notes[insp]||"";NEED={T:0,B:0};annotate();
+ $("modenote").innerHTML=notesBoxes(pg);NEED={T:0,B:0};annotate();
   /* with a mode on (Playground, Inspect) the pointers are hidden: the room around the part stays the same, so the part does not move while it is played */
   {$("stui").style.paddingTop=(MODE?64:Math.max(64,NEED.T+12))+"px";$("stui").style.paddingBottom=(MODE?64:Math.max(64,NEED.B+12))+"px";annotate()}
  modeStage();
@@ -286,7 +302,10 @@ function variantsOf(pg){const props=pg.props||[],pre=Object.keys(COMPINFO).find(
  const uses=[...new Set(list.flatMap(x=>x.uses))],usesDiffer=list.some(x=>[...x.uses].sort().join("|")!=[...uses].sort().join("|"));
  return {uses,usesDiffer,k:vaP?vaP.k:null,stLabel:stP?stP.label:"Look",list,use:TOKROLES.filter(r=>list.some(x=>x.rows.some(w=>w.got[r]))),miss:Object.keys(COMP).filter(k=>own(k)&&!shown.has(k))}}
 /* the token tables of one variant: its color tokens, one full row per state, and under them its other tokens */
-function tokTables(V,x){const cell=k=>{const tok=k.replace(/ at \d+%$/,""),op=(/ at (\d+)%$/.exec(k)||[])[1],bg=i=>op?`color-mix(in srgb,${swatch(tok,i)} ${op}%,transparent)`:swatch(tok,i);return `<div class="at${THI.length>1?" two":""}">${THI.map(i=>`<i class="sw" style="background:${bg(i)}" title="${thName(i)}"></i>`).join("")}<code>${tok}</code>${op?` at ${op}%`:""}${THI.map(i=>`<small>${THI.length>1?thName(i)+": ":""}${chain(tok,i)}</small>`).join("")}</div>`};
+function tokTables(V,x){const cell=k=>{const tok=k.replace(/ at \d+%$/,""),op=(/ at (\d+)%$/.exec(k)||[])[1];
+ /* one swatch (it follows the Light / Dark switch) and the role (Semantic) token it points to. The role token holds the light and dark values, so they are not repeated here. */
+ const sw=op?`color-mix(in srgb,var(${vn(tok)}) ${op}%,transparent)`:`var(${vn(tok)})`,to=GRAD[tok]?gradTxt(tok):COMP[tok]?compTxt(tok):"";
+ return `<div class="at"><i class="sw themed ${mode()?"dark":"light"}" style="background:${sw}"></i><code>${tok}</code>${op?` at ${op}%`:""}${to?`<small>→ ${to}</small>`:""}</div>`};
  const px=r=>(UPX[r]||r).replace("px"," px"),other=x.other.map(n=>CSP[n]?["Spacing",n,CSP[n],px(CSP[n])]:SIZES[n]?["Size",n,SIZES[n],px(SIZES[n])]:GRAD[n]?["Gradient",n,gradTxt(n),`<i class="sw" style="background:${gradHex(n,mode())}"></i>${GRAD[n].angle}°, from top to bottom`]:SHADOWS[n]?["Shadow",n,"a fixed value",SHADOWS[n].split(/,(?![^(]*\))/).length+" layers"]:null).filter(Boolean);
  return `<div class="vtok">${V.use.length?`<div class="ttw"><table class="tt all"><thead><tr><th>${V.stLabel}</th>${V.use.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${x.rows.map(r=>`<tr data-pick="${encodeURIComponent(JSON.stringify(r.pick))}"><td class="w"><b>${esc(r.name)}</b></td>${V.use.map(c=>`<td>${r.got[c]?r.got[c].map(cell).join(""):`<span class="no">–</span>`}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:`<p class="sub">No color tokens of its own.</p>`}
  ${x.gap.length?`<p class="sub vgap">No ${esc(x.gap.join(" or "))} look yet.</p>`:""}
@@ -337,7 +356,7 @@ KIT.forEach(k=>{if(!NAVS.some(g=>g[1].some(it=>it[0]==k[0])))BAD.add("kit part w
 {const HW=location.hash.slice(1).split("-");setMode(ONE_THEME?THEMES[0]:EMBED&&EMBED.m?EMBED.m:HW.includes("light")?"light":"dark");if(PAGES[HW[0]])cur=HW[0];const mo=MODES.find(x=>HW.includes(x[0]));if(mo)insp=mo[0];
  if(HW.includes("noguide"))GUIDE=false;{const zz=HW.find(x=>/^z[124]$/.test(x));if(zz)ZOOM=+zz.slice(1)}
  /* inside a frame: the page is the one variant. Its option is fixed and leaves the pickers, and State lists only the states this variant has. */
- if(EMBED&&PAGES[EMBED.page]){cur=EMBED.page;const pg=PAGES[cur];PAGES[cur]={...pg,props:pg.props.filter(p=>p.k!=EMBED.k&&(!p.when||p.when.includes(EMBED.v))).map(p=>p.k=="state"&&EMBED.states?{...p,opts:EMBED.states}:p),render:p=>pg.render({[EMBED.k]:EMBED.v,...p})};   /* the variant is fixed; only a play (modes.js) may change it, inside its own block */
+ if(EMBED&&PAGES[EMBED.page]){cur=EMBED.page;const pg=PAGES[cur];PAGES[cur]={...pg,full:pg,props:pg.props.filter(p=>p.k!=EMBED.k&&(!p.when||p.when.includes(EMBED.v))).map(p=>p.k=="state"&&EMBED.states?{...p,opts:EMBED.states}:p),render:p=>pg.render({[EMBED.k]:EMBED.v,...p})};   /* the variant is fixed; only a play (modes.js) may change it, inside its own block */
   document.documentElement.classList.add("sb-embed");new ResizeObserver(()=>parent.postMessage({sbFrame:EMBED.i,h:Math.ceil($("main").getBoundingClientRect().bottom)+2},"*")).observe($("main"))}
  (PAGES[cur].props||[]).forEach(p=>{const o=p.opts.find(x=>HW.includes(x.replace(/ /g,"_")));if(o)sel[p.k]=o});drawNav();drawPage();
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawStage);

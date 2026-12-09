@@ -16,12 +16,9 @@ const toast=(kind,s,action="")=>`<div class="toast" data-c="Toast"${t({bg:"toast
 /* on a screen: toastTop(toast(...)) places it at the top, in the middle, over everything else */
 const toastTop=h=>`<div class="toast-top">${h}</div>`;
 const TOASTTXT={info:"New version available",success:"Saved",error:"Could not send"},TOASTACT={info:"Update",success:"Undo",error:"Retry"};
-KIT.push(["Toast","A short message at the top of the screen after something happens: info, success or error. A pill with an icon, a short text and one action word at most. It leaves after a few seconds.",()=>`<div class="kr">${toast("success","Saved")}${toast("error","Could not send","Retry")}</div>`]);
+KIT.push(["Toast","A short message at the top after something happens.",()=>`<div class="kr">${toast("success","Saved")}${toast("error","Could not send","Retry")}</div>`]);
 PAGES.toast={level:"Molecules",title:"Toast",desc:kitDesc("Toast"),on:()=>null,base:1,
   props:[{k:"kind",label:"Kind",opts:["info","success","error"]},{k:"content",label:"Content",opts:["text only","with action"],sample:1}],
   render:p=>toast(p.kind,TOASTTXT[p.kind],p.content=="with action"?TOASTACT[p.kind]:""),states:[],
-  notes:{color:"The pill is toast.bg with a line toast.border and the shadow shadow.overlay. The text is toast.text, the action word toast.action.text. The icon color is the kind: toast.info.icon, toast.success.icon, toast.error.icon.",
-   spacing:"12 above and below, 16 at the sides (toast.padding). 8 between the icon, the text and the action word (toast.gap). On a screen it sits at the top, in the middle, 8 under the status bar (toastTop).",
-   type:"type.label.md at weight 600, one line. A long text is cut with …",
-   radius:"Fully round (radius.full)."},
+  usage:["Info: plain news, like Link copied.", "Success: an action worked, like Saved.", "Error: something went wrong, with a way to try again.", "One short sentence and one action word at most, like Undo.", "It leaves by itself after a few seconds."],
   gallery:()=>kv("Kinds",`<div class="kr">${["info","success","error"].map(k=>kl(cap(k),toast(k,TOASTTXT[k]))).join("")}</div>`)+kv("With action",`<div class="kr">${["info","success","error"].map(k=>kl(cap(k),toast(k,TOASTTXT[k],TOASTACT[k]))).join("")}</div>`)};

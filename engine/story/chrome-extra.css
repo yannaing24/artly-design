@@ -37,8 +37,6 @@ details.grp.more>.gal{border:0;border-top:1px solid var(--line);border-radius:0}
 .st-ui{isolation:isolate}
 /* the quiet rest of a part when one piece is in focus (data-focus) */
 .sb-quiet{opacity:.3}
-/* a color token in a variant table, with both themes: a light and a dark swatch side by side, and one line per theme under it */
-.vtok .at.two small{margin-left:34px}
 /* project.json has no "setupDone": true yet: a slim note above the top bar */
 .sb-setup{padding:5px 16px;text-align:center;font:500 12.5px/1.4 var(--ff);color:#1c1917;background:#fbbf24}
 /* "Kept at UI level" (menu group "Not components"): one card per decision with a drawn preview, and the line on a part page that points to it */
@@ -57,3 +55,17 @@ details.grp.more>.gal{border:0;border-top:1px solid var(--line);border-radius:0}
 .keptline button{font:500 13px var(--ff);border:1px solid var(--line);border-radius:999px;padding:3px 11px;background:var(--panel);color:var(--fg);cursor:pointer}
 .keptline button:hover{border-color:var(--accent)}
 @media (max-width:560px){.kept{grid-template-columns:1fr}.keptc dl{grid-template-columns:1fr}}
+/* under a part's preview: a blue "What changed" box (only while in review) and a gray "Usage" box (notesBoxes in story.js) */
+.mnotes{display:grid;gap:12px;margin:16px 0;max-width:none}.mnotes:empty{display:none}
+.mnote{margin:0;padding:16px 20px 18px;border-radius:10px;border:1px solid color-mix(in srgb,currentColor 14%,transparent);background:color-mix(in srgb,currentColor 5%,transparent);color:var(--fg,inherit);max-width:none}
+.mnote h4{margin:0 0 10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.6}.mnote b{font-weight:700}
+.mnote p{margin:0}.mnote ul{margin:0;padding-left:18px;display:grid;gap:8px}.mnote code{font-size:.92em;padding:1px 5px;border-radius:4px;background:color-mix(in srgb,currentColor 10%,transparent)}
+/* What changed box: the same colors as the New / Changed / Fixed badges (engine/release.css). New sections on the sheet stay blue. */
+.mnote.mnote-new{background:color-mix(in srgb,var(--rb-new) 10%,transparent);border-color:color-mix(in srgb,var(--rb-new) 45%,transparent)}
+.mnote.mnote-changed{background:color-mix(in srgb,var(--rb-chg) 10%,transparent);border-color:color-mix(in srgb,var(--rb-chg) 45%,transparent)}
+.mnote.mnote-fixed{background:color-mix(in srgb,var(--rb-fix) 10%,transparent);border-color:color-mix(in srgb,var(--rb-fix) 45%,transparent)}
+.mn-ch{list-style:none;padding-left:0!important}.mn-ch li{display:flex;align-items:baseline;gap:10px}.mn-ch .rb{flex:none}
+/* Show link of a change note: the place it goes to lights up for a moment (showChange in release.js) */
+.rv-hit{animation:rvhit 2.6s ease-out}
+@keyframes rvhit{0%,55%{background:color-mix(in srgb,#4d8dff 26%,transparent);box-shadow:0 0 0 3px #4d8dff}100%{background:transparent;box-shadow:0 0 0 3px transparent}}
+@media (prefers-reduced-motion:reduce){.rv-hit{animation:none;box-shadow:0 0 0 3px #4d8dff}}

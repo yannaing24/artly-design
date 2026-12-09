@@ -22,6 +22,8 @@ const IDEAS=new Set(SHEET.flatMap(p=>(p.groups||[]).filter(g=>g.ideas).flatMap(g
    Two stages, card by card:
    1. Suggestion: the cards are read from marks on the screens named in parts.from (a box id, an ID, or the start of an ID like "EX-"), ideas screens left out:
       data-draft="Name" a new part, data-kind="Part: kind" a new kind of a part we have, data-look="Part: look" a new look or state.
+      data-changed="Part" a part we have, drawn changed. Its card is tagged "Changed part" and its suggestion is one of: Make a component,
+      New variant of [part], Change [part] for everyone, Keep at UI level. Every card needs a suggestion (suggest), or the build stops.
       A sample says how the card shows it: {why, draw:()=>html, suggest}. (The short form [why, draw, suggest] works too.)
       PARTCARDS[box id] = [{name, kind, ids}], in the order the marks first show up. A mark with no sample stops the build.
    2. Developer notes: once the part is in the storybook, its card moves from samples to built:{"Part name":{notes, screens, draw}}.
@@ -29,15 +31,27 @@ const IDEAS=new Set(SHEET.flatMap(p=>(p.groups||[]).filter(g=>g.ideas).flatMap(g
       screens: 1 or 2 screens of the feature where it is seen best (they must draw the part: data-c="Part name"); none given: the first two that draw it.
       draw: optional; else the part's own storybook drawing (KIT). Its New or Changed tag comes from the change notes (changes/), like the storybook's badges. */
 const sampleOf=x=>Array.isArray(x)?{why:x[0],draw:x[1],suggest:x[2]}:x;
-const MARKS=[["data-draft","New part"],["data-kind","New kind"],["data-look","New look"]],PARTCARDS={},BUILTCARDS={};
+const MARKS=[["data-draft","New part"],["data-changed","Changed part"],["data-kind","New kind"],["data-look","New look"]],PARTCARDS={},BUILTCARDS={};
+/* REVIEW page (a box with review:true, like pages/90-review.js): every draft and changed part of every feature in one place, with our suggestion
+   per part and a summary on top. It copies nothing: it reads the samples of the other "New components" boxes. Parts we suggest to keep at UI level
+   are left out of the cards and named in one line under the summary. */
+SHEET.filter(p=>p.review).forEach(p=>{const samples=Object.assign({},...SHEET.filter(x=>x.parts&&!x.review&&x.parts.samples).map(x=>x.parts.samples));
+ p.parts={from:SHEET.filter(x=>!x.parts&&!x.review).map(x=>x.id),real:[],samples,none:"No new or changed parts right now.",...(p.parts||{})};
+ p.parts.hide=Object.keys(samples).filter(n=>/^keep at ui level/i.test(sampleOf(samples[n]).suggest||""))});
 const SBNAME=Object.fromEntries(NAVS.flatMap(g=>g[1]).map(([n,id])=>[n,id]));
 SHEET.filter(p=>p.parts).forEach(p=>{const fs=FRAMES.filter(f=>!IDEAS.has(f.id)&&p.parts.from.some(e=>e==f.page||e==f.id||(e.endsWith("-")&&f.id.startsWith(e)))),items=[],built=p.parts.built||{};
  MARKS.forEach(([attr,kind])=>fs.forEach(f=>[...S[f.s][2].matchAll(new RegExp(attr+'="([^"]+)"',"g"))].forEach(m=>{let it=items.find(x=>x.name==m[1]);if(!it)items.push(it={name:m[1],kind,ids:[]});if(!it.ids.includes(f.id))it.ids.push(f.id)})));
  /* every mark needs a sample; drawing each one here also checks its tokens and icons at build time */
- items.forEach(it=>{const sm=p.parts.samples&&p.parts.samples[it.name];if(!sm)BAD.add(`sheet: "${it.name}" is marked on ${it.ids.join(", ")} but has no sample in the box "${p.title}"`);else sampleOf(sm).draw()});
+ /* parts.hide: names this box leaves out (the review page hides the parts kept at UI level) */
+ const hidden=items.filter(it=>(p.parts.hide||[]).includes(it.name));if(hidden.length){items.splice(0,items.length,...items.filter(it=>!hidden.includes(it)));p.hidden=hidden.map(it=>it.name)}
+ items.forEach(it=>{const sm=p.parts.samples&&p.parts.samples[it.name];if(!sm)BAD.add(`sheet: "${it.name}" is marked on ${it.ids.join(", ")} but has no sample in the box "${p.title}"`);else{if(!sampleOf(sm).suggest)BAD.add(`sheet: "${it.name}" in the box "${p.title}" has no suggestion (suggest): Make a component, New variant of [part], Change [part] for everyone or Keep at UI level`);sampleOf(sm).draw()}});
  PARTCARDS[p.id]=items;
  BUILTCARDS[p.id]=Object.entries(built).map(([name,cd])=>{const id=SBNAME[name],all=fs.filter(f=>S[f.s][2].includes(`data-c="${name}"`)).map(f=>f.id);
   if(!id)BAD.add(`sheet: "${name}" has developer notes in the box "${p.title}" but is not a part in the storybook`);
   if(!(cd.notes||[]).length)BAD.add(`sheet: "${name}" in the box "${p.title}" has no developer notes`);
   (cd.screens||[]).forEach(s=>{if(!all.includes(s))BAD.add(`sheet: the card "${name}" in "${p.title}" names ${s}, but that screen (of this feature, not an idea) does not draw it`)});
   const draw=cd.draw||KITOF(name)[2];draw();return {name,id,notes:cd.notes||[],ids:(cd.screens||all).slice(0,2),draw}})});
+/* the summary on top of the review page: the cards grouped by our suggestion, then the parts kept at UI level in one line */
+SHEET.filter(p=>p.review).forEach(p=>{const its=PARTCARDS[p.id],sug=it=>sampleOf(p.parts.samples[it.name]).suggest,groups=[...new Set(its.map(sug))].map(k=>[k,its.filter(it=>sug(it)==k)]),
+  nNew=its.filter(i=>i.kind=="New part").length,nCh=its.length-nNew;
+ p.intro=its.length||(p.hidden||[]).length?`<div class="rv-sum"><h3>Our suggestions</h3><p>${nNew} new ${nNew==1?"part":"parts"} and ${nCh} ${nCh==1?"change":"changes"} to parts we have. Nothing is built yet: the designer says yes first.</p><ol>${groups.map(([k,l])=>`<li><b>${k}</b>: ${l.map(i=>i.name).join(", ")}</li>`).join("")}</ol>${(p.hidden||[]).length?`<p class="rv-next">Hidden here, kept at UI level (${p.hidden.length}): ${p.hidden.join(", ")}.</p>`:""}</div>`:""});

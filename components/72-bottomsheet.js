@@ -23,12 +23,9 @@ const BSDEMO={
    (read from bottomSheet.scrim, so it follows the token). The tag is storybook chrome (.sb-dim, engine/story/modes.css), outside the part: it is never inspected or copied. */
 const dimPct=tok=>opOf(tok)||100;
 const bsDemo=k=>`<div style="position:relative;width:360px;height:380px;overflow:hidden">${bottomSheet(BSDEMO[k][2](),BSDEMO[k][0],BSDEMO[k][1])}<span class="sb-dim">dim ${dimPct("bottomSheet.scrim")}%</span></div>`;
-KIT.push(["Bottom sheet","A panel that comes up from the bottom over a dim layer: a handle, a title if needed, and a list of rows or a few actions.",()=>bsDemo("list with title")]);
+KIT.push(["Bottom sheet","A panel that comes up from the bottom over a dim layer.",()=>bsDemo("list with title")]);
 PAGES.bottomsheet={level:"Organisms",title:"Bottom sheet",desc:kitDesc("Bottom sheet"),on:()=>null,base:1,
   props:[{k:"content",label:"Content",opts:Object.keys(BSDEMO),sample:1}],
   render:p=>bsDemo(p.content),states:[],
-  notes:{color:"The dim layer is bottomSheet.scrim (surface.scrim at 50%). The sheet is bottomSheet.bg, the handle bottomSheet.handle, the title bottomSheet.text. The rows and Buttons inside bring their own tokens.",
-   spacing:"16 at the sides of the title and the content (bottomSheet.padding.x) and 16 under the content (bottomSheet.padding.y). A list runs from edge to edge: List item has its own side padding. Actions sit 8 apart. The handle is 40 by 4, with 8 above and below. 16 more stay free under the sheet for the home indicator.",
-   type:"Title: type.title.md at weight 600. The content brings its own styles.",
-   radius:"The top corners are radius.overlay. The handle is fully round (radius.full)."},
+  usage:["Use it for a short list of choices or actions about one thing.", "Add a title when the choices need a question.", "A tap on the dim layer closes it.", "For a yes or no question, a dialog is clearer."],
   gallery:()=>kv("Content",`<div class="kr" style="align-items:flex-start">${Object.keys(BSDEMO).map(k=>kl(cap(k),bsDemo(k))).join("")}</div>`)};
