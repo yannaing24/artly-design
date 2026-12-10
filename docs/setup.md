@@ -54,7 +54,7 @@ Put the question and the recommended answer at the top of each section. The desi
 8. **Rebuild the first screens from the tokens** and compare them with the rough screens the designer agreed. A difference means a token is wrong.
 9. **Check every name and value with the designer.** AI makes mistakes, and now is the easiest time to fix them.
 10. **Set-up done:** set `"setupDone": true` in `project.json` and build. The placeholder banner goes away. Tell the designer.
-11. **First version:** set `release/versions.js` to the first version, commit on `main`, make `uat` from `main`, and tag it (for example `v0.1.0`).
+11. **First version:** set `release/versions.js` to the first version, commit on `main`, make `preview` from `main`, and tag it (for example `v0.1.0`).
 
 ## Where tokens are read
 

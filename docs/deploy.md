@@ -8,8 +8,8 @@ Ask the designer at set-up. **Vercel is recommended**, not GitHub Pages. Write t
 
 ## Links on Vercel
 
-- **One Vercel project for `main`** and **one for `uat`**, so reviewers can compare them.
-- **Each new feature gets its own UAT link.** Link names start with `uat`, so they are easy to spot, for example `uat-<project>-design.vercel.app`.
+- **One Vercel project for `main`** and **one for `preview`**, so reviewers can compare them.
+- **Each new feature gets its own preview link.** Link names start with `preview`, so they are easy to spot, for example `preview-<project>-design.vercel.app`.
 - Free links are public: anyone with the link can open them.
 
 ## Steps
@@ -17,7 +17,7 @@ Ask the designer at set-up. **Vercel is recommended**, not GitHub Pages. Write t
 1. Check out the branch, run `python3 build.py` (no warnings).
 2. Deploy `dist/` to the right Vercel project.
 3. **Open every link and check it** before you send it.
-4. Send the link and write the review note (`docs/templates/UAT-REVIEW.md`).
+4. Send the link and write the review note (`docs/templates/PREVIEW-REVIEW.md`).
 
 ## Going back (rollback)
 

@@ -8,7 +8,7 @@ A starter for a new product's design: a **storybook** (tokens and components) an
 2. **Start fresh git history** in the copy, so it does not point to the template: delete its `.git` folder, then run `git init -b main` and commit. (If you forget, the agent asks first.)
 3. Open a chat in the new folder. The agent sees `project.json` still says "My App" and runs the set-up in `docs/setup.md`: it asks for your brand, fonts, gray, icon set, corners and so on, one topic at a time. Each question comes with a recommended answer and a proposal sheet. Nothing goes into the tokens before your yes.
 4. Until the set-up is done, the storybook and the sheet show a "Placeholder tokens · set-up not done yet" banner. At the end the agent sets `"setupDone": true` in `project.json` and the banner goes away.
-5. After the set-up: commit on `main`, then make `uat` from `main` and tag `v0.1.0`.
+5. After the set-up: commit on `main`, then make `preview` from `main` and tag `v0.1.0`.
 
 Commit early and often: a small commit after each approved step.
 
@@ -63,20 +63,20 @@ The build stops with a clear message if a token name is unknown or a screen ID i
 | Branch | For |
 |---|---|
 | `main` | Approved work. Developers use only this. |
-| `uat` | Work to show for review. Not final: do not build from it. |
+| `preview` | Work to show for review. Not final: do not build from it. |
 | `feature/name` | One new feature. Starts from `main`. |
 
-1. Start a feature branch from `main` (or, with one feature at a time, work on `uat`). Add new files; leave old pages alone.
-2. Show it on `uat`. A new page sits next to the old one.
-3. Deploy `uat` and write a review note from `docs/templates/UAT-REVIEW.md`.
+1. Start a feature branch from `main` (or, with one feature at a time, work on `preview`). Add new files; leave old pages alone.
+2. Show it on `preview`. A new page sits next to the old one.
+3. Deploy `preview` and write a review note from `docs/templates/PREVIEW-REVIEW.md`.
 4. Get the approval in a ticket (ClickUp or Monday.com), with the version and the screen IDs. A spoken OK does not count.
 5. Replace the old page with the approved one, keeping the same screen ID.
-6. Release: add the version to `release/versions.js`, merge into `main`, merge `main` back into `uat`, tag it (`v0.2.0`), deploy, and write the hand-off note from `docs/templates/HANDOFF.md`.
+6. Release: add the version to `release/versions.js`, merge into `main`, merge `main` back into `preview`, tag it (`v0.2.0`), deploy, and write the hand-off note from `docs/templates/HANDOFF.md`.
 7. After developers build it and you test the live app, clear that feature's badges.
 
 ### Urgent fixes
 
-A small, easy fix may go straight to `main`: fix, build, deploy, write a short hand-off note, then merge `main` into `uat` so `uat` has the fix too.
+A small, easy fix may go straight to `main`: fix, build, deploy, write a short hand-off note, then merge `main` into `preview` so `preview` has the fix too.
 
 ### Going back
 
@@ -84,4 +84,4 @@ Each release has a tag (`v0.1.0`, `v0.2.0`), so you can ask: "Undo version 0.2.0
 
 ## Deploy
 
-Deploy `main` and `uat` as two separate sites (Vercel recommended; steps and rollback in `docs/deploy.md`), so reviewers can compare them. Build a copy of each branch in a temporary folder, so the working folder stays on its branch. Free links are public: anyone with the link can open them.
+Deploy `main` and `preview` as two separate sites (Vercel recommended; steps and rollback in `docs/deploy.md`), so reviewers can compare them. Build a copy of each branch in a temporary folder, so the working folder stays on its branch. Free links are public: anyone with the link can open them.

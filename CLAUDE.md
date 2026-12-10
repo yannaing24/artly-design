@@ -12,7 +12,7 @@ If `project.json` still says "My App", this is a fresh copy of the template. Run
 **Branches and approval**
 
 1. **Ask before touching branches.** Ask before you make, switch or merge any branch. Say which branch and why.
-2. **Always show `uat`.** Before showing the pages, make sure `uat` is checked out and built.
+2. **Always show `preview`.** Before showing the pages, make sure `preview` is checked out and built.
 3. **Never change `main` directly**, except a small urgent fix (README, "Urgent fixes").
 4. **Approval happens in a ticket** (ClickUp or Monday.com), never by a spoken OK.
 5. **Unreleased changes are "In review"** until their version is in `release/versions.js`. Add the version only at a release.
