@@ -10,4 +10,5 @@ PAGES.badge={level:"Atoms",title:"Badge",desc:kitDesc("Badge"),on:()=>null,base:
    spacing:"4 above and below, 8 at the sides (badge.padding). 4 between the icon and the text (badge.gap). Height is not a token: 4 + 16 + 4 = 24.",
    type:"type.caption at weight 600. The icon is 16 (size.icon.sm).",
    radius:"Fully round (radius.full)."},
+  usage:["Brand: something to notice, like Subscribers only.","Neutral: a plain status, like Draft.","Error: a count that needs attention, like 3.","Keep it to one short word or a number. An icon can go before the text, like a lock."],
   gallery:()=>kv("Kinds",`<div class="kr">${["neutral","brand","error"].map(k=>kl(cap(k),badge(k,k=="error"?"3":cap(k)))).join("")}</div>`)+kv("With icon",`<div class="kr">${badge("brand","Subscribers only","lock")}${badge("neutral","Draft","pencil")}</div>`)};

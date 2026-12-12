@@ -25,5 +25,6 @@ PAGES.headertab={level:"Atoms",title:"Header tab",desc:kitDesc("Header tab"),on:
    spacing:"Big: no spacing of its own; the row sets the gap. Line: 12 above and below the word (headerTabs.line.tab.padding.y), 4 between the lock and the word (headerTabs.line.tab.gap). It is as wide as its word plus an equal share of the row. The line under it is 2 (stroke.strong). The lock is 16 (size.icon.sm). A tap opens its page.",
    type:"Big: type.heading.md at weight 700. Line: type.label.md at weight 500, 20 high. One line.",
    radius:"None."},
+  usage:["Use it only inside Header tabs.","Big: a main tab at the top of Home, like For you. Line: a small tab of a profile, like Posts.","Active: the open tab. Only one tab is active.","Lock: a line tab with posts for subscribers only."],
   gallery:()=>kv("Big: default and active",`<div style="width:390px">${htOne("big","default")}${htOne("big","active")}</div>`)
    +kv("Line: default, pressed and active, with the lock",`<div style="width:390px;display:flex;flex-direction:column;gap:var(--unit-4)">${["default","pressed","active"].map(s=>htOne("line",s)).join("")}</div>`)};

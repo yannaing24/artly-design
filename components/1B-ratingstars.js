@@ -14,5 +14,6 @@ PAGES.ratingstars={level:"Atoms",title:"Rating stars",desc:kitDesc("Rating stars
    spacing:"2 between the stars (ratingStars.gap). No padding. The size is an icon size: sm is 16 (size.icon.sm), md is 20 (size.icon.md).",
    type:"No text. In code, say the score for screen readers: \"4 out of 5 stars\".",
    radius:"None. The stars are drawings (Remix star)."},
+  usage:["Use it to show a score from 1 to 5, like on a review.","Sm: inside a review card or a row. Md: when the stars stand on their own.","It only shows a score: people do not tap it."],
   gallery:()=>kv("Values",`<div class="kr">${["5","4","3","1","0"].map(v=>kl(v,rstars(+v))).join("")}</div>`)
    +kv("Sizes",`<div class="kr">${kl("Sm",rstars(4))}${kl("Md",rstars(4,"md"))}</div>`)};

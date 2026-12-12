@@ -81,5 +81,6 @@ PAGES.chart={level:"Molecules",title:"Chart",desc:kitDesc("Chart"),on:()=>null,b
    spacing:"The plot is 324 wide (a Card on a 390 screen); its height is set by the screen (line: 172, 104 or 112 for the ghost). Compare: the legend sits 8 over the plot (chart.gap), and the top 88 of the plot is the room of the tooltip. A tap or a drag on the compare chart moves the chosen day.",
    type:"Axis labels type.caption. Bubble type.caption at 600. Legend type.label.sm, totals at 600. Tooltip: date type.caption, values type.label.sm at 600. Numbers use tabular figures.",
    radius:"The bubble and the change pill are fully round (radius.control). The tooltip has a corner of 12 (unit.3)."},
+  usage:["Line: numbers per day, with today's value.","Ghost: there is no data yet.","Compare: this period against the last one.","Chosen: a tap on a day shows its numbers in a tip."],
   gallery:()=>kv("Line: default and ghost",`<div class="kr" style="align-items:flex-start">${kl("default",chtOne("line","default","post views"))}${kl("ghost",chtOne("line","ghost"))}</div>`)
    +kv("Compare: a day chosen, up and down",`<div class="kr" style="align-items:flex-start">${Object.keys(CHT_DAYS).map(d=>kl(d,chtOne("compare","chosen","",d))).join("")}</div>`)};

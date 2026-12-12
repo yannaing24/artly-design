@@ -94,7 +94,7 @@ Where Home leaves to other features: Search (the nav, and "Find artists" on `HOM
 - The box "New components for Home" of the sheet: `pages/13-home-new-parts.js`.
 - Draft parts: drawn in `pages/01-drafts.js`, laid out by the `.dr-` block at the end of `engine/app.css`. They have no storybook page and no tokens. The list is in [README.md](README.md). The phone shell (390 x 844, status bar) is in `engine/sheet/sheet.css` and `pages/00-shared.js`.
 - Parts: `components/15-avatar.js`, `11-button.js`, `12-iconbutton.js`, `18-actionpill.js`, `1D-navitem.js` (atoms; Badge, `13-badge.js`, is in the storybook but no screen uses it now), `41-listitem.js` (the menu rows, with the danger look), `44-headertabs.js`, `45-media.js`, `43-navbar.js`, `46-toast.js`, `47-emptystate.js`, `48-progressrow.js` (molecules), `72-post.js`, `73-bottomsheet.js` (organisms). Their layout is in `engine/app.css`.
-- Sample pictures and people: `components/01-samples.js`, made by `rough/make-samples.py` from `rough/art/` (art) and `rough/art/photos/` (faces).
+- Sample pictures and people: `components/01-samples.js`, made by `rough/make-samples.py` from `samples/art/` (art) and `samples/faces/` (faces); sources in `samples/SOURCES.md`.
 - Icons: `tokens/icons.js`, made by `rough/make-token-icons.py` from `rough/icons.js` (Remix Icon).
 - Component tokens: `actionPill.*`, `avatar.*`, `badge.*`, `bottomSheet.*`, `button.*`, `headerTabs.*`, `iconButton.*`, `emptyState.*`, `listItem.danger.*`, `media.*`, `navBar.*`, `post.*`, `progressRow.*`, `toast.*` in `tokens/tokens.js` (layer 3).
 - Tokens it leans on: `surface.default`, `text.*`, `text.brand`, `action.neutral.subtle.*`, `plt.rose.strong.1`, `gradient.glow`, `shadow.glow`, `radius.container`.

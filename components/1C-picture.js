@@ -17,4 +17,5 @@ PAGES.picture={level:"Atoms",title:"Picture",desc:kitDesc("Picture"),on:()=>null
    spacing:"Square. Its width comes from where it sits: 122 on the profile's Posts tab on a 390 screen (3 across). The lock is 20 (size.icon.md). The blur (10) is a fixed effect value, not a token. A tap opens its post. A tap on a locked picture: not decided yet.",
    type:"No text.",
    radius:"A corner of 12 (unit.3). No radius role is 12, so the picture takes the unit directly."},
+  usage:["Use it for one square picture in a grid of posts, like the Posts tab of a profile.","Pressed: a finger is on it. A tap opens the post.","Locked: a post for subscribers only."],
   gallery:()=>kv("Default, pressed, locked",`<div style="display:flex;gap:var(--unit-1)">${["default","pressed","locked"].map(picOne).join("")}</div>`)};

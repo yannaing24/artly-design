@@ -18,5 +18,6 @@ PAGES.reviewcard={level:"Molecules",title:"Review card",desc:kitDesc("Review car
    spacing:"16 inside (reviewCard.padding). 8 between the avatar and the name, and at least 8 between the stars and the date (reviewCard.gap). 10 above the title, 8 above the text, 12 above the writer. In a list the cards are 12 apart (set by the screen).",
    type:"Title: type.title.md at weight 600. Text: type.body.lg, as many lines as it needs. Date: type.label.sm. Name: type.label.md. The avatar is sm (24).",
    radius:"The Card's corner (radius.container, 20)."},
+  usage:["Use it for one review in a list of reviews.","It shows the stars, the date, a title, the text and the writer.","Keep the title short. The text can be a few lines."],
   gallery:()=>kv("Text",`<div class="kr" style="align-items:flex-start">${Object.keys(RVCTEXT).map(k=>kl(k,PAGES.reviewcard.render({text:k,who:"photo"}))).join("")}</div>`)
    +kv("In a list: 12 apart",`<div style="width:358px;display:flex;flex-direction:column;gap:var(--unit-3)">${reviewCard(PEOPLE[2],4,"The monthly critique helps","Kofi wrote clear notes on my sketch. Kind and honest.","1 month ago")}${reviewCard(PEOPLE[3],5,"Lovely brush packs","I use the gouache set every day now.","2 months ago")}</div>`)};

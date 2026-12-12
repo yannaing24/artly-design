@@ -16,4 +16,5 @@ PAGES.sourcebars={level:"Molecules",title:"Source bars",desc:kitDesc("Source bar
    spacing:"Rows 6 apart (sourceBars.gap). In a row: the name column, the bar and the percent (36, at the right), 12 apart (sourceBars.row.gap). Name column: 56 for short names, 120 for long names (countries). The bar is 8 high (unit.2). The bar of a row is as long as its percent of the track.",
    type:"Names type.label.md. Percents type.label.md at 600, with tabular figures.",
    radius:"The track and the bar are fully round (radius.full)."},
+  usage:["Use it to show shares as rows, like where the views came from or the top countries of the fans.","Long: when the names are long, the name column gets wider."],
   gallery:()=>kv("Names: short and long",`<div class="kr" style="align-items:flex-start">${["short","long"].map(n=>kl(n,srbOne(n))).join("")}</div>`)};

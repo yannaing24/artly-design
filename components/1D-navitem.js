@@ -22,4 +22,5 @@ PAGES.navitem={level:"Atoms",title:"Nav item",desc:kitDesc("Nav item"),on:()=>nu
    spacing:"Fixed sizes, not tokens: an item is 66 by 46. Icons are 24 (size.icon.lg). The avatar is avatar.sm.size. The dot is 8.",
    type:"No text: an item has no label.",
    radius:"Fully round (radius.control)."},
+  usage:["Use it only inside the Nav bar.","Active: the page you are on. Only one item is active.","The last item is the user's own avatar. The bell can show a dot for unread news."],
   gallery:()=>kv("Each icon, active",`<div style="display:flex;flex-direction:column;gap:var(--unit-8);padding:var(--unit-6)">${["home","search","notifications, unread","profile"].map(x=>navItemDemo(x,"active")).join("")}</div>`)};

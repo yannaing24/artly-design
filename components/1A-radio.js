@@ -13,5 +13,6 @@ PAGES.radio={level:"Atoms",title:"Radio",desc:kitDesc("Radio"),on:()=>null,base:
    spacing:"A fixed 24 round mark (unit.6), not a token of its own. The ring is 2 wide (stroke.strong). The check is 16 (size.icon.sm). The row gives it the tap area of 44.",
    type:"No text.",
    radius:"Always round (radius.full)."},
+  usage:["Use it when people pick one choice out of a few, like who can see a post.","Active: the chosen one. Only one in a group is active.","For more than one choice, use a Checkbox."],
   gallery:()=>kv("States",`<div class="kr">${kl("Default",radio(0))}${kl("Active",radio(1))}</div>`)
    +kv("One choice out of two",`<div style="width:358px">${li("globe","Everyone","Anyone on Artly can see this post",radio(1))}${li("lock","Subscribers only","Only people who subscribe to you can see it",radio(0))}</div>`)};

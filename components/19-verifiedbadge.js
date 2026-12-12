@@ -11,5 +11,6 @@ PAGES.verifiedbadge={level:"Atoms",title:"Verified badge",desc:kitDesc("Verified
    spacing:"No padding. The size is an icon size: sm is 16 (size.icon.sm), md is 20 (size.icon.md). The space to the name is set by the part that holds the badge (6 in Post).",
    type:"No text.",
    radius:"None. The shape is a drawing."},
+  usage:["Put it right after the name of a verified artist, nowhere else.","Sm: next to a small name, like in a comment or a row. Md: next to a bigger name."],
   gallery:()=>kv("Sizes",`<div class="kr">${kl("Sm",vbadge("s"))}${kl("Md",vbadge())}</div>`)
    +kv("After a name",`<div class="kr"><span style="display:inline-flex;align-items:center;gap:var(--unit-1-5);font-weight:600;font-size:var(--type-body-md)">${PEOPLE[1].name}${vbadge("s")}</span></div>`)};

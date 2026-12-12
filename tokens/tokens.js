@@ -4,9 +4,11 @@
    Layer 2 Semantic: meaning. The only place where light and dark switch.
    Layer 3 Component: color tokens for every part, named Object.Element.Modifier (button.primary.bg.default), spacing tokens for parts that repeat. A component color token points to a Semantic token, never to a raw color.
    Phone app: no hovered state. States are default, pressed, selected or on, disabled. */
+/* The neutral scale: its name is set here once (Artly: zinc). To rename it, change only this line. */
+const NEUTRAL="zinc",nt=step=>NEUTRAL+"."+step;
 const STEPS=[50,100,200,300,400,500,600,700,800,900,950];
 /* zinc: the neutral gray (Tailwind zinc), picked by the designer 2026-12-06 */
-const R={zinc:"fafafa f4f4f5 e4e4e7 d4d4d8 a1a1aa 71717a 52525b 3f3f46 27272a 18181b 09090b",
+const R={[NEUTRAL]:"fafafa f4f4f5 e4e4e7 d4d4d8 a1a1aa 71717a 52525b 3f3f46 27272a 18181b 09090b",
 /* brand: custom violet scale, built from the designer's reference. 600 is the brand color (button fill). Approved 2026-12-06. */
 brand:"f4f1ff e9e3ff d5cbff bcadfd 8c7bff 715ffc 5947f4 4635d1 3729a3 2a2178 171144",
 red:"fef2f2 fee2e2 fecaca fca5a5 f87171 ef4444 dc2626 b91c1c 991b1b 7f1d1d 450a0a",
@@ -26,18 +28,18 @@ const hex=ref=>{if(RAW[ref])return RAW[ref];const p=ref.split("."),st=p.pop();re
 /* ---- Layer 2: Semantic. name -> [light ref, dark ref] ---- */
 const T={},add=(n,l,d)=>T[n]=[l,d||l];
 /* surface.default is the page. It was surface.base in the template: renamed by the designer 2026-12-06. Dark only: one value for both modes. */
-add("surface.default","page.night");add("surface.overlay","zinc.900");add("surface.inverse","zinc.50");
+add("surface.default","page.night");add("surface.overlay",nt(900));add("surface.inverse",nt(50));
 const addStates=(role,src,a,b,c,da,db,dc)=>[["default",a,da],["pressed",c,dc],["active",b,db],["focus",a,da]].forEach(([s,l,d])=>add(`action.${role}.${s}`,src+"."+l,src+"."+(d||l)));
 /* actions, approved 2026-12-06. Phone only: no hovered. addStates(role, scale, default, active, pressed). Pressed is one step deeper.
    Text on a strong fill is text.onColor. Text on a subtle fill is text.onSubtle (the designer chose to follow the rule: violet text on the soft violet fill fails when pressed). */
-addStates("brand.strong","brand",600,600,700);add("action.brand.strong.disabled","zinc.800");
+addStates("brand.strong","brand",600,600,700);add("action.brand.strong.disabled",nt(800));
 addStates("brand.subtle","brand",950,900,900);
-addStates("neutral.subtle","zinc",900,800,800);add("action.neutral.subtle.disabled","zinc.900");
+addStates("neutral.subtle",NEUTRAL,900,800,800);add("action.neutral.subtle.disabled",nt(900));
 /* the white button (Follow on a post, the chosen filter chip). Its label is text.inverse. */
-add("action.neutral.strong.default","white");add("action.neutral.strong.pressed","zinc.200");
+add("action.neutral.strong.default","white");add("action.neutral.strong.pressed",nt(200));
 /* text and icon, approved 2026-12-06. muted (zinc.500) is 4.3 to 1 on the page: for hints, placeholders and idle labels only, never for text people must read. */
-for(const g of ["text","icon"]){add(g+".default","white");add(g+".subtle","zinc.400");add(g+".muted","zinc.500");add(g+".inverse","zinc.950");add(g+".onColor","white");add(g+".onSubtle","zinc.50");add(g+".brand","brand.400");add(g+".error","feedback.error.400")}
-add("border.soft","zinc.900");add("border.default","zinc.800");add("border.strong","zinc.500");
+for(const g of ["text","icon"]){add(g+".default","white");add(g+".subtle",nt(400));add(g+".muted",nt(500));add(g+".inverse",nt(950));add(g+".onColor","white");add(g+".onSubtle",nt(50));add(g+".brand","brand.400");add(g+".error","feedback.error.400")}
+add("border.soft",nt(900));add("border.default",nt(800));add("border.strong",nt(500));
 /* Palette Semantic: extra colors for colorful parts. subtle changes with the theme; the number is only an order. Add only the steps in use. */
 add("plt.red.subtle.1","red.900");
 /* the like heart: plt.rose.strong.1. Its soft fill is the same token at 16%, set in the part. The rating stars: plt.amber.strong.1. Approved 2026-12-06. */
@@ -170,6 +172,7 @@ const RADII=[["radius.control","999px","Things you press are fully round: button
  ["radius.container","unit.5","Boxes that hold content: pictures in a post, cards."],
  ["radius.overlay","unit.6","Things that cover the page: sheets and dialogs."],
  ["radius.full","999px","Always round: avatar, switch, badge."]];
+/* line widths, sizes and shadows. Every kind here must have an export rule in engine/tokens-json.js (build.py stops if not). */
 /* line width, icon sizes and the glow, approved 2026-12-06 */
 const STROKES={"stroke.default":"1px","stroke.strong":"2px"},
  /* avatar sizes (component size tokens, pattern [part].[size].size): sm in the nav and in stacks, md in the feed, lg for later screens, xl on the profile (on the edge of the cover).

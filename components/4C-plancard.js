@@ -32,5 +32,6 @@ PAGES.plancard={level:"Molecules",title:"Plan card",desc:kitDesc("Plan card"),on
    spacing:"16 inside (planCard.padding). 4 above the price, 12 above the list, 16 under it. 8 between the lines and between a check and its words (planCard.list.gap). The mark: 4 and 8 (planCard.mark.padding), 4 after the icon (planCard.mark.gap). The row sits 8 under the card (planCard.gap). Height is not a token.",
    type:"Name type.title.md at 600. Price type.heading.lg at 700, \"a month\" type.label.md at 500. Lines type.body.md. Mark type.caption at 600. Checks are 16 (size.icon.sm). The Button is md, full width.",
    radius:"The card has the container corner (radius.container, 20). The mark is fully round (radius.full)."},
+  usage:["Use one card for each plan of an artist's subscription.","Most popular: put the mark on one plan only.","All plans row: when there are more plans than the ones shown."],
   gallery:()=>kv("The three sample plans",`<div class="kr" style="align-items:stretch">${PLANDEMO.map(p=>kl(p.name,`<div style="width:300px;display:flex;flex-direction:column">${planCard(p)}</div>`)).join("")}</div>`)
    +kv("With all plans row, Subscribe pressed",`<div style="width:358px">${planCard(PLANDEMO[1],PLANDEMO,"button")}</div>`)};

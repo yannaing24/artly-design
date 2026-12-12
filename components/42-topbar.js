@@ -29,6 +29,7 @@ PAGES.topbar={level:"Molecules",title:"Top bar",desc:kitDesc("Top bar"),on:()=>n
    spacing:"12 at the sides (topBar.padding.x). A word at the start and a Button at the end sit 4 further in, so they are 16 from the edge. Height 52, fixed: 4 + 44 + 4. The word is at least 44 by 44 to tap. The title keeps 8 free at each side. The bar stays at the top while the page scrolls.",
    type:"Title: type.title.md at weight 600, one line, in the middle. A title that is too long ends with three dots. Word: type.body.lg, one word.",
    radius:"None."},
+  usage:["Icon: a page people go back from, like a post. Back or close at the start, more at the end.","Word: a task people can leave, like New post. Cancel at the start, a small button at the end, like Post.","Put one thing at the end at most.","Keep the title short, or leave it out."],
   gallery:()=>{const col=h=>`<div style="width:390px;display:flex;flex-direction:column;gap:var(--unit-2)">${h}</div>`,post=s=>btn("primary","Post",s,"","sm");
    return kv("Icon",col(topbar("Post","back","more")+topbar("Edit profile","close")+topbar("Post",{icon:"back",state:"pressed"},"more")))
     +kv("Word",col(topbar("",{word:"Cancel"},post("default"))+topbar("",{word:"Cancel"},post("disabled"))+topbar("New post",{word:"Cancel"},post("default"))+topbar("",{word:"Cancel",state:"pressed"},post("default"))+topbar("Filters",{word:"Close"})))}};

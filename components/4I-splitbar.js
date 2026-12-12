@@ -23,4 +23,5 @@ PAGES.splitbar={level:"Molecules",title:"Split bar",desc:kitDesc("Split bar"),on
    spacing:"The bar is 12 high, its parts 2 apart (splitBar.bar.gap); a part is never shorter than 4. The legend sits 12 under the bar (splitBar.gap), in 3 columns (also for 2 parts), 8 apart. The count lines up with the name, after the 8 dot.",
    type:"Names type.label.sm at 500. Counts type.body.md at 600, shares type.label.sm. Numbers use tabular figures.",
    radius:"The bar has round ends (6) and small corners between the parts (2). The dots are round (radius.full)."},
+  usage:["Use it to show how a whole splits into 2 or 3 groups, like followers or not.","The legend under the bar names each part with its count and share.","Use 3 parts at most."],
   gallery:()=>kv("Parts: 3 and 2",`<div class="kr" style="align-items:flex-start">${["3","2"].map(n=>kl(n+" parts",spbOne(n))).join("")}</div>`)};

@@ -16,6 +16,8 @@ Sources: the designer's article "A Token System for Humans and Agents", the revi
 | **Semantic** (also called System) | Values with a job (a role). The only place where light and dark switch | Yes | `surface.default`, `action.brand.strong.default`, `text.onColor`, `radius.control`, `type.body.md` |
 | **Component** | Tokens for one part, so it can be changed alone | No | `button.lime.bg.pressed`, `badge.green.bg`, `button.sm.padding.x` |
 
+**In chat, always say the layer.** When you name a token, say which layer it is, in short words: **raw** (Primitive), **role** (Semantic) or **part** (Component). For example: "`violet.night` (raw) → `surface.base` (role) → `topBar.bg` (part)".
+
 ### What may point to what
 
 **Component → Semantic → Primitive. Never skip a layer.**
@@ -58,9 +60,11 @@ Names go from big to small, one step at a time. Words are joined with dots. Two 
 | Brand | `brand.[step]` | `brand.300` (Cup lime `#D4FF5A`), `brand.600` (Parla blue) |
 | Feedback | `feedback.[success \| error \| warning \| info].[step]` | `feedback.error.500` |
 | Extra brand colors | `secondary.[step]`, `tertiary.[step]` | Only when a product has them. Rare. |
-| Single custom colors | `[group].[name]` | Cup: `page.violet`, `page.coral` |
+| Single custom colors | `[color].[name]` or `[color].[step]` (say what the color is) | `violet.night`, `ink.950`, `coral.soft` |
 | Number list | `unit.[n]`, one unit = 4 | `unit.1` = 4, `unit.4` = 16, `unit.0.5` = 2, `unit.full` |
 | Font families | `family.[fontName]` | `family.manrope`, `family.geist`, `family.geistMono` |
+
+**Raw names never say where a color is used.** A Primitive name says what the color *is* (`violet.night`, `ink.950`), never its job (`page.violet`, `button.blue`). The job lives only in the Semantic layer: the page background is `surface.base`, and it points to `violet.night`. If a raw name starts with a place or a part, rename it.
 
 ### Semantic: System colors
 
@@ -399,15 +403,15 @@ Named by role, not by size. One change reshapes the product.
 
 ## 7. Setting up a new project
 
-**Never fill values by rule.** Ask the designer, one topic at a time. Suggest a pick and say why, but let the designer choose. When feedback on a look is vague ("weird", "off"), show two or three options side by side and let the designer point. When the designer names a color or sends a picture, measure it or show swatches before choosing a scale.
+**Never fill values by rule.** Ask the designer, one topic at a time. Give your recommended answer first, and say in one line what each answer changes. Let the designer choose. Ask color, type and shape questions with a token proposal sheet (`docs/setup.md`). Nothing goes into `tokens/` before the designer says yes. When feedback on a look is vague ("weird", "off"), show two or three options side by side and let the designer point. When the designer names a color or sends a picture, measure it or show swatches before choosing a scale.
 
 Ask in this order:
 
 **The product**
 
 1. What is the product, and do you have a picture of what you mean? (Ask for a picture before offering a list.)
-2. Which platforms does it run on: phone only, web, desktop, touch screens? (Decides hover and the 44 touch rule.)
-3. Which screens come first? Light first or dark first?
+2. Which platforms does it run on: phone only, web, desktop, touch screens? (Phone only: no hovered state, taps at least 44. Web or desktop: every action gets a hovered state.)
+3. Light and dark, or only one theme? Which comes first? (One theme only: each role token has one value, and the storybook hides the Light / Dark switch. Both: each role token has a light and a dark value.)
 
 **Color**
 
@@ -441,7 +445,7 @@ Ask in this order:
 
 23. How many columns, and how wide may content get?
 24. How thick is a normal line and a strong one?
-25. Which icon sizes?
+25. Which icon set: Remix, Lucide, Material, or the product's own? Which icon sizes? (Ask early, before parts are drawn. The icons live in `tokens/icons.js`.)
 26. Shadows at all? If yes, how many levels?
 
 **Before building each component**

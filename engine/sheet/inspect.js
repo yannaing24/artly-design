@@ -18,7 +18,7 @@ const target=hit=>{let el=hit&&hit.closest(".ph .sc, .ph .sc *");if(!el)return n
  while(!el.matches(".sc")&&!(el.dataset.c||el.dataset.t||hasText(el)||el.matches("svg,img")||numTok(el).length))el=el.parentElement;return el};
 const kindOf=el=>el.matches(".sc")?"Screen":el.matches("svg.ic")?"Icon":el.matches("svg,img")||/^Image/.test(el.dataset.t||"")?"Picture":hasText(el)?"Text":"Box";
 const escT=s=>s.replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
-/* a token name is a button: a click copies it (data-copy, see engine/copy.js) */
+/* a token name is a button with data-copy: a click copies it (engine/copy.js). EVERY token name shown in this panel goes through tok(), so each one can be copied. */
 const tok=(n,x="")=>`<button type="button" class="ins-tok" data-copy="${n}" title="Copy ${n}">${n}${x}</button>`;
 const rowsC=a=>a.map(t=>`<div class="itk"><i style="background:${t.pct?`color-mix(in srgb,${t.col} ${t.pct}%,transparent)`:t.col}"></i><span>${tok(t.tok,t.pct?` at ${t.pct}%`:"")}<small>${t.lab}</small></span></div>`).join("");
 const rowsN=a=>a.map(([l,d,v])=>`<div class="ins-row"><span>${l}</span><div>${tok(d)}<small>${escT(String(v))}</small></div></div>`).join("");
@@ -59,20 +59,21 @@ const showPart=el=>{world.querySelectorAll(".frame.sel").forEach(x=>x.classList.
 /* on a feature page a screen of another feature may be there only as a copy ("shown again"): then the copy stands for it */
 const showScreen=(id,at=null)=>{const f=FRAMES.find(x=>x.id==id),fr=$("f-"+id)||at;if(!f||!fr)return;closePart();(at||fr).classList.add("sel");
  const [name,kind]=S[f.s],box=SHEET.find(p=>p.id==f.page),names=a=>[...new Set([...fr.querySelectorAll(".ph ["+a+"]")].map(e=>e.getAttribute(a)))];
- const line=(box.lines||[]).find(l=>l.steps.concat(...(l.branches||[]).map(b=>b.steps)).some(x=>stepOf(x)[0]==id)),grp=(box.groups||[]).find(g=>g.screens.includes(id));
+ const line=(box.lines||[]).find(l=>l.steps.concat(...(l.branches||[]).map(b=>b.steps)).some(x=>stepOf(x)[0]==id)),edge=(box.lines||[]).find(l=>(l.edges||[]).includes(id)),grp=(box.groups||[]).find(g=>g.screens.includes(id));
  const made=names("data-c"),drafts=names("data-draft"),uis=names("data-ui"),kinds=names("data-kind"),looks=names("data-look"),rel=REL.screens[id];
  let h=`<header><h2>${id}${relBadge(rel)}</h2><button type="button" class="ins-x" id="insp-x" aria-label="Close">×</button></header><p class="ins-q">${name} · ${f.status}</p>`;
  if(at)h+=`<p>Shown again here, as the start of this line. The screen itself sits in another place.</p><button type="button" class="ins-own" id="insp-go">Go to ${id}</button>`;
  if(rel)h+=sec("This release",`<p>${REL.sample?"Sample badge · ":""}${rel[1]||""}${LINKS.storybook?` <a class="chg" href="${LINKS.storybook}#changes" target="_blank" rel="noopener">All changes ↗</a>`:""}</p>`);
  h+=sec("Developer notes · draft",`<ul class="ins-notes">${f.notes.map(n=>`<li>${n}</li>`).join("")}</ul>`);
- h+=sec("Where",`<p>${box.title} · ${line?"line “"+line.title+"”"+(line.from?", from "+line.from:""):grp?"group “"+grp.title+"”":""}</p>`);
+ h+=sec("Where",`<p>${box.title} · ${line?"flow “"+line.title+"”"+(line.from?", from "+line.from:""):edge?"edge case of “"+edge.title+"”":grp?(grp.ideas?"Ideas “"+grp.title+"”, not decided":grp.brainstorm?"brainstorm “"+grp.title+"”, not decided":"group “"+grp.title+"”"):""}</p>`);
  h+=sec("Page",`<p>${kind.split(" · ")[0]}</p>`+(page0(f.s)?tok(page0(f.s)):""));
  h+=sec("Made of",made.length?`<div class="ins-near">${made.map((n,i)=>`<button type="button" data-m="${i}" title="Show ${n} on this screen">${n}${SBID[n]?relBadge(REL.story[SBID[n]]):""}</button>`).join("")}</div>`:"<p>No storybook parts.</p>");
  /* UI level: pieces the designer decided NOT to make components (data-ui). The screen draws them from real parts. They are not drafts, and the "new components" boxes do not list them. */
  h+=sec("UI level (not components)",uis.length?`<div class="ins-near">${uis.map(n=>`<span>${n}</span>`).join("")}</div>${LINKS.storybook?`<p><a class="chg" href="${LINKS.storybook}#uilevel" target="_blank" rel="noopener">Why they are not components ↗</a></p>`:""}`:"");
- /* a brainstorm screen (BRAIN, collect.js): an idea to compare. Its drafts and looks are not listed: they do not go to the boxes of new components. */
- const brain=BRAIN.has(id);if(brain)h+=sec("Brainstorm",`<p>An idea to compare, not decided. Its draft pieces are not listed as new components.</p>`);
- if(!brain)h+=sec("Draft parts · not components yet",drafts.length?`<div class="ins-near">${drafts.map(n=>`<span>${n}</span>`).join("")}</div>`:"");
+ /* a brainstorm screen (brainstorm:1 on its group, Artly): an idea to compare. Its drafts and looks are not listed: they do not go to the boxes of new components.
+    An Ideas screen (ideas:true) lists its rough pieces, as pieces that live only on that idea. Both are in IDEAS (collect.js). */
+ const brain=!!(grp&&grp.brainstorm);if(brain)h+=sec("Brainstorm",`<p>An idea to compare, not decided. Its draft pieces are not listed as new components.</p>`);
+ if(!brain)h+=sec(IDEAS.has(id)?"Rough pieces · only on this idea":"Draft parts · not components yet",drafts.length?`<div class="ins-near">${drafts.map(n=>`<span>${n}</span>`).join("")}</div>`:"");
  if(!brain)h+=sec("New kinds needed",kinds.length?`<ul class="ins-notes">${kinds.map(n=>`<li>${n}</li>`).join("")}</ul>`:"");
  if(!brain)h+=sec("New looks needed",looks.length?`<ul class="ins-notes">${looks.map(n=>`<li>${n}</li>`).join("")}</ul>`:"");
  insp.innerHTML=h;insp.hidden=false;insp.scrollTop=0;$("insp-x").addEventListener("click",closePart);
@@ -80,7 +81,7 @@ const showScreen=(id,at=null)=>{const f=FRAMES.find(x=>x.id==id),fr=$("f-"+id)||
  if($("insp-go"))$("insp-go").addEventListener("click",()=>goFound(id));   /* goFound (sheet.js) opens the page where the screen lives, when another feature page is open */
  /* the panel takes room from the canvas: keep the screen in sight */
  const r=(at||fr).getBoundingClientRect(),s=stage.getBoundingClientRect(),dx=Math.max(0,r.right+24-s.right);if(dx){X-=dx;apply()}};
-/* a click on a token name or a value copies it: engine/copy.js, shared with the storybook */
+/* a click on a token name copies it: engine/copy.js does it for every [data-copy] (tok() above gives each token name one), and shows "Copied" */
 
 /* ---- hover: a thin frame. With something selected: the distance to what is under the pointer ---- */
 const hov=document.createElement("div"),dist=document.createElement("div");hov.className="hov";dist.className="dist";hov.hidden=true;world.append(hov,dist);

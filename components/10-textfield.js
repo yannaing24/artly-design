@@ -22,6 +22,7 @@ PAGES.textfield={level:"Atoms",title:"Text field",desc:kitDesc("Text field"),on:
    spacing:"Pill: 12 above and below, 16 at the sides (textField.padding). Height is not a token: 12 + 20 + 12 = 44, the same as a md Button. Area: no padding of its own, the screen gives it room; a line is 24 high. Both fill the width they are given. The caret is 2 wide (stroke.strong) and 20 high.",
    type:"Pill: type.body.md, one line, longer text does not wrap. Area: type.body.lg, and the text wraps.",
    radius:"Pill: fully round (radius.control). Area: none."},
+  usage:["Pill: one short line of text, like a comment.","Area: longer writing with no box around it, like the text of a new post.","Focus: the cursor is in it. Filled: it holds the text people typed.","Give it a short hint that says what to type."],
   gallery:()=>kv("Pill",states(s=>`<div style="width:240px">${tfield(s=="default"?"":"So good",s)}</div>`,["default","focus","filled"]))
    +kv("Pill in focus, still empty",`<div class="kr"><div style="width:240px">${tfield("","focus")}</div></div>`)
    +kv("Pill, another hint",`<div class="kr"><div style="width:240px">${tfield("","default","Search")}</div></div>`)

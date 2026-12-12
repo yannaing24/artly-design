@@ -22,4 +22,5 @@ PAGES.navbar={level:"Molecules",title:"Nav bar",desc:kitDesc("Nav bar"),on:()=>n
    spacing:"6 inside the pill (navBar.padding), no gap between the tabs, 12 between the pill and the + button. Fixed sizes, not tokens: a tab is 66 by 46, the pill is 58 high, the + button is 58 round. The + is 24 (size.icon.lg).",
    type:"No text: the tabs have no labels.",
    radius:"Fully round (radius.control)."},
+  usage:["Use it on the main pages only, not on inner pages or tasks.","The active item shows where you are. A tap on an item opens that page.","The dot on the bell shows there is unread news.","The + button next to the bar starts a new post."],
   gallery:()=>kv("Each tab active",`<div style="display:flex;flex-direction:column;gap:var(--unit-8);padding:var(--unit-6)">${[0,1,2,3].map(i=>navbar(i,i!=2)).join("")}</div>`)+kv("A tab pressed",`<div style="padding:var(--unit-6)">${navbar(0,1,1)}</div>`)+kv("The + button pressed",`<div style="padding:var(--unit-6)">${navbar(0,1,4)}</div>`)};

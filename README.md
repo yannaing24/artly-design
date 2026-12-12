@@ -1,13 +1,20 @@
-# Design Playground (template)
+# Artly: design playground
 
-A starter for a new product's design: a **storybook** (tokens and components) and a **screen sheet** (every screen, by flow, with developer notes). Plain HTML mock UI with no app logic, so any tech stack and any AI agent can build from it. The designer owns the look and the tokens; developers own the code.
+The design of **Artly**, a social app for artists: a **storybook** (tokens and components) and a **screen sheet** (every screen, by flow, with developer notes). Plain HTML mock UI with no app logic, so any tech stack and any AI agent can build from it. The designer owns the look and the tokens; developers own the code.
 
-## Start a new project
+Made from the Design Playground template (remote `template`; never push there). The set-up is done (`"setupDone": true` in `project.json`); its notes and decisions are in `docs/setup-notes.md`.
 
-1. Copy this folder and give it the product's name.
-2. Start fresh git history in the copy: delete its `.git` folder, then run `git init -b main`.
-3. Open a chat in the new folder. The agent sees `project.json` still says "My App" and runs the set-up in `docs/setup.md`: it asks for your brand, fonts, gray, corners and so on, one topic at a time.
-4. After the set-up: commit on `main`, then make `uat` from `main` and tag `v0.1.0`.
+## Links
+
+| What | Link |
+|---|---|
+| Repo | https://github.com/yannaing24/artly-design |
+| `main` (approved, what developers use) | https://artly-design.vercel.app |
+| `preview` (work to review) | https://preview-artly-design.vercel.app (the old https://uat-artly-design.vercel.app still works) |
+
+Each site has `storybook.html` and `screen-sheet.html`. How to deploy: `docs/deploy.md`.
+
+Commit early and often: a small commit after each approved step.
 
 ## Open it
 
@@ -33,35 +40,51 @@ Then open `http://localhost:8790/storybook.html` and `http://localhost:8790/scre
 | `pages/` | One file per feature box of the sheet (a big feature may use a few files): the lines of its flows, its screens and their developer notes. The data shape is explained at the top of `pages/00-shared.js` | The designer, one file per feature |
 | `changes/` | One file per feature: what is new, changed or fixed, for badges and change logs | The designer, one file per feature |
 | `release/versions.js` | The list of versions | Only at a release |
-| `docs/` | Naming system, set-up steps, review and hand-off note templates | Rarely |
+| `docs/` | Naming system, set-up steps, how to add parts and pages (`how-to-add.md`), templates for review notes, hand-off notes and feature files | Rarely |
 | `docs/features/` | The knowledge base: one file per screen or feature, with its purpose, concept, user flow, rules, open questions and a dated log. Start with its `README.md` | With every change to a screen or feature |
 | `engine/` | The code of the storybook and the sheet | Rarely |
 
-**Starter parts:** Button, Icon button, Badge, Chip, Avatar, Switch, Checkbox, List item, Top bar, Nav bar, Card. They have placeholder looks: adapt or delete them at set-up.
+**Parts** started from the template's starter parts and now have Artly's looks. Each part's page in the storybook says how to use it.
+
+To add a part, a page or a change note, copy the examples in `docs/how-to-add.md`.
 
 The order of files in `components/` and `pages/` is the order in the menus. Number groups: 10s atoms, 40s molecules, 70s organisms.
 
 The build stops with a clear message if a token name is unknown, a screen ID is used twice, or the map of the sheet is wrong (a screen placed twice, placed nowhere, or not known).
+
+## Features
+
+- **Token names are click-to-copy** everywhere, with a copy icon on hover.
+- **Sheet pages are separate canvases** (like Figma pages), not filters.
+- **Changes on the sheet:** a "Changes" switch shows rings (green New, amber Changed). Filter All / New / Changed, and a Changes list.
+- **New sections look different:** a sheet section with a screen that is not "Ready" yet is blue with a NEW chip (its "New components" box too). It turns gray by itself.
+- **Review page:** "New components (review)" gathers every new and changed part, each with our suggestion and a one-line why, and a summary on top.
+- **Part pages: Usage and What changed.** Under each preview, a gray Usage box (how to use the part) and, while in review, a What changed box in the badge color (New, Changed, Fixed) on the variant that changed. The variant heading gets the badge too.
+- **Show links:** every change-log line has a Show link that jumps to the exact variant, state or token row and lights it up. The build warns when a change note points nowhere.
+- **Token tables show the role token:** one swatch and the role (Semantic) token each part token points to.
+- **Ideas row:** brainstorm variants stay rough on their screen until the designer confirms them.
+- **Storybook menu "Not components → Kept at UI level":** pieces kept inside screens, each with its reason and a small preview.
+- **Real sample pictures** with a free licence are in `samples/` (sources in `samples/SOURCES.md`).
 
 ## Branches
 
 | Branch | For |
 |---|---|
 | `main` | Approved work. Developers use only this. |
-| `uat` | Work to show for review. Not final: do not build from it. |
+| `preview` | Work to show for review. Not final: do not build from it. |
 | `feature/name` | One new feature. Starts from `main`. |
 
-1. Start a feature branch from `main` (or, with one feature at a time, work on `uat`). Add new files; leave old pages alone.
-2. Show it on `uat`. A new page sits next to the old one.
-3. Deploy `uat` and write a review note from `docs/templates/UAT-REVIEW.md`.
+1. Start a feature branch from `main` (or, with one feature at a time, work on `preview`). Add new files; leave old pages alone.
+2. Show it on `preview`. A new page sits next to the old one.
+3. Deploy `preview` and write a review note from `docs/templates/PREVIEW-REVIEW.md`.
 4. Get the approval in a ticket (ClickUp or Monday.com), with the version and the screen IDs. A spoken OK does not count.
 5. Replace the old page with the approved one, keeping the same screen ID.
-6. Release: add the version to `release/versions.js`, merge into `main`, merge `main` back into `uat`, tag it (`v0.2.0`), deploy, and write the hand-off note from `docs/templates/HANDOFF.md`.
+6. Release: add the version to `release/versions.js`, merge into `main`, merge `main` back into `preview`, tag it (`v0.2.0`), deploy, and write the hand-off note from `docs/templates/HANDOFF.md`.
 7. After developers build it and you test the live app, clear that feature's badges.
 
 ### Urgent fixes
 
-A small, easy fix may go straight to `main`: fix, build, deploy, write a short hand-off note, then merge `main` into `uat` so `uat` has the fix too.
+A small, easy fix may go straight to `main`: fix, build, deploy, write a short hand-off note, then merge `main` into `preview` so `preview` has the fix too.
 
 ### Going back
 
@@ -69,4 +92,14 @@ Each release has a tag (`v0.1.0`, `v0.2.0`), so you can ask: "Undo version 0.2.0
 
 ## Deploy
 
-Deploy `main` and `uat` as two separate sites, so reviewers can compare them. Build a copy of each branch in a temporary folder, so the working folder stays on its branch. Free links are public: anyone with the link can open them.
+Deploy `main` and `preview` as two separate sites (Vercel recommended; steps and rollback in `docs/deploy.md`), so reviewers can compare them. Build a copy of each branch in a temporary folder, so the working folder stays on its branch. Free links are public: anyone with the link can open them.
+
+## Keyboard shortcuts
+
+| Key | Where | What it does |
+|---|---|---|
+| `D` | Storybook and screen sheet | Switch Light / Dark. Your picks (properties, tab, zoom, scroll) stay. |
+| `/` | Screen sheet | Search screens. |
+| `Esc` | Both | Close a menu, the Inspect pin or the side panel. |
+
+Keys do nothing while you type in a field. Cmd + N, Cmd + T and Cmd + W belong to the browser, so pages cannot use them.

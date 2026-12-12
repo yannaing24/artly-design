@@ -16,5 +16,6 @@ PAGES.subscribeteaser={level:"Molecules",title:"Subscribe teaser",desc:kitDesc("
    spacing:"16 at the sides (subscribeTeaser.padding.x), 8 above and below (subscribeTeaser.padding.y). 12 between the pictures, the text and the Button (subscribeTeaser.gap). A picture is 40 (unit.10) and the next one lies 12 over it (unit.3). The edge is 2 wide (stroke.strong) and is part of the 40. Height is not a token: 8 + 40 + 8, plus the two lines. The text takes the room that is left. The Button keeps its size.",
    type:"type.label.sm. One short line: it wraps to a second line when the room is small. The lock is 16 (size.icon.sm). The Button is the small size (sm).",
    radius:"A picture has a corner of 12 (unit.3). The pictures are blurred by 3: a fixed effect, not a token."},
+  usage:["Use it under a post to show that the artist has posts for subscribers only.","The small pictures are blurred: they show there is more, not what it is.","Keep the text to one short line."],
   gallery:()=>kv("Pictures",`<div class="kr" style="align-items:flex-start">${Object.keys(SUBTPICS).map(k=>kl(cap(k),`<div style="width:390px">${subTeaser(...SUBTPICS[k])}</div>`)).join("")}</div>`)
    +kv("Button pressed",`<div style="width:390px">${subTeaser(...SUBTPICS["three pictures"],"Subscribe","pressed")}</div>`)};

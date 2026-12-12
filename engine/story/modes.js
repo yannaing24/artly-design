@@ -1,10 +1,11 @@
 /* ===== The two modes of a stage block: Playground and Inspect =====
-   The two switches sit in the tool row of EVERY stage block, beside the zoom and the Guide button (designer, 2026-12-07). Each block has its own mode: turning one on in a block
+   The two switches sit in the tool row (the head) of EVERY stage block, beside the zoom and the Guide button (designer, 2026-12-07). Each block has its own mode: turning one on in a block
    changes nothing in the other blocks. In one block only one mode is on at a time. Both off: the block with its numbered pointers. Nothing is saved: every new page starts with both off.
    While a mode is on, the block hides its numbered pointers and the name tags of inner parts (modes.css). The "Tokens on this part" panel and the tables stay.
    PLAYGROUND: the part works for real. The engine changes the options of the page (sel) and draws the part again, so it is the real tokens that change, not an effect.
      How a page says how it plays: the comment at the top of story.js. A block with nothing to play has the switch dimmed ("Nothing to play here").
-   INSPECT: like the inspector of a browser or of Figma. Moving over a piece outlines it and shows its values. A click keeps them. A click elsewhere or Esc lets go.
+   INSPECT: like the inspector of a browser. Moving over a piece outlines it and shows a panel with its tokens: for each one its layer (part, role, raw) and what it points to.
+     A click keeps the panel (then its token names can be clicked to copy them, engine/copy.js). A click elsewhere or Esc lets go.
      While a piece is kept, moving over another piece shows the distances between the two. An inner real part is one box with its name and a link: it is not opened up.
    No hover state is added to any part: the pointer is only the tool of the inspector.
    A variant block is a frame, so MODE below is the mode of that one block. This file is loaded before story.js: it only uses the things of story.js when something happens, never while it loads. */
@@ -47,14 +48,20 @@ function pieceAt(t){const root=inPart(t);if(!root)return null;const svg=t.closes
  let c=el.closest("[data-c]");while(c&&c!=root&&c.parentElement.closest("[data-c]")!=root)c=c.parentElement.closest("[data-c]");
  if(c&&c!=root)return inFocus(root)(c)?{el:c,part:c.dataset.c}:null;
  return inFocus(root)(el)?{el,part:null}:null}
-const insColors=(el,root)=>{const out=[],add=l=>{const [role,rest]=l.split(": ");if(!rest||/ (hovered|pressed)$/.test(role)||/^Image/.test(l))return;
-  const tok=rest.replace(/ at \d+%$/,""),op=(/ at (\d+)%$/.exec(rest)||[])[1],bg=op?`color-mix(in srgb,${swatch(tok,1)} ${op}%,transparent)`:swatch(tok,1);
-  out.push(`<div class="ins-r" data-tok="${esc(tok)}"><span>${role}</span><div><i class="ins-sw" style="background:${bg}"></i><code>${tok}</code>${op?` at ${op}%`:""}<small>${chain(tok,1)}</small></div></div>`)};
+/* THE LAYER OF A TOKEN (docs/naming-system.md): part (Component), role (Semantic) or raw (Primitive). "" for a plain value. */
+const lyOf=n=>COMP[n]||CSP[n]?"part":T[n]||TYMAP[n]||RADMAP[n]||FONTS[n]||STROKES[n]||SIZES[n]||SHADOWS[n]||GRAD[n]?"role":UPX[n]||FAMILIES[n]||RAW[n]||/^[a-z][\w-]*\.\w+$/.test(n)&&hex(n)?"raw":"";
+/* a token name with its layer, and a click copies the name (engine/copy.js) */
+const tokLy=n=>{const l=lyOf(n);return l?`<span data-copy>${esc(n)}</span><em class="ly ly-${l}">${l}</em>`:esc(n)};
+/* "what it points to": a chain like "surface.scrim at 50% → gray.950" or "unit.4 → 16 px", each token with its layer */
+const ptrHtml=txt=>txt.split(" → ").map(p=>{const m=/^(\S+)( at \d+%)$/.exec(p);return m?tokLy(m[1])+m[2]:tokLy(p)}).join(" → ");
+const insColors=(el,root)=>{const out=[],i=mode(),add=l=>{const [role,rest]=l.split(": ");if(!rest||/ (hovered|pressed)$/.test(role)||/^Image/.test(l))return;
+  const tok=rest.replace(/ at \d+%$/,""),op=(/ at (\d+)%$/.exec(rest)||[])[1],bg=op?`color-mix(in srgb,${swatch(tok,i)} ${op}%,transparent)`:swatch(tok,i);
+  out.push(`<div class="ins-r" data-tok="${esc(tok)}"><span>${role}</span><div><i class="ins-sw" style="background:${bg}"></i><code>${tok}</code><em class="ly ly-${lyOf(tok)}">${lyOf(tok)}</em>${op?` at ${op}%`:""}<small>→ ${ptrHtml(chain(tok,i))}</small></div></div>`)};
  (el.dataset.t||"").split("|").filter(Boolean).forEach(add);
  /* words whose color is set on a box around them: the Text token of that box */
  if(ownText(el)&&!/(^|\|)Text: /.test(el.dataset.t||"")){const ts=textSetter(el,root);if(ts)(ts.dataset.t||"").split("|").filter(x=>x.startsWith("Text: ")).forEach(add)}
  return out.join("")};
-const insNums=el=>numTok(el).map(([l,d,v])=>`<div class="ins-r" data-tok="${esc(d)}"><span>${l}</span><div><code>${d}</code><small>${v}${l=="Text style"?" · weight "+getComputedStyle(el).fontWeight:""}</small></div></div>`).join("");
+const insNums=el=>numTok(el).map(([l,d,v])=>`<div class="ins-r" data-tok="${esc(d)}"><span>${l}</span><div><code>${d}</code>${lyOf(d)?`<em class="ly ly-${lyOf(d)}">${lyOf(d)}</em>`:""}<small>${v.includes(" → ")?"→ "+ptrHtml(v):esc(v)}${l=="Text style"?" · weight "+getComputedStyle(el).fontWeight:""}</small></div></div>`).join("");
 const insBox=el=>{const cs=getComputedStyle(el),pv=["Top","Right","Bottom","Left"].map(s=>r1(parseFloat(cs["padding"+s])||0)),flex=/flex|grid/.test(cs.display)&&el.children.length>1,g=flex?[parseFloat(cs.rowGap)||0,parseFloat(cs.columnGap)||0]:[0,0];return {cs,pv,g}};
 function panelHtml(pc,root){const el=pc.el,b=el.getBoundingClientRect(),size=`${r1(b.width/Z)} × ${r1(b.height/Z)}`,TI=TITLES();
  if(pc.part)return `<h5><i class="ins-dia"></i>${esc(pc.part)}<small>${size}</small></h5><p>A part of its own. Its tokens are on its page.</p>${TI[pc.part]&&TI[pc.part]!=cur?`<button type="button" data-go="${TI[pc.part]}">Open ${esc(pc.part)}</button>`:""}`;

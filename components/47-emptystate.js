@@ -14,4 +14,5 @@ PAGES.emptystate={level:"Molecules",title:"Empty state",desc:kitDesc("Empty stat
    spacing:"16 between the ring and the title (emptyState.gap). 4 above the small line, 20 above the Button, 32 around the block. The ring is 48 (unit.12). Where it sits is up to the page: when it is the only content of a screen, the page puts it in the middle of the free area, between the tabs and the nav bar. At the end of a list it stays under the last row.",
    type:"Title: type.title.md at weight 600. Small line: type.label.md. The icon is 24 (size.icon.lg). Text is centered.",
    radius:"The ring is fully round (radius.full)."},
+  usage:["Use it when a list is empty, when something went wrong, or at the end of a list.","Title only: when the reason is clear.","Add the small line to say what happens next, and a Button only when there is one clear next step."],
   gallery:()=>kv("Content",`<div class="kr" style="align-items:flex-start">${Object.keys(ESDEMO).map(k=>kl(cap(k),`<div style="width:390px">${ESDEMO[k]()}</div>`)).join("")}</div>`)};

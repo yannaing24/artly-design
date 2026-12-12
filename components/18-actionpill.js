@@ -15,4 +15,5 @@ PAGES.actionpill={level:"Atoms",title:"Action pill",desc:kitDesc("Action pill"),
    spacing:"8 above and below, 12 at the sides (actionPill.padding). 6 between the icon and the count (actionPill.gap). Height is not a token: 8 + 20 + 8 = 36.",
    type:"type.label.md at weight 600. The icon is 20 (size.icon.md).",
    radius:"Fully round (radius.control)."},
+  usage:["Use it in the row of actions under a post: comment, repost and like.","It shows the icon and the count.","On: the user liked or reposted the post. Comment has no on state."],
   gallery:()=>["comment","repost","like"].map(k=>kv(cap(k),states(s=>apill(k,24,s),["default","pressed"]))).join("")+kv("On",`<div class="kr">${kl("Reposted",apill("reposted",8))}${kl("Liked",apill("liked",319))}</div>`)};

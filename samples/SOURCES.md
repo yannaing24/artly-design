@@ -1,8 +1,8 @@
-# Sample art: real artworks
+# Sample pictures
 
-Every picture here is a public-domain artwork from an open-access museum collection (Art Institute of Chicago, The Metropolitan Museum of Art).
-They stand in for the posts of the sample artists. Each file is cut to the shape of the sample key it fills and saved as a small JPEG (at most 800 px, about 70 to 110 KB).
-`rough/make-samples.py` puts them into `components/01-samples.js` under the same keys as before (`IMG.art01` ...).
+Real public-domain artworks from open-access museums (Art Institute of Chicago, The Metropolitan Museum of Art), in `samples/art/`. Each Artly file is cut to the shape of the sample key it fills (at most 800 px). `rough/make-samples.py` turns them into `components/01-samples.js` (`IMG.art01` ... `IMG.cover01`, and `IMGSHAPE`).
+
+Rule: every picture used in a mock screen is listed here with its source and licence. Never use drawn fake art.
 
 | File | Title | Artist | Museum | Link | Rights |
 |---|---|---|---|---|---|
@@ -18,3 +18,22 @@ They stand in for the posts of the sample artists. Each file is cut to the shape
 | `art11-monet-stacks-of-wheat-end-of-summer.jpg` | Stacks of Wheat (End of Summer) (1890–91) | Claude Monet (French, 1840–1926) | Art Institute of Chicago | https://www.artic.edu/artworks/64818 | public domain |
 | `art12-monet-water-lilies.jpg` | Water Lilies (1906) | Claude Monet (French, 1840–1926) | Art Institute of Chicago | https://www.artic.edu/artworks/16568 | public domain |
 | `cover01-bierstadt-merced-river-yosemite-valley.jpg` | Merced River, Yosemite Valley (1866) | Albert Bierstadt | The Metropolitan Museum of Art | https://www.metmuseum.org/art/collection/search/10150 | public domain |
+
+## Faces (avatars)
+
+Faces live in `samples/faces/` and become `IMG.av1`, `IMG.av2`, `IMG.av4`, `IMG.av6` (Lena and Diego have no photo: their avatar shows initials).
+
+| File | Key | Person | Source | Rights |
+|---|---|---|---|---|
+| `mina.jpg` | `av1` | Mina Park | randomuser.me, women/60 | **No clear licence: to replace** |
+| `kofi.jpg` | `av2` | Kofi Mensah | randomuser.me, men/54 | **No clear licence: to replace** |
+| `sora.jpg` | `av4` | Sora Tanaka | randomuser.me, men/90 | **No clear licence: to replace** |
+| `amara.jpg` | `av6` | Amara Obi | randomuser.me, women/36 | **No clear licence: to replace** |
+
+**To fix (2026-12-12):** these four faces came from randomuser.me before rule 28 existed. They break rule 28. Ask the designer to replace them with free-licence faces (same file names), then run `python3 rough/make-samples.py` and build.
+
+When avatars need real faces:
+
+- Use only a free-licence source (for example the Unsplash License or CC0).
+- Write the source, the link and the licence in a row here, like the artworks above.
+- Never use randomuser.me or any other site without a clear licence.

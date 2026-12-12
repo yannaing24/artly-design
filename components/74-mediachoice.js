@@ -25,5 +25,6 @@ PAGES.mediachoice={level:"Organisms",title:"Media choice",desc:kitDesc("Media ch
    spacing:"The tile is square and fills the column of its grid. The mark is 24 (unit.6), 6 from the top and the right edge. The line of a chosen tile is 3 wide and lies inside the tile. The time label sits 6 from the bottom and the left edge, with 2 above and below and 6 at the sides. In a picker: 3 columns, 4 between the tiles (unit.1). A tap anywhere on the tile chooses it. A second tap takes it out, and the numbers after it move up by one.",
    type:"Number and time: type.caption at weight 600.",
    radius:"The tile has a corner of 8 (unit.2). The mark and the time label are fully round (radius.full)."},
+  usage:["Use it only in the grid of the media picker, inside a Bottom sheet.","Active: the item is chosen. The number shows the order of choice.","Video: it shows its length in the corner."],
   gallery:()=>["picture","video"].map(k=>kv(cap(k),states(s=>MCTILE({kind:k,state:s,n:1}),["default","active"]))).join("")
    +kv("In a picker grid",`<div style="width:358px">${mediaChoices(MCDEMO.map(([k,time],i)=>mediaChoice(k,{on:[0,1,4].includes(i),n:[0,1,4].indexOf(i)+1,time})).join(""))}</div>`)};

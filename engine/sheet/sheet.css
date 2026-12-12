@@ -1,6 +1,7 @@
-/* Layout: a screen sheet, like a design canvas. Top bar, a list of features at the left, and one big canvas you drag and zoom.
-   On the canvas: one gray box per feature, one flow per line with arrows, tinted boxes for edge cases. A screen has only a caption (ID, name, status);
-   its notes show in the panel at the right when it is clicked. The page colors are the storybook's own. */
+/* Layout: a screen sheet, like a design canvas. Top bar, a list of features (with search) at the left, and one big canvas you drag and zoom.
+   On the canvas: one gray box per feature, one row per flow with arrows, branches under it, edge cases in a tinted area at the end of a row, tinted boxes for groups.
+   A screen has only a caption (ID, name, status); its notes show in the panel at the right when it is clicked. The page colors are the storybook's own.
+   Sizes are Artly's: a phone is 406 x 860 (a 390 x 844 screen), an arrow 170 (FW and AW in sheet.js). */
 :root{--bg:#0e0e10;--panel:#161618;--fg:#f4f4f5;--dim:#a1a1aa;--faint:#71717a;--line:#27272a;--inner:#1f1f23;--accent:#93c5fd;--ok:#86efac;--okbg:#14301f;--dot:#2a2a2e;--ff:Geist,system-ui,-apple-system,"Segoe UI",sans-serif;--fm:"Geist Mono",ui-monospace,Menlo,monospace;color-scheme:dark}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f4f4f5;--panel:#ffffff;--fg:#18181b;--dim:#52525b;--faint:#a1a1aa;--line:#e4e4e7;--inner:#f4f4f5;--accent:#1d4ed8;--ok:#15803d;--okbg:#dcfce7;--dot:#d4d4d8;color-scheme:light}}
 :root[data-theme="light"]{--bg:#f4f4f5;--panel:#ffffff;--fg:#18181b;--dim:#52525b;--faint:#a1a1aa;--line:#e4e4e7;--inner:#f4f4f5;--accent:#1d4ed8;--ok:#15803d;--okbg:#dcfce7;--dot:#d4d4d8;color-scheme:light}
@@ -41,6 +42,8 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ss-found button em{font-family:var(--ff);font-size:11.5px;color:var(--faint)}
 .ss-found button[aria-selected="true"]{background:var(--inner)}
 .ss-found p{margin:0;padding:6px 8px;font-size:12.5px;color:var(--dim)}
+/* the slim banner while set-up is not done ("setupDone" is not true in project.json) */
+.ss-setup{flex:none;padding:5px 16px;font-size:12.5px;font-weight:500;text-align:center;background:color-mix(in srgb,#f5b53d 22%,var(--panel));color:var(--fg);border-bottom:1px solid var(--line)}
 .ss-stage{flex:1;min-width:0;position:relative;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;background-color:var(--bg);background-image:radial-gradient(var(--dot) 1px,transparent 1.5px)}
 .ss-stage.drag{cursor:grabbing}
 .ss-world{position:absolute;left:0;top:0;transform-origin:0 0;width:max-content;padding:150px 100px 100px;display:flex;flex-direction:column;align-items:flex-start;gap:190px}
@@ -88,13 +91,15 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .fl-elbow{position:absolute;top:-50px;width:96px;height:521.5px;border-left:3px solid var(--arw);border-bottom:3px solid var(--arw);border-bottom-left-radius:22px}
 .fl-elbow::after{top:auto;bottom:-8.5px}
 .fl-elbow span{position:absolute;right:calc(100% + 16px);top:70px;width:190px;text-align:right;font-size:17px;font-weight:500;line-height:1.3;color:var(--dim)}
+/* edge cases of one flow (edges in a line): a tinted area at the end of its row, with a small tag. Its screens line up with the row and are not joined by arrows. */
+.fl-edge{position:relative;flex:none;margin:-84px 0 -56px 110px;border-radius:10px;background:var(--tint);padding:84px 56px 56px}
 /* a box of cards, not of screens: what a feature still needs before it goes into the storybook. A card is 430 wide: the part drawn at real size on the page color (390), then its name, its kind, one line, and the screens that use it. */
 .pc-row{display:flex;flex-wrap:wrap;align-items:flex-start;gap:48px;max-width:calc(5*430px + 4*48px)}
 /* a box that sits beside another box, to its right */
 .fl-side{display:flex;align-items:flex-start;gap:150px}
 .pc-none{margin:0;font-size:24px;color:var(--dim)}
 /* a suggestion is advice, not a fact: a quiet accent color */
-.pc p.pc-sug{color:var(--accent)}
+.pc p.pc-sug{color:var(--accent);font-weight:600}
 .pc-sug b,.pc-opt b{font-weight:600}
 .pc-q{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:10px;font-size:20px;color:var(--fg)}
 .pc{flex:none;width:430px;display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:14px;border:1px solid var(--line);background:var(--panel)}
@@ -110,9 +115,9 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* a tinted box for edge cases and scenarios, with its own small tag. Its screens are not joined by arrows. */
 .fl-grps{display:flex;flex-direction:column;gap:110px;padding-top:50px}
 .fl-grp{position:relative;border-radius:10px;background:var(--tint);padding:84px 56px 56px}
-.fl-grp>.fl-tag{font-size:32px;padding:7px 20px;border-radius:13px;background:color-mix(in srgb,#f5b53d 26%,var(--panel))}
+.fl-edge>.fl-tag,.fl-grp>.fl-tag{font-size:32px;padding:7px 20px;border-radius:13px;background:color-mix(in srgb,#f5b53d 26%,var(--panel))}
 .fl-grp>.fl-sub{position:absolute;left:56px;top:36px;margin:0;font-size:18px;color:var(--dim);white-space:nowrap}
-.fl-grp>.fl-row{gap:56px}
+.fl-edge>.fl-row,.fl-grp>.fl-row{gap:56px}
 
 /* ---- the phone and the screen shell. The screen inside is 390 x 844 (the frame adds 8 at each side). ---- */
 .ph{cursor:pointer;width:406px;height:860px;border-radius:54px;background:#0b0b0f;padding:var(--unit-2);box-shadow:0 22px 44px rgb(0 0 0/.28);flex:none}
@@ -135,13 +140,22 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ss-pages button .rb,.ss-pages button em{flex:none}
 .fh .rb{font-size:11.5px}
 .frame.hit .ph{outline:3px solid var(--accent);outline-offset:8px}
-.note a.chg{color:var(--accent);text-decoration:none;white-space:nowrap}
+/* the notes link to a change (the panel: .note in Artly's inspect, .insp in the template's) */
+.note a.chg,.insp a.chg{color:var(--accent);text-decoration:none;white-space:nowrap}
 .ss-pages small.gap{padding-top:16px}
 .ss-pages .navlink,.ss-pages .navhere{padding:7px 8px;border-radius:6px;font-size:13.5px}
-/* a brainstorm group: ideas to compare, not decided. A dashed edge sets it apart from the edge cases. */
+/* a brainstorm group (brainstorm:1): ideas to compare, not decided. A dashed edge sets it apart from the edge cases. */
 .fl-grp.fl-brain{border-style:dashed;border-width:3px}
 
-/* a card of a real component: its developer notes (plain text, not advice), a quiet word when no screen draws it, a link to the storybook, and the row of UI-level pieces under the cards */
+/* ---- IDEAS: a group with ideas:true (pages/00-shared.js). Screen variants to compare, not decided. A dashed edge and an "Ideas" tag set it apart from the edge cases;
+   it sits in its own row under the flows. Its rough pieces stay on its screens (no card in "New components"). ---- */
+.fl-lines>.fl-ideas{margin-top:40px;align-self:flex-start}
+.fl-grp.fl-ideas{background:color-mix(in srgb,var(--accent) 9%,var(--bg));border:3px dashed color-mix(in srgb,var(--accent) 55%,var(--bg))}
+.fl-ideas>.fl-tag{display:flex;align-items:center;gap:14px;background:color-mix(in srgb,var(--accent) 16%,var(--panel))}
+.fl-idea{font-style:normal;font-size:19px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 12px;border-radius:99px;background:var(--accent);color:var(--bg)}
+
+/* ---- a card with developer notes: a real-parts box (comps, COMPCARDS) or "New components" stage 2 (built, BUILTCARDS in collect.js): plain notes, not advice;
+   a quiet word when no screen draws it; a link to the storybook. Under the cards: the pieces kept at UI level. ---- */
 .pc-dev{font-size:15px;line-height:1.45;color:var(--fg)}
 .pc-dev>b{display:block;margin-bottom:4px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
 .pc-dev ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px}
@@ -149,10 +163,13 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .pc-noid{font-size:13px;color:var(--dim)}
 .pc-open{margin-left:auto;font-size:13px;font-weight:600;color:var(--accent);text-decoration:none;align-self:center}
 .pc-open:hover{text-decoration:underline}
-.pc-ui{margin:0;max-width:1100px;font-size:20px;line-height:1.4;color:var(--fg)}
+/* the UI-level line under the cards: a line of text (real-parts box) or a list with reasons (parts.ui) */
+.pc-ui{max-width:1100px}
+p.pc-ui{margin:0;font-size:20px;line-height:1.4;color:var(--fg)}
 .pc-ui a{color:var(--accent);text-decoration:none;white-space:nowrap}
+.pc-ui b{font-weight:600}
 
-/* ---- CHANGES (CHG in sheet.js). Sheet chrome, in the look of the zoom box; the colors are the badge colors (release.css), so a ring matches its badge. ---- */
+/* ---- CHANGES (CHG in sheet.js). Sheet chrome in the look of the zoom box; the colors are the badge colors (engine/release.css), so a ring matches its badge. ---- */
 /* the tool bar at the bottom right: the Changes switch, its choice when it is on, then the zoom */
 .ss-tools{position:absolute;right:max(12px,env(safe-area-inset-right,0px));bottom:12px;display:flex;align-items:center;gap:8px}
 .ss-tools .ss-zoom{position:static}
@@ -170,14 +187,14 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .cg-dot{flex:none;width:8px;height:8px;border-radius:99px}
 .cg-dot.cg-new{background:var(--rb-new)}.cg-dot.cg-chg{background:var(--rb-chg)}
 @media (prefers-reduced-motion:reduce){.chg-sw i::after{transition:none}}
-/* on the canvas: a screen with no badge fades (.frame.off, above), boxes of cards fade, a screen with a badge gets a ring in its badge color.
-   The ring is a shadow, so the marks of a search hit and of a picked screen (outlines) still show, just outside it. --iz keeps it at least 3 px wide on the screen when zoomed out. */
-/* in a box of cards: a card with no change in review fades, and so does the rest (UI level line, chips, questions); a card with one gets a ring too */
+/* on the canvas: a screen with no badge fades (.frame.off, above), a screen with a badge gets a ring in its badge color.
+   The ring is a shadow, so the marks of a search hit and of a picked screen (outlines) still show, just outside it. --iz keeps it at least 3 px wide when zoomed out.
+   In a box of cards: a card with no change in review fades, and so does the rest (suggestions, UI level, chips, questions); a developer-notes card with one gets a ring too. */
 .ss-world.chg .fl-cards .pc:not([data-cg]),.ss-world.chg .fl-cards :is(.pc-none,.pc-ui,.pc-chip,.pc-q){opacity:.14}
 .ss-world.chg .pc[data-cg]{box-shadow:0 0 0 max(5px,calc(3px*var(--iz,1))) var(--cg)}
 [data-cg="new"]{--cg:var(--rb-new)}[data-cg="changed"]{--cg:var(--rb-chg)}[data-cg="fixed"]{--cg:var(--rb-fix)}
 .ss-world.chg .frame[data-cg] .ph{--cgw:max(8px,calc(3px*var(--iz,1)));box-shadow:0 0 0 var(--cgw) var(--cg),0 22px 44px rgb(0 0 0/.28);outline-offset:calc(var(--cgw) + 6px)}
-/* the list in the side menu: one row per changed screen, as the rows of the search */
+/* the list in the side panel: one row per changed screen, like the rows of the search */
 .ss-cl{display:flex;flex-direction:column;gap:2px}
 .ss-cl[hidden]{display:none}
 .ss-cl small em{margin-left:6px;font:500 11px var(--fm);letter-spacing:0;color:var(--dim)}
@@ -189,4 +206,11 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ss-cl button[aria-current="true"]{background:var(--inner)}
 .ss-cl p{margin:0;padding:4px 8px;font-size:12.5px;color:var(--faint)}
 .ss-cl p.cl-pg{padding-top:8px;font-size:12px;font-weight:600;color:var(--dim)}
-@media (max-width:720px){.ss-cl{display:none}}
+@media (max-width:720px){.ss-cl{display:none}.ss-chg .chg-seg button{padding:0 7px}}
+/* NEW vs OLD boxes (isNewBox in sheet.js): a new section has the blue background and a NEW chip; an old (approved) one stays gray. No border, no glow. */
+.fl-box.fl-new{--boxbg:color-mix(in srgb,#4d8dff 34%,var(--bg))}
+.fl-box.fl-new>.fl-tag{display:flex;align-items:center;gap:18px;border-color:#4d8dff;background:color-mix(in srgb,#4d8dff 26%,var(--panel))}
+.fl-newchip{font-style:normal;font-size:23px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:5px 15px;border-radius:99px;background:#4d8dff;color:#fff}
+/* review page: the summary of our suggestions above the cards (built in collect.js) */
+.rv-sum{max-width:1100px;margin:0 0 48px;padding:28px 32px;border-radius:10px;background:var(--panel);color:var(--fg);font-size:19px;line-height:1.45}
+.rv-sum h3{margin:0 0 8px;font-size:26px}.rv-sum p{margin:0 0 12px}.rv-sum ol{margin:0 0 14px;padding-left:24px;display:grid;gap:8px}.rv-sum .rv-next{color:var(--dim);margin:0}

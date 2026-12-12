@@ -10,4 +10,5 @@ PAGES.toast={level:"Molecules",title:"Toast",desc:kitDesc("Toast"),on:()=>null,b
    spacing:"12 above and below, 16 at the sides (toast.padding). 8 between the icon, the text and the action word (toast.gap). Height is not a token: 12 + 20 + 12, plus the line. On a screen it sits at the top, in the middle, 8 under the status bar. It may lie over the header tabs.",
    type:"type.label.md at weight 600, one line. The icon is 20 (size.icon.md).",
    radius:"Fully round (radius.full)."},
+  usage:["Use it for a short message after something is done, like Reposted or Saved.","It shows at the top of the screen and goes away by itself after a few seconds.","With action: one word at the end at most, like View.","Keep the text to one to three words."],
   gallery:()=>kv("Content",`<div class="kr">${kl("Text only",toast("Posted"))}${kl("With action",toast("Saved","View"))}${kl("Longer text",toast("You subscribe to Sora Tanaka"))}</div>`)};

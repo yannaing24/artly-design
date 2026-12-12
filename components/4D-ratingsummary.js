@@ -22,4 +22,5 @@ PAGES.ratingsummary={level:"Molecules",title:"Rating summary",desc:kitDesc("Rati
    spacing:"24 above and below (ratingSummary.padding.y), 16 at the sides (ratingSummary.padding.x). 12 between the score and each laurel (ratingSummary.gap). 8 above the score row, 12 under it, 4 above the number of ratings. A laurel is 32 wide (ratingSummary.laurel.size); its height follows the drawing.",
    type:"Score: type.display.lg (60) at weight 700, line height 1, letter spacing -2%. What is rated: type.heading.md at weight 700. Label: type.label.md at weight 600. Number of ratings: type.body.md. All centered; a long name wraps.",
    radius:"None."},
+  usage:["Use it on top of a list of reviews, like the Reviews tab of a profile.","It shows the score, what is rated and how many people rated it.","Use one per page."],
   gallery:()=>kv("Scores",`<div class="kr" style="align-items:flex-start">${Object.keys(RSUMS).map(k=>kl(k,PAGES.ratingsummary.render({score:k}))).join("")}</div>`)};

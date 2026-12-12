@@ -29,5 +29,6 @@ PAGES.poststatsrow={level:"Molecules",title:"Post stats row",desc:kitDesc("Post 
    spacing:"md: 12 above and below (postStatsRow.md.padding.y). lg: no padding, the Card around it gives it. 12 between the thumbnail, the text and the sparkline (postStatsRow.gap). 2 between the lines of text, 4 above the numbers, 12 between the numbers (postStatsRow.nums.gap), 4 between an icon and its number. The pressed fill reaches 8 past the sides. Thumbnail 52 (md) or 64 (lg); sparkline 48 or 60 wide, 24 high; the lock disc 20 with a 12 lock, 4 from the corner.",
    type:"Caption type.body.md at 600, one line, cut with … Day: type.label.sm. Numbers: type.label.sm at 500, tabular figures. The icons are 16 (size.icon.sm).",
    radius:"The thumbnail and the pressed fill have a corner of 12 (unit.3, as the Picture). The lock disc is fully round (radius.full)."},
+  usage:["Use it for one post in a list of post numbers.","Md: a row in the list. Lg: the best post, on its own Card.","A tap opens the numbers of that post.","A lock shows a post for subscribers only."],
   gallery:()=>kv("In a list: a thin line between two rows",`<div style="width:358px">${PSRDEMO.slice(1).map(p=>postStatsRow(p)).join("")}</div>`)
    +kv("lg: the best post, in a Card",`<div style="width:358px">${card(postStatsRow(PSRDEMO[0],{size:"lg"}))}</div>`)};

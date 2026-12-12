@@ -24,7 +24,7 @@ Near-black, calm and neutral, so the art carries the color. One violet accent. A
 - **Avatars:** photos of real faces. A person with no photo shows two initials on the soft violet fill (`avatar.bg` with `avatar.text`).
 - **Glow:** `gradient.glow` + `shadow.glow`. On the + button now. Planned: the Subscribe button and a border on some avatars.
 - **Corner light:** a soft violet light in the top right corner of Home.
-- **Sample art is real art.** The pictures in the sample posts, covers, grids and thumbnails are public-domain artworks from open-access museum collections (Art Institute of Chicago, The Met), cut to the shape each sample needs and saved small (`rough/art/real/`, with the title, artist and link of each in `SOURCES.md`). Avatars are placeholder photos or initials. The drawn SVG art stays only in the old rough screens.
+- **Sample art is real art.** The pictures in the sample posts, covers, grids and thumbnails are public-domain artworks from open-access museum collections (Art Institute of Chicago, The Met), cut to the shape each sample needs and saved small (`samples/art/`, with the title, artist and link of each in `samples/SOURCES.md`). Avatars are placeholder photos (`samples/faces/`, from randomuser.me: to replace, rule 28) or initials. The drawn SVG art stays only in the old rough screens.
 
 ## Rules
 - Text on a strong fill is `text.onColor`. Text on a soft fill is the light `text.onSubtle`.
@@ -49,6 +49,7 @@ Near-black, calm and neutral, so the art carries the color. One violet accent. A
 ## Log
 | Date | What changed or was decided | Why |
 |---|---|---|
+| 2026-12-12 | Sample pictures moved to `samples/`: the real art from `rough/art/real/` to `samples/art/`, the faces from `rough/art/photos/` to `samples/faces/`, sources in `samples/SOURCES.md`. Same pictures and keys, no change on screen. The randomuser.me faces are marked to replace | Template v2.3 rule 28: sample pictures live in `samples/` with their licence |
 | 2026-12-07 | Picture grid is no longer a component: only Picture, with states default / pressed / locked; the grid is UI level. Its tokens `pictureGrid.padding.x`, `pictureGrid.padding.y`, `pictureGrid.gap` are removed: the grid takes `unit.2`, `unit.3`, `unit.1` directly (same values) | Designer decision |
 | 2026-12-07 | New atom Nav item in the storybook (`components/1D-navitem.js`): one block with a State picker (default, pressed, active) and an Icon pick (sample). Playground: press shows pressed, a tap turns it active and back. The Nav bar page is now one block "Nav bar" (Active tab and Bell are picks; "+ button" default/pressed is its State picker) and lists Nav item under "Uses". Tokens keep their names (`navBar.item.*`, `navBar.icon.*`, `navBar.dot*`); the look on the screens did not change. The storybook no longer says a `navBar.*` token is "missing" on the Nav bar page when an inner part (Nav item) draws it | The designer's rule: a variant block is a different kind of the part; states go in a State picker; a piece with its own states is its own atom |
 | 2026-12-07 | Storybook rule: variant blocks are kinds only; states go in a State picker | The designer said states are not variants |

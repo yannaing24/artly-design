@@ -25,4 +25,5 @@ PAGES.bottomsheet={level:"Organisms",title:"Bottom sheet",desc:kitDesc("Bottom s
    spacing:"16 at the sides of the title and the content (bottomSheet.padding.x) and 16 under the content (bottomSheet.padding.y). A list of rows runs from edge to edge: the rows have their own side padding. The handle is 40 by 4, with 8 above and below. Under the sheet 16 more stay free for the home indicator of the phone. Media picker: a grid of Media choice tiles, then 16, then a wide Button that counts the chosen tiles.",
    type:"Title: type.title.md at weight 600. The content brings its own styles.",
    radius:"The overlay corner at the top (radius.overlay, 24). The handle is fully round (radius.full)."},
+  usage:["Use it for a short task or a list of choices over the page, like a menu or the media picker.","Give it a title when the content needs one.","Keep it short: for a long task, open a new page."],
   gallery:()=>kv("Same sheet, other content",`<div class="kr" style="align-items:flex-start">${Object.keys(BSDEMO).map(k=>kl(cap(k),bsDemo(k))).join("")}</div>`)};

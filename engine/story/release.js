@@ -21,6 +21,7 @@ const logOf=id=>[...new Set(CHANGES.filter(c=>c.page==id).map(c=>c.v))].filter(v
 const verOf=id=>{const l=logOf(id).filter(g=>vi(g[0])>=0);return l.length?l[0][0]:""};
 const chBA=c=>c.before?`<span class="ba"><s>${c.before}</s> → <b>${c.after}</b></span>`:c.after?`<span class="ba">= <b>${c.after}</b></span>`:"";
 /* one line of a log: the badge, then what happened, then a small row of facts (variant, area, token, before and after) */
+window.rvOf=rvOf;  /* variant frames ask the page around them */
 const chLine=c=>{const m=`${c.variant?`<span class="vr" title="The variant this change is about">${c.variant}</span>`:""}${c.area?`<span class="ar">${AREA[c.area]}</span>`:""}${c.token?`<code>${c.token}</code>`:""}${chBA(c)}`;
  return `${relBadge([c.kind,c.what])}<span class="cb"><span class="wh">${c.what||""}</span>${m?`<span class="cm">${m}</span>`:""}</span>`};
 /* mark the row of a changed token. On a tokens page the token is the first cell; on a part page it can be any cell. */
@@ -32,7 +33,7 @@ const markRows=(root,list,first)=>root.querySelectorAll("tbody tr").forEach(tr=>
 PAGES.changes={kind:"doc",level:"Release",title:"Changes",get desc(){return "Only what is new, changed or fixed, version by version. A click opens the place where it happened."+(REL.sample?" This is sample data: nothing here really changed.":"")},body:()=>{
  const ord=c=>c.screen?2:PAGES[c.page].kind=="doc"?0:1;
  const row=c=>c.screen?(LINKS.sheet?`<a href="${sheetHref(c.screen)}" target="_blank" rel="noopener"><b class="nm">${c.screen}</b>${chLine(c)}<span class="goto">Open on the sheet ↗</span></a>`:`<div class="rl"><b class="nm">${c.screen}</b>${chLine(c)}</div>`)
-  :`<button type="button" data-rg="${c.page}"${c.area?` data-area="${c.area}"`:""}><b class="nm">${PAGES[c.page].title}</b>${chLine(c)}<span class="goto">Open →</span></button>`;
+  :`<button type="button" data-rg="${c.page}"${c.area?` data-area="${c.area}"`:""} data-rv="${rvOf(c)}"${c.token?` data-rt="${c.token}"`:""}><b class="nm">${PAGES[c.page].title}</b>${chLine(c)}<span class="goto">Open →</span></button>`;
  /* work in review comes first: the notes of versions that are not released yet (only while you look at the newest version) */
  const rev=VIEW==VERSIONS[0][0]?[...new Set(CHANGES.filter(relInReview).map(c=>c.v))].sort(vCmp).map(v=>{const list=CHANGES.filter(c=>c.v==v).sort((a,b)=>ord(a)-ord(b));
   return `<h2 id="v${v.replace(/\./g,"")}">${v} <small class="vtag">In review</small></h2><p class="sub">${list.length} ${list.length==1?"change":"changes"} · not released yet</p><div class="relbox">${list.map(row).join("")}</div>`}).join(""):"";
@@ -57,7 +58,9 @@ drawPage=function(){if(!inView(cur)){cur="changes";drawNav()}
  const all=logOf(cur),log=all.filter(g=>!relBase(g[0])),past=all.filter(g=>relBase(g[0])),ver=verOf(cur);
  if(past.length&&lede&&!EMBED){const n=past.reduce((a,g)=>a+g[1].length,0),q=c=>`<div class="rl"><i class="rbq">${c.kind}</i><span class="cb"><span class="wh">${c.what||""}</span>${c.token?`<span class="cm"><code>${c.token}</code>${chBA(c)}</span>`:""}</span></div>`;
   lede.insertAdjacentHTML("afterend",`<details class="relbox relpast" id="relpast"><summary>History · ${n} approved ${n==1?"change":"changes"} · ${fmtDate(VERSIONS[vi(past[0][0])][1])}</summary>${past.map(g=>g[1].map(q).join("")).join("")}</details>`)}
- if(log.length&&lede)lede.insertAdjacentHTML("afterend",`<div class="relbox" id="relbox"><h4>Change log${ver?" · version "+ver:""}</h4>${log.map(([v,l])=>`<h5>${v}${vi(v)<0?` <small>In review · not released yet</small>`:` <small>${fmtDate(VERSIONS[vi(v)][1])}</small>`}</h5>`+l.map(c=>pg.kind!="doc"&&(c.area||c.variant)?`<button type="button"${c.area?` data-ra="${c.area}"`:""}${c.variant?` data-rv="${c.variant.split(" · ")[0].toLowerCase()}"`:""}${c.token?` data-rt="${c.token}"`:""}>${chLine(c)}<span class="goto">Show ↓</span></button>`:`<div class="rl">${chLine(c)}</div>`).join("")).join("")}</div>`);
+ if(log.length&&lede)lede.insertAdjacentHTML("afterend",`<div class="relbox" id="relbox"><h4>Change log${ver?" · version "+ver:""}</h4>${log.map(([v,l])=>`<h5>${v}${vi(v)<0?` <small>In review · not released yet</small>`:` <small>${fmtDate(VERSIONS[vi(v)][1])}</small>`}</h5>`+l.map(c=>pg.kind!="doc"?`<button type="button"${c.area?` data-ra="${c.area}"`:""} data-rv="${rvOf(c)}"${c.token?` data-rt="${c.token}"`:""}>${chLine(c)}<span class="goto">Show ↓</span></button>`:`<div class="rl">${chLine(c)}</div>`).join("")).join("")}</div>`);
+ /* badges on the variant blocks (every part page): a new part marks each block; a change marks the block it names ("New kind: dot" -> Dot) */
+ if(pg.kind!="doc")list.forEach(c=>{const rv=rvOf(c),bs=[...$("main").querySelectorAll(".vblock")],one=c.kind!="new"&&rv?bs.filter(b=>b.dataset.v==cap(rv)):[],hit=c.kind=="new"?bs:one.length?one:rv?bs:[];hit.forEach(b=>{const h=b.querySelector("h2");if(h&&!h.querySelector(".rb"))h.insertAdjacentHTML("beforeend"," "+relBadge([c.kind,c.what]))})});
  if(pg.kind=="doc"){markRows($("main"),list,true);return}
 
  if($("mtabs"))$("mtabs").querySelectorAll("button").forEach(b=>{const l=list.filter(c=>c.area==b.dataset.k);if(l.length)b.insertAdjacentHTML("beforeend",relBadge([l[0].kind,l[0].what]))});
@@ -75,15 +78,21 @@ const setVersion=v=>{if(vi(v)<0)return;VIEW=v;relCompute(v);NAVS.length=0;NAVS_A
 document.addEventListener("click",e=>{const pick=e.target.closest("[data-v]");if(pick&&pick.closest("#vddm,.oldbar")){setVersion(pick.dataset.v);return}
  const m=$("vddm"),open=e.target.closest("#vddb")&&m.hidden;m.hidden=!open;$("vddb").setAttribute("aria-expanded",String(!!open))});
 document.addEventListener("keydown",e=>{if(e.key=="Escape"&&$("vddm")){$("vddm").hidden=true;$("vddb").setAttribute("aria-expanded","false")}});
-/* routing: a row of the Changes page opens its page at the right tab; a line of "What changed" opens its tab */
-$("main").addEventListener("click",e=>{const g=e.target.closest("[data-rg]");if(g){if(g.dataset.area&&PAGES[g.dataset.rg].kind!="doc")insp=g.dataset.area;go(g.dataset.rg);try{history.replaceState(null,"","#"+g.dataset.rg)}catch(x){}return}
- const a=e.target.closest("[data-ra],[data-rv]");if(a){/* a log line: the preview switches to the variant of that line (the first one it names), then its tab opens */
-  const rv=a.dataset.rv,pr=rv&&$("mtabs")&&(PAGES[cur].props||[]).find(x=>x.opts.includes(rv));if(pr){sel[pr.k]=rv;drawProps();drawStage()}
-  if($("mtabs")){const tb=a.dataset.ra&&$("mtabs").querySelector(`[data-k="${a.dataset.ra}"]`);if(tb)tb.click();if(tb||pr)$("inspect").scrollIntoView({behavior:"smooth",block:"start"});return}
-  /* a page of variant blocks: go to the block of that variant, or to the row of the line's token, and flash it */
-  const bl=[...$("main").querySelectorAll(".vblock")];const lv=x=>x.dataset.v.toLowerCase(),txt=a.textContent.toLowerCase();let b=rv?bl.find(x=>lv(x)==rv)||bl.find(x=>lv(x).startsWith(rv)):null,hit=null;
-  if(a.dataset.rt)for(const x of b?[b]:bl){const c=[...x.querySelectorAll(".vtok code")].find(c=>c.textContent==a.dataset.rt);if(c){hit=c.closest("tr");b=x;break}}
-  if(!hit&&!b)b=bl.find(x=>txt.includes(lv(x)))||bl[0];   /* no variant and no token row: the block the line names, or the first one */
-  const t=hit||b;if(t){t.scrollIntoView({behavior:"smooth",block:"center"});t.classList.remove("relhit");void t.offsetWidth;t.classList.add("relhit")}}});
+/* SHOW: go to the exact place of a change and light it up for a moment (class relhit, chrome-extra.css).
+   Order: the row of its token (in the variant block it names first, else anywhere), else the variant block it names ("New kind: dot" -> block Dot;
+   the first block whose name starts with it also counts), else the state rows it names in the token tables ("New state: disabled" -> every Disabled row),
+   else on a page of variant blocks the block whose name the line says, else the preview (the variant set in the pickers, the tab of its area opened). */
+const showChange=(rv,ra,rt,txt="")=>{const M=$("main"),bl=[...M.querySelectorAll(".vblock")],lv=x=>x.dataset.v.toLowerCase(),hit=els=>{els=els.filter(Boolean);if(!els.length)return false;els[0].scrollIntoView({behavior:"smooth",block:"center"});
+  els.forEach(x=>{x.classList.remove("relhit");void x.offsetWidth;x.classList.add("relhit");setTimeout(()=>x.classList.remove("relhit"),2600)});return true};
+ const vb=rv?bl.find(x=>lv(x)==rv)||bl.find(x=>lv(x).startsWith(rv)):null,rowIn=r=>[...r.querySelectorAll("tbody tr")].filter(tr=>[...tr.querySelectorAll("code")].some(c=>c.textContent==rt)).slice(0,1);
+ if(rt&&(hit(vb?rowIn(vb):[])||hit(rowIn(M))))return;
+ if(vb&&hit([vb]))return;
+ if(rv&&hit([...M.querySelectorAll(".vtok tr[data-pick] td.w")].filter(td=>td.textContent.trim().toLowerCase()==rv).map(td=>td.parentNode)))return;
+ if(!$("mtabs")&&txt&&hit([bl.find(x=>txt.includes(lv(x)))]))return;
+ const pr=rv&&(PAGES[cur].props||[]).find(x=>x.opts.includes(rv));if(pr&&$("props")){sel[pr.k]=rv;drawProps();drawStage()}
+ const tb=ra&&$("mtabs")&&$("mtabs").querySelector(`[data-k="${ra}"]`);if(tb)tb.click();hit([$("inspect")||$("stage")||M.querySelector(".vblock")])};
+/* routing: a row of the Changes page opens its page and shows the place; a Show line of a change log shows the place on this page */
+$("main").addEventListener("click",e=>{const g=e.target.closest("[data-rg]");if(g){if(g.dataset.area&&PAGES[g.dataset.rg].kind!="doc")insp=g.dataset.area;const d={...g.dataset},wh=((g.querySelector(".wh")||g).textContent||"").toLowerCase();go(d.rg);if(PAGES[d.rg].kind!="doc")setTimeout(()=>showChange(d.rv,d.area,d.rt,wh),80);try{history.replaceState(null,"","#"+d.rg)}catch(x){}return}
+ const a=e.target.closest("#relbox [data-ra],#relbox [data-rv]");if(a)showChange(a.dataset.rv,a.dataset.ra,a.dataset.rt,((a.querySelector(".wh")||a).textContent||"").toLowerCase())});
 if(location.hash.slice(1).split("-")[0]=="changes")cur="changes";
 drawVer();drawNav();drawPage();

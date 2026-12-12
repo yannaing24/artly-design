@@ -10,4 +10,5 @@ PAGES.progressrow={level:"Molecules",title:"Progress row",desc:kitDesc("Progress
    spacing:"8 above and below, 16 at the sides (progressRow.padding). 12 between the picture and the text (progressRow.gap). Height is not a token: 8 + 32 + 8 = 48. The picture is 32 (unit.8). The line is 2 high (stroke.strong) and sits on the bottom edge, from side to side.",
    type:"type.label.md at weight 500, one line.",
    radius:"None for the row. The picture has a small corner of 8 (unit.2)."},
+  usage:["Use it on top of the feed while a post is being sent.","The line at the bottom fills as the work goes on.","It goes away by itself when the work is done."],
   gallery:()=>kv("How far",`<div style="width:390px;display:flex;flex-direction:column;gap:var(--unit-3)">${[8,50,92].map(v=>progressRow("art07","Posting…",v)).join("")}</div>`)};
