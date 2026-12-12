@@ -79,5 +79,13 @@ if os.path.isdir("docs/features"):
         keys={norm(x) for x in re.findall(r'SHEET\.push\(\{\s*id:\s*"([^"]+)"',src)+re.findall(r'SHEET\.push\(\{[^\n]*?title:\s*"([^"]+)"',src)+[re.sub(r"^\d+[-_]","",os.path.basename(f)[:-3])]}-{""}
         if not any(k and ft and(k in ft or ft in k) for k in keys for ft in feats):
             warn.append(f"{f} has no feature file in docs/features/ (looked for: {', '.join(sorted(keys))}). Make one from docs/templates/FEATURE.md.")
+# SYNC (designer, 2026-12-09): a page never draws its own copy of a part and labels it with the part's name; it calls the part's helper from components/
+_kit=set(re.findall(r'KIT\.push\(\["([^"]+)"',"".join(rd(f) for f in g("components"))))-{"Card"}
+_hand=[]
+for f in g("pages"):
+    for m in re.finditer(r'(?:named\(|data-c=\\?")"?([^"\\]+)"',rd(f)):
+        if 'data-changed' in rd(f)[m.end():m.end()+200].split('>')[0]:continue  # a proposed change waiting for the designer's yes (its card is in the New components box)
+        if m.group(1) in _kit:_hand.append(f);warn.append(f'{f} draws its own "{m.group(1)}" (line {rd(f)[:m.start()].count(chr(10))+1}). Use the part\'s helper from components/ so it stays in sync with the storybook.')
+print(f"Sync: {len(_hand)} hand-drawn part copies on screens" + ("" if _hand else " (all screen parts come from components/)"))
 for w in warn:print("WARNING: "+w)
 print(f"built dist/: storybook.html ({counts}), screen-sheet.html ({info['screens']} screens), {r.stdout.strip()}")

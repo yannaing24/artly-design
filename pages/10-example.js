@@ -49,7 +49,7 @@ SHEET.push({id:"example",title:"Example",sub:"Sample screens built from the star
  s:["Saved","Inner page · follows the theme",`<div class="sc ui light themed"${t({bg:"surface.base",fg:"text.default"})}>${sb("text.default")}
  ${topbar("Saved","back","")}
  <div class="pad stack">${chips(["All","This week"])}
- ${card(li("heart","Morning walk","Saved today",ic("heart","icon.brand","s"))+li("heart","Weekend plan","Saved last week",ic("heart","icon.brand","s")),0)}</div>
+ ${card(li("heart","Morning walk","Saved today",`<span data-ui="Saved heart">${ic("heart","icon.brand","s")}</span>`)+li("heart","Weekend plan","Saved last week",`<span data-ui="Saved heart">${ic("heart","icon.brand","s")}</span>`),0)}</div>
  ${toastTop(toast("success","Removed from Saved","Undo"))}
  <div class="dock">${navbar(0)}</div></div>`]},
 {id:"EX-02",status:"Draft",notes:[

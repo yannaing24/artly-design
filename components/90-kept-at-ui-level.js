@@ -13,4 +13,8 @@ const KEPT=[
  {name:"Summary row",date:"2026-12-07",what:"Inside a Card on the Home screen: an Avatar, a title with a small line under it, and a Badge at the end.",
   why:"It is a few parts in a row, on one screen only. The Avatar, the Badge and the Card are components; the row is not.",
   screens:["EX-01"],later:"When a second real screen needs the same row, for example a list of summaries.",near:"card",
-  draw:()=>card(`<div class="row"><div style="display:flex;gap:var(--unit-3);align-items:center">${avatar("AK")}<div><b>Weekly summary</b><div${t({fg:"card.text.subtle"})} style="font-size:var(--type-label-sm)">3 new items since Monday</div></div></div>${badge("error","3")}</div>`)}];
+  draw:()=>card(`<div class="row"><div style="display:flex;gap:var(--unit-3);align-items:center">${avatar("AK")}<div><b>Weekly summary</b><div${t({fg:"card.text.subtle"})} style="font-size:var(--type-label-sm)">3 new items since Monday</div></div></div>${badge("error","3")}</div>`)},
+ {name:"Saved heart",date:"2026-12-12",what:"A brand-color heart at the end of a List item on the Saved screen. The screen marks it with data-ui=\"Saved heart\", so the sync check skips it.",
+  why:"The List item has no saved state; the heart is screen content placed in its end slot, on one screen only.",
+  screens:["EX-04"],later:"When a second screen shows saved items, add a saved option to the List item.",near:"listitem",
+  draw:()=>card(li("heart","Morning walk","Saved today",`<span data-ui="Saved heart">${ic("heart","icon.brand","s")}</span>`),0)}];

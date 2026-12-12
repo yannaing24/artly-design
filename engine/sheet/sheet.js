@@ -195,3 +195,6 @@ window.addEventListener("hashchange",fromHash);
 setMode(THEMES[0]);fromHash();
 window.addEventListener("resize",fit);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(refit);
+/* Shortcut D: switch Light / Dark (not while typing), the same as in the storybook. */
+document.addEventListener("keydown",e=>{if(e.key.toLowerCase()!="d"||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)||THEMES.length<2)return;e.preventDefault();setMode(document.documentElement.dataset.mode=="dark"?"light":"dark")});
+document.querySelectorAll("#mode button").forEach(b=>b.title=b.textContent.trim()+" (press D to switch)");

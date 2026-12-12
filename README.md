@@ -85,3 +85,13 @@ Each release has a tag (`v0.1.0`, `v0.2.0`), so you can ask: "Undo version 0.2.0
 ## Deploy
 
 Deploy `main` and `preview` as two separate sites (Vercel recommended; steps and rollback in `docs/deploy.md`), so reviewers can compare them. Build a copy of each branch in a temporary folder, so the working folder stays on its branch. Free links are public: anyone with the link can open them.
+
+## Keyboard shortcuts
+
+| Key | Where | What it does |
+|---|---|---|
+| `D` | Storybook and screen sheet | Switch Light / Dark. Your picks (properties, tab, zoom, scroll) stay. |
+| `/` | Screen sheet | Search screens. |
+| `Esc` | Both | Close a menu, the Inspect pin or the side panel. |
+
+Keys do nothing while you type in a field. Cmd + N, Cmd + T and Cmd + W belong to the browser, so pages cannot use them.

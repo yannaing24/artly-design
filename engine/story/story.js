@@ -320,7 +320,13 @@ if(EMBED)addEventListener("message",e=>{const d=e.data;if(d&&d.sbPick&&e.source=
 addEventListener("message",e=>{const d=e.data;if(d&&d.sbGo&&PAGES[d.sbGo]&&[...document.querySelectorAll("iframe.vfr")].some(f=>f.contentWindow==e.source)){go(d.sbGo);try{history.replaceState(null,"","#"+d.sbGo)}catch(x){}return}if(!d||d.sbFrame==null)return;const f=document.querySelector("#v-"+d.sbFrame+" iframe");if(f&&e.source==f.contentWindow)f.style.height=d.h+"px"});
 const setMode=m=>{const r=document.documentElement;r.dataset.mode=m;r.dataset.theme=m;document.querySelectorAll("#mode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m==m))};
 const go=id=>{if(!PAGES[id])return;cur=id;sel={};drawNav();drawPage();scrollTo(0,0)};
-$("mode").addEventListener("click",e=>{const b=e.target.closest("button[data-m]");if(!b)return;setMode(b.dataset.m);drawPage()});
+/* Light / Dark changes colors only (designer, 2026-12-09): variant frames are not reloaded; each frame gets the new mode and redraws itself with its own picks (properties, tab). */
+$("mode").addEventListener("click",e=>{const b=e.target.closest("button[data-m]");if(!b)return;setMode(b.dataset.m);
+ const frs=[...document.querySelectorAll("iframe.vfr")];
+ if(!frs.length){drawPage();return}
+ const y=scrollY;$("main").querySelectorAll(".themed").forEach(x=>{x.classList.remove("light","dark");x.classList.add(b.dataset.m)});
+ frs.forEach(f=>{try{f.contentWindow.postMessage({sbMode:b.dataset.m},"*")}catch(x){}});scrollTo(0,y)});
+addEventListener("message",e=>{if(EMBED&&e.data&&e.data.sbMode&&e.source==parent){setMode(e.data.sbMode);drawPage()}});
 $("nav").addEventListener("click",e=>{const b=e.target.closest("button[data-go]");if(b){go(b.dataset.go);try{history.replaceState(null,"","#"+b.dataset.go)}catch(x){}}});
 $("toc").addEventListener("click",e=>{const b=e.target.closest("button[data-to]");if(b){const t=$(b.dataset.to);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})}});
 $("main").addEventListener("click",e=>{const gb=e.target.closest("[data-go]");if(gb){if(EMBED){parent.postMessage({sbGo:gb.dataset.go},"*");return}go(gb.dataset.go);try{history.replaceState(null,"","#"+gb.dataset.go)}catch(x){}return}const mt=e.target.closest("#mtabs button");if(mt){insp=mt.dataset.k;document.querySelectorAll("#mtabs button").forEach(b=>b.setAttribute("aria-pressed",b==mt));drawStage();return}
@@ -353,7 +359,7 @@ if(PROJ_READ&&PROJ.setupDone!==true&&!EMBED)document.body.insertAdjacentHTML("af
 /* every menu item has a page, and every kit part has a menu item. This runs here, after every page file (it was in docs.js, before structure.js had made its page: "Token structure" was reported by mistake). */
 NAVS.forEach(([h,items])=>items.forEach(([n,id])=>{if(!id||!PAGES[id])BAD.add("menu item without a page: "+n);else if(PAGES[id].title!=n)BAD.add("menu name is not the page title: "+n)}));
 KIT.forEach(k=>{if(!NAVS.some(g=>g[1].some(it=>it[0]==k[0])))BAD.add("kit part without a page: "+k[0])});
-{const HW=location.hash.slice(1).split("-");setMode(ONE_THEME?THEMES[0]:EMBED&&EMBED.m?EMBED.m:HW.includes("light")?"light":"dark");if(PAGES[HW[0]])cur=HW[0];const mo=MODES.find(x=>HW.includes(x[0]));if(mo)insp=mo[0];
+{const HW=location.hash.slice(1).split("-");setMode(ONE_THEME?THEMES[0]:EMBED&&EMBED.m?((()=>{try{return parent.document.documentElement.dataset.mode}catch(x){}})()||EMBED.m):HW.includes("light")?"light":"dark");if(PAGES[HW[0]])cur=HW[0];const mo=MODES.find(x=>HW.includes(x[0]));if(mo)insp=mo[0];
  if(HW.includes("noguide"))GUIDE=false;{const zz=HW.find(x=>/^z[124]$/.test(x));if(zz)ZOOM=+zz.slice(1)}
  /* inside a frame: the page is the one variant. Its option is fixed and leaves the pickers, and State lists only the states this variant has. */
  if(EMBED&&PAGES[EMBED.page]){cur=EMBED.page;const pg=PAGES[cur];PAGES[cur]={...pg,full:pg,props:pg.props.filter(p=>p.k!=EMBED.k&&(!p.when||p.when.includes(EMBED.v))).map(p=>p.k=="state"&&EMBED.states?{...p,opts:EMBED.states}:p),render:p=>pg.render({[EMBED.k]:EMBED.v,...p})};   /* the variant is fixed; only a play (modes.js) may change it, inside its own block */
@@ -364,3 +370,9 @@ KIT.forEach(k=>{if(!NAVS.some(g=>g[1].some(it=>it[0]==k[0])))BAD.add("kit part w
  if(HW.includes("menu1"))setTimeout(()=>{const b=document.querySelector("#props .ddb");if(b)b.click()},350);
  if(HW.includes("pickoutline"))setTimeout(()=>{document.querySelector("#props .ddb").click();const o=document.querySelector('#props [data-v="outline"]');if(o)o.click()},350);
  if(HW.includes("check"))setTimeout(()=>{const pre=document.createElement("pre");pre.id="chk";pre.hidden=true;pre.textContent=JSON.stringify(window.__sb);document.body.appendChild(pre)},400)}
+/* Shortcut D: switch Light / Dark (not while typing). Cmd + N cannot be used: the browser takes it first. A variant frame passes the key to the page. */
+document.addEventListener("keydown",e=>{if(e.key.toLowerCase()!="d"||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)||ONE_THEME)return;e.preventDefault();
+ if(EMBED){parent.postMessage({sbToggleMode:1},"*");return}
+ const nb=document.querySelector(`#mode button[data-m="${document.documentElement.dataset.mode=="dark"?"light":"dark"}"]`);if(nb)nb.click()});
+addEventListener("message",e=>{if(!EMBED&&e.data&&e.data.sbToggleMode){const nb=document.querySelector(`#mode button[data-m="${document.documentElement.dataset.mode=="dark"?"light":"dark"}"]`);if(nb)nb.click()}});
+document.querySelectorAll("#mode button").forEach(b=>b.title=b.textContent.trim()+" (press D to switch)");
