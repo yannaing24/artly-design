@@ -1,7 +1,7 @@
 /* Box "New post": from the + button on Home until the post shows in the feed. EVERY New post screen has one layout, drawn by newPost() (designer, 2026-12-07: the X style look, "make these are align").
    Every piece is a real part now: Top bar (a word at the start), Button (primary, quiet, danger), Avatar, Text field (area), Media (editing), Icon button, Bottom sheet, List item, Switch, Radio, Media choice.
    Two pieces are UI level (page layout made of real parts, marked data-ui): the typing area with the avatar, and the tool row. Only the phone's keyboard is a plain block (drKeyboard). */
-const NEWTEXT="Big wave, small boat. Gouache on paper, scanned.",NEWTAGS=["gouache","ocean"],NEWPICS=["art07","art05"];
+const NEWTEXT="Big wave, small boats. Woodblock print, scanned.",NEWTAGS=["woodblock","ocean"],NEWPICS=["art07","art05"];
 /* newPost({text, tags, pics, locked, kb, over}): one New post screen.
    - Top bar: "Cancel" at the start, the small Post button at the end. Post is on when there is text or a picture (text alone is enough), else off.
    - Mina's avatar, and beside it the placeholder or the typed text. Under the text, in line with it, the picked pictures (the real Media part, editing). No Add tile: pictures come from the picture tool.
@@ -63,7 +63,7 @@ flowScreen("NEW-05","New post, leaving without posting",[
 flowScreen("NEW-07","New post, a tall first picture",[
   "Three pictures: the same sideways row as in the feed, each with its own remove button.",
   "The row takes the height of its first picture, 400 at most. The column is narrower than in the feed, so this row is 352 high."],
- newPost({text:"Three new pieces for the spring print set. More soon.",tags:["prints","gouache"],pics:["art06","art07","art09"]})),
+ newPost({text:"Three new pieces for the spring print set. More soon.",tags:["prints","woodblock"],pics:["art06","art07","art09"]})),
 flowScreen("NEW-09","New post, one picture only",[
   "One picture is as wide as the text column and keeps its own shape. This one is tall, so it is cut at 400, the height limit of Media.",
   "No text is needed: a picture alone can be posted, so Post is on."],

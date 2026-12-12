@@ -2,7 +2,7 @@
    Its parts are real: Top bar, Avatar, Verified badge, Button, Media, Action pill, Icon button, Subscribe teaser, Comment, Text field.
    Four pieces stay at UI level (designer, 2026-12-07): they are layout of this page, built from real parts, and not components.
    Each marks its root with data-ui="Name", so the panel of a screen lists it as UI level. Their layout classes have the .ul- prefix (the end of engine/app.css). */
-const OPENED={who:PEOPLE[1],pics:["art06"],text:"The quiet path. Painted over three evenings.",tags:["forest","digitalpainting"],when:"9:12 AM · Dec 4",views:"12.4K",counts:[48,21,"1.2K"],liked:1};
+const OPENED={who:PEOPLE[1],pics:["art06"],text:"The quiet path. Painted over three evenings.",tags:["forest","oilpainting"],when:"9:12 AM · Dec 4",views:"12.4K",counts:[48,21,"1.2K"],liked:1};
 
 /* ---- UI level: page layout, not components ---- */
 /* Artist row: Avatar, the name with the Verified badge, the handle, and something at the end (the white Follow Button). */

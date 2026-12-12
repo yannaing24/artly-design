@@ -1,0 +1,7 @@
+/* Change notes of the Artist profile, version 0.2.0 (in review): the plan card of the Subscribers tab (PROF-03) and the glow look of Button, now real parts in the storybook.
+   The designer (2026-12-07): "For plan card, I will go with your suggestion. Same for all plans row." The glow: "Add a glow look to Button."
+   for:"profile" says the part was made or changed for the Artist profile. The fields are explained at the top of engine/release-start.js. */
+CHANGES.push({"v":"0.2.0","kind":"new","page":"plancard","for":"profile","what":"New part: one plan on a violet card, with its name, the price a month, what it gives, and a glowing Subscribe. The popular plan has a \"Most popular\" mark. Option: the row \"See all 3 plans\" under it (the real List item in a Card)."});
+CHANGES.push({"v":"0.2.0","kind":"changed","page":"button","for":"profile","what":"New look: glow, for Subscribe on the Plan card. The fill is gradient.glow with shadow.glow, like the glow Icon button. States: default, pressed, disabled."});
+CHANGES.push({"v":"0.2.0","kind":"changed","page":"button","for":"profile","area":"color","token":"gradient.glow.pressed","after":"action.brand.strong.default → action.brand.strong.pressed","what":"New token: the pressed fill of the glow look, one step deeper than gradient.glow."});
+CHANGES.push({"v":"0.2.0","kind":"changed","screen":"PROF-03","what":"The plan card is now the real Plan card, with the real Button glow and the row to all plans. It looks the same."});

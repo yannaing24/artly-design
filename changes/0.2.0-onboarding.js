@@ -1,0 +1,5 @@
+/* Change notes of the Onboarding feature, version 0.2.0 (in review): free mock screens (splash and three slides) in the look "Color and play". The designer confirmed the look (2026-12-07). The fields are explained at the top of engine/release-start.js. */
+CHANGES.push({"v":"0.2.0","kind":"new","screen":"ONB-01","what":"New screen: Onboarding splash, the whole screen violet with the name big and white (the look \"Color and play\")."});
+CHANGES.push({"v":"0.2.0","kind":"new","screen":"ONB-02","what":"New screen: slide 1 \"Share your art\", five paintings fanned like cards on a violet field (the look \"Color and play\")."});
+CHANGES.push({"v":"0.2.0","kind":"new","screen":"ONB-03","what":"New screen: slide 2 \"Find artists you love\", one painting in an arch with artists around it, rose mood (the look \"Color and play\")."});
+CHANGES.push({"v":"0.2.0","kind":"new","screen":"ONB-04","what":"New screen: slide 3 \"Talk art together\", artists' comments around one painting, \"12 artists are talking\". Replaces \"Earn from your fans\"."});

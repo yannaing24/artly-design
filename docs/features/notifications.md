@@ -29,7 +29,7 @@ Everyone. Artists with a subscription get the extra kinds: subscribed, rated, pa
 - **Day labels:** "Today" with a count of new ones, then "This week".
 - **Rows:** an avatar (40) with a small icon on its corner that shows the kind, the text with the name in bold, the time. On the right: a thumbnail of the post, a button, or an amount.
 - **Kinds shown:** subscribed (with "+$5/mo"), liked, commented (with the comment), followed (with Follow back), reposted, rated the subscription (with stars and the review), payout (from Artly, with the amount), mentioned.
-- **Floating nav** with the bell active, and the glowing + button.
+- **Floating nav** with the bell active, and the flat round + button.
 
 ## Rules and states
 - Unread rows have a violet dot and brighter text. Read rows are dimmer.

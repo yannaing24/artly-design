@@ -1,0 +1,30 @@
+/* Change notes of the Artist profile, version 0.2.0 (in review): the tabs, now a real part in the storybook. The picture grid was a part here too; the designer then made it UI level (2026-12-07): only Picture is a part.
+   The designer (2026-12-07): "Line tabs: we go with your suggestion. Same for the picture grid."
+   for:"profile" says the part was made or changed for the Artist profile. The fields are explained at the top of engine/release-start.js. */
+CHANGES.push({"v":"0.2.0","kind":"changed","page":"headertabs","for":"profile","what":"New kind: line. Small tabs that share the row, with a line under the open one. A tab is default, pressed or active, and one tab may carry a small lock. The big kind did not change."});
+CHANGES.push({"v":"0.2.0","kind":"changed","page":"headertab","for":"profile","area":"color","variant":"Line","token":"headerTabs.line.text.default","after":"text.muted","what":"New token: the word of a tab at rest."});
+CHANGES.push({"v":"0.2.0","kind":"changed","page":"headertab","for":"profile","area":"color","variant":"Line","token":"headerTabs.line.text.pressed","after":"text.subtle","what":"New token: the word of a tab while it is pressed."});
+CHANGES.push({"v":"0.2.0","kind":"changed","page":"headertab","for":"profile","area":"color","variant":"Line","token":"headerTabs.line.text.active","after":"text.default","what":"New token: the word of the open tab."});
+CHANGES.push({"v":"0.2.0","kind":"changed","page":"headertab","for":"profile","area":"color","variant":"Line","token":"headerTabs.line.icon.default","after":"icon.muted","what":"New token: the lock at rest."});
+CHANGES.push({"v":"0.2.0","kind":"changed","page":"headertab","for":"profile","area":"color","variant":"Line","token":"headerTabs.line.icon.pressed","after":"icon.subtle","what":"New token: the lock while its tab is pressed."});
+CHANGES.push({"v":"0.2.0","kind":"changed","page":"headertab","for":"profile","area":"color","variant":"Line","token":"headerTabs.line.icon.active","after":"icon.default","what":"New token: the lock on the open tab."});
+CHANGES.push({"v":"0.2.0","kind":"changed","page":"headertab","for":"profile","area":"color","variant":"Line","token":"headerTabs.line.underline.active","after":"text.default","what":"New token: the line under the open tab."});
+CHANGES.push({"v":"0.2.0","kind":"changed","page":"headertabs","for":"profile","area":"color","variant":"Line","token":"headerTabs.line.divider","after":"border.soft","what":"New token: the thin line under the row."});
+CHANGES.push({"v":"0.2.0","kind":"changed","page":"headertabs","for":"profile","area":"color","variant":"Line","token":"headerTabs.line.bg","after":"surface.default","what":"New token: the band behind the tabs when they are pinned."});
+CHANGES.push({"v":"0.2.0","kind":"changed","page":"headertabs","for":"profile","area":"spacing","variant":"Line","token":"headerTabs.line.padding.x","after":"unit.1.5","what":"New token: 6 at the sides of the row."});
+CHANGES.push({"v":"0.2.0","kind":"changed","page":"headertab","for":"profile","area":"spacing","variant":"Line","token":"headerTabs.line.tab.padding.y","after":"unit.3","what":"New token: 12 above and below the word of a tab."});
+CHANGES.push({"v":"0.2.0","kind":"changed","page":"headertab","for":"profile","area":"spacing","variant":"Line","token":"headerTabs.line.tab.gap","after":"unit.1","what":"New token: 4 between the lock and the word."});
+CHANGES.push({"v":"0.2.0","kind":"changed","page":"headertab","for":"profile","area":"type","variant":"Line","what":"The line kind is type.label.md at weight 500, 20 high."});
+/* the screens that now draw the real tabs (and real Pictures in the grid). They look the same, but the tab row is 1 taller (46, it was 45): its word is now 20 high, a number of the list. */
+CHANGES.push({"v":"0.2.0","kind":"changed","screen":"PROF-01","what":"The tabs are now the real Header tabs (line kind), and the picture grid is made of real Pictures. The tab row is 1 taller (46)."});
+CHANGES.push({"v":"0.2.0","kind":"changed","screen":"PROF-02","what":"The tabs are now the real Header tabs (line kind), and the picture grid is made of real Pictures. The tab row is 1 taller (46)."});
+CHANGES.push({"v":"0.2.0","kind":"changed","screen":"PROF-03","what":"The tabs are now the real Header tabs (line kind), and the picture grid is made of real Pictures. The tab row is 1 taller (46)."});
+CHANGES.push({"v":"0.2.0","kind":"changed","screen":"PROF-04","what":"The tabs are now the real Header tabs (line kind), and the picture grid is made of real Pictures. The tab row is 1 taller (46)."});
+CHANGES.push({"v":"0.2.0","kind":"changed","screen":"PROF-11","what":"The tabs are now the real Header tabs (line kind), and the picture grid is made of real Pictures. The tab row is 1 taller (46)."});
+CHANGES.push({"v":"0.2.0","kind":"changed","screen":"PROF-12","what":"The tabs are now the real Header tabs (line kind), and the picture grid is made of real Pictures. The tab row is 1 taller (46)."});
+CHANGES.push({"v":"0.2.0","kind":"changed","screen":"PROF-13","what":"The tabs are now the real Header tabs (line kind), and the picture grid is made of real Pictures. The tab row is 1 taller (46)."});
+CHANGES.push({"v":"0.2.0","kind":"changed","screen":"PROF-14","what":"The tabs are now the real Header tabs (line kind), and the picture grid is made of real Pictures. The tab row is 1 taller (46)."});
+CHANGES.push({"v":"0.2.0","kind":"changed","screen":"PROF-05","what":"The tabs are now the real Header tabs (line kind). The tab row is 1 taller (46)."});
+CHANGES.push({"v":"0.2.0","kind":"changed","screen":"PROF-06","what":"The tabs are now the real Header tabs (line kind). The tab row is 1 taller (46)."});
+CHANGES.push({"v":"0.2.0","kind":"changed","screen":"PROF-15","what":"The tabs are now the real Header tabs (line kind). The tab row is 1 taller (46)."});
+CHANGES.push({"v":"0.2.0","kind":"changed","screen":"PROF-16","what":"The tabs are now the real Header tabs (line kind). The tab row is 1 taller (46)."});

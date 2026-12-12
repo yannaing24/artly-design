@@ -21,7 +21,7 @@ const homeScrolled=(px,inner,after="")=>`${sb("text.default")}${headerTabs(["For
 const HOME02PX=212;
 /* sample posts of the Following tab. Amara's picture is tall (3:4): at the width of the column it would be 421 high, so Media cuts it at 400. */
 const FOLLOWING={
- amara:{who:PEOPLE[5],time:"5h",text:"Portrait with spring flowers. Oil pastel.",tags:["portrait","oilpastel"],pics:["art04"],counts:[9,2,87]}};
+ amara:{who:PEOPLE[5],time:"5h",text:"Portrait with spring flowers. Pastel on paper.",tags:["portrait","pastel"],pics:["art04"],counts:[9,2,87]}};
 SHEET.push({id:"home",title:"Home",sub:"The feed, its two tabs, and what the user can do on a post.",
  lines:[
   {title:"Browse",steps:["HOME-01",["HOME-02","scroll down"],["HOME-08","scroll to the end"]]},

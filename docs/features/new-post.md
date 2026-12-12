@@ -16,7 +16,7 @@ As simple as writing a post on X: type, add pictures, post. Tags are typed in th
 Artists. Any user can post, so every user is a possible artist.
 
 ## User flow
-1. The user taps the glowing **+** button in the nav. The screen opens with the keyboard up (`NEW-01`).
+1. The user taps the **+** button beside the nav. The screen opens with the keyboard up (`NEW-01`).
 2. They type the text. A word that starts with # becomes a tag (`NEW-08`).
 3. They tap the picture tool and choose pictures in the picker, as many as they like (`NEW-03`). The pictures show under the text; the x on a picture takes it away (`NEW-02`).
 4. They can tap the line "Everyone can see this". The sheet "Post settings" opens (`NEW-04`): who can see the post, comments on or off, work in progress. After "Subscribers only" the line reads "Only subscribers can see this" (`NEW-10`).

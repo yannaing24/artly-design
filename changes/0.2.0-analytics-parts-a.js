@@ -1,0 +1,5 @@
+/* Change notes of the Analytics parts, version 0.2.0 (in review): Stat card and Post stats row, now real parts in the storybook.
+   The designer approved the suggestions of the box "New components for Analytics" (pages/72-analytics-components.js) on 2026-12-07.
+   for:"analytics" says the part was made for the Analytics screens. The fields are explained at the top of engine/release-start.js. */
+CHANGES.push({"v":"0.2.0","kind":"new","page":"statcard","for":"analytics","what":"New part: one number of the dashboard. The label, the big number and its change in a soft pill (up green, down red). States: pressed, chosen (a violet edge) and no data. Size sm: label and number only."});
+CHANGES.push({"v":"0.2.0","kind":"new","page":"poststatsrow","for":"analytics","what":"New part: one post with its numbers. Thumbnail, caption, day, views, likes, saves and a small sparkline. Size md in the list, lg for the best post; a small lock on a subscriber-only post. Pressed: a tap opens the post's numbers."});

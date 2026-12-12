@@ -28,14 +28,14 @@
    - UI LEVEL: a piece the designer decided NOT to make a component (the list and the reasons: components/90-kept-at-ui-level.js) is marked data-ui="Name" on its root. It is not a draft:
      the panel of the screen lists it under "UI level (not components)", the "new components" boxes ignore it, and the search finds it. It is built from real parts.
    A box of REAL COMPONENTS (comps:{feature, from, cards}) sits beside a feature box and shows the parts that were new or changed for that feature, each with developer notes.
-   Its list is read from the change notes (for:"feature"); see pages/13-home-components.js. It adds no screens.
-   A box can also be a box of DRAFT cards: it has parts:{from, real, samples} and no lines. It adds no screens. No such box is on the sheet now (2026-12-07): no draft is left. To make one again:
+   Its list is read from the change notes (for:"feature"); see pages/13-home-components.js. It adds no screens. A foundation page (Typography) gets a card only when the box names it: page:"typography" on the card.
+   A box can also be a box of DRAFT cards: it has parts:{from, real, samples} and no lines. It adds no screens. The profile drafts became real parts, the onboarding drafts were kept at UI level; Analytics has such a box (pages/72-analytics-components.js). To make one:
      SHEET.push({id, title, sub, screens:[], beside:"box id" (optional: it sits to the right of that box),
        parts:{from:["home","HOME-","NEW-06"]  which screens are read: a box id, the start of an ID, or one screen ID
               real:["Toast"]                   drafts that became real parts: shown as small chips
               none:"Nothing left"              the line that shows when no card is left
               suggest:1, questions:[...]       optional: a line "Suggestion: ..." on every card (third entry of its sample, or "To decide"), and short lines under the cards
-              samples:{"Name of the mark":["what it is, one line",()=>how it is drawn on its own,"the suggestion"]}}});
+              samples:{"Name of the mark":["what it is, one line",()=>how it is drawn on its own,"the suggestion",["PROF-01"] the 1 or 2 screens where it is seen best (optional: else the first two),"the options it has" (optional: a line "Options: ...")]}}});
    The cards are NOT typed: the sheet reads the marks on the screens named in "from": data-draft (a new part), data-kind (a new kind of a part we have), data-look (a new look or state).
    A mark with no sample stops the build. A sample that no screen uses is simply not shown.
    The notes of a screen are not drawn on the canvas. They show in the panel at the right when the screen is clicked, with the parts it is made of and its drafts.
