@@ -50,8 +50,14 @@ details.grp.more>.gal{border:0;border-top:1px solid var(--line);border-radius:0}
 .keptc .kw{margin:6px 0 12px;font-size:13.5px;color:var(--dim)}
 .keptc dl{margin:0;display:grid;grid-template-columns:118px 1fr;gap:8px 12px;font-size:13.5px}
 .keptc dt{color:var(--faint)}.keptc dd{margin:0}
+/* the piece itself, drawn by the screen's own function, on the page color */
+.keptpic{margin:0 0 14px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface-default);color:var(--text-default)}
 .keptc a{color:var(--accent);text-decoration:none;margin-right:8px;white-space:nowrap}.keptc a:hover{text-decoration:underline}
 .keptline{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-10px 0 20px;font-size:13px;color:var(--dim)}
 .keptline span{font-weight:600;color:var(--fg)}
 .keptline button{font:500 13px var(--ff);border:1px solid var(--line);border-radius:999px;padding:3px 11px;background:var(--panel);color:var(--fg);cursor:pointer}
 .keptline button:hover{border-color:var(--accent)}
+
+/* a "Show" link of the change log flashes the block or token row it goes to */
+.relhit{animation:relhit 1.8s ease-out}
+@keyframes relhit{0%,40%{outline:2px solid #f5b53d;outline-offset:2px}100%{outline:2px solid transparent;outline-offset:2px}}

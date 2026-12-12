@@ -95,7 +95,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .pc-none{margin:0;font-size:24px;color:var(--dim)}
 /* a suggestion is advice, not a fact: a quiet accent color */
 .pc p.pc-sug{color:var(--accent)}
-.pc-sug b{font-weight:600}
+.pc-sug b,.pc-opt b{font-weight:600}
 .pc-q{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:10px;font-size:20px;color:var(--fg)}
 .pc{flex:none;width:430px;display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:14px;border:1px solid var(--line);background:var(--panel)}
 .pc.hit{outline:3px solid var(--accent);outline-offset:8px}
@@ -151,3 +151,42 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .pc-open:hover{text-decoration:underline}
 .pc-ui{margin:0;max-width:1100px;font-size:20px;line-height:1.4;color:var(--fg)}
 .pc-ui a{color:var(--accent);text-decoration:none;white-space:nowrap}
+
+/* ---- CHANGES (CHG in sheet.js). Sheet chrome, in the look of the zoom box; the colors are the badge colors (release.css), so a ring matches its badge. ---- */
+/* the tool bar at the bottom right: the Changes switch, its choice when it is on, then the zoom */
+.ss-tools{position:absolute;right:max(12px,env(safe-area-inset-right,0px));bottom:12px;display:flex;align-items:center;gap:8px}
+.ss-tools .ss-zoom{position:static}
+.ss-chg{display:flex;align-items:center;height:34px;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.ss-chg button{display:flex;align-items:center;gap:7px;height:32px;padding:0 11px 0 9px;border:0;background:none;color:var(--dim);font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer}
+.chg-sw i{position:relative;flex:none;width:22px;height:12px;border-radius:999px;background:color-mix(in srgb,var(--fg) 18%,transparent)}
+.chg-sw i::after{content:"";position:absolute;top:2px;left:2px;width:8px;height:8px;border-radius:999px;background:var(--dim);transition:transform .12s}
+.chg-sw[aria-checked="true"]{color:var(--fg)}
+.chg-sw[aria-checked="true"] i{background:var(--accent)}
+.chg-sw[aria-checked="true"] i::after{transform:translateX(10px);background:var(--bg)}
+.chg-seg{display:flex;align-items:center;gap:2px;height:100%;padding:0 3px;border-left:1px solid var(--line)}
+.chg-seg[hidden]{display:none}
+.ss-chg .chg-seg button{height:26px;padding:0 9px;gap:6px;border-radius:6px}
+.ss-chg .chg-seg button[aria-pressed="true"]{background:var(--inner);color:var(--fg)}
+.cg-dot{flex:none;width:8px;height:8px;border-radius:99px}
+.cg-dot.cg-new{background:var(--rb-new)}.cg-dot.cg-chg{background:var(--rb-chg)}
+@media (prefers-reduced-motion:reduce){.chg-sw i::after{transition:none}}
+/* on the canvas: a screen with no badge fades (.frame.off, above), boxes of cards fade, a screen with a badge gets a ring in its badge color.
+   The ring is a shadow, so the marks of a search hit and of a picked screen (outlines) still show, just outside it. --iz keeps it at least 3 px wide on the screen when zoomed out. */
+/* in a box of cards: a card with no change in review fades, and so does the rest (UI level line, chips, questions); a card with one gets a ring too */
+.ss-world.chg .fl-cards .pc:not([data-cg]),.ss-world.chg .fl-cards :is(.pc-none,.pc-ui,.pc-chip,.pc-q){opacity:.14}
+.ss-world.chg .pc[data-cg]{box-shadow:0 0 0 max(5px,calc(3px*var(--iz,1))) var(--cg)}
+[data-cg="new"]{--cg:var(--rb-new)}[data-cg="changed"]{--cg:var(--rb-chg)}[data-cg="fixed"]{--cg:var(--rb-fix)}
+.ss-world.chg .frame[data-cg] .ph{--cgw:max(8px,calc(3px*var(--iz,1)));box-shadow:0 0 0 var(--cgw) var(--cg),0 22px 44px rgb(0 0 0/.28);outline-offset:calc(var(--cgw) + 6px)}
+/* the list in the side menu: one row per changed screen, as the rows of the search */
+.ss-cl{display:flex;flex-direction:column;gap:2px}
+.ss-cl[hidden]{display:none}
+.ss-cl small em{margin-left:6px;font:500 11px var(--fm);letter-spacing:0;color:var(--dim)}
+.ss-pages .ss-cl button{flex-direction:column;align-items:stretch;gap:2px;white-space:normal;padding:6px 8px}
+.ss-pages .ss-cl button span{display:flex;align-items:flex-start;gap:6px;overflow:visible;font-size:13px;line-height:1.35;color:var(--fg)}
+.ss-cl button b{flex:1;min-width:0;font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ss-cl button code{flex:none;font-family:var(--fm);font-size:12px;line-height:17.5px;color:var(--accent)}
+.ss-pages .ss-cl button em{font:11.5px/1.35 var(--ff);color:var(--faint);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ss-cl button[aria-current="true"]{background:var(--inner)}
+.ss-cl p{margin:0;padding:4px 8px;font-size:12.5px;color:var(--faint)}
+.ss-cl p.cl-pg{padding-top:8px;font-size:12px;font-weight:600;color:var(--dim)}
+@media (max-width:720px){.ss-cl{display:none}}

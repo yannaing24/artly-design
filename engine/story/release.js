@@ -57,7 +57,7 @@ drawPage=function(){if(!inView(cur)){cur="changes";drawNav()}
  const all=logOf(cur),log=all.filter(g=>!relBase(g[0])),past=all.filter(g=>relBase(g[0])),ver=verOf(cur);
  if(past.length&&lede&&!EMBED){const n=past.reduce((a,g)=>a+g[1].length,0),q=c=>`<div class="rl"><i class="rbq">${c.kind}</i><span class="cb"><span class="wh">${c.what||""}</span>${c.token?`<span class="cm"><code>${c.token}</code>${chBA(c)}</span>`:""}</span></div>`;
   lede.insertAdjacentHTML("afterend",`<details class="relbox relpast" id="relpast"><summary>History · ${n} approved ${n==1?"change":"changes"} · ${fmtDate(VERSIONS[vi(past[0][0])][1])}</summary>${past.map(g=>g[1].map(q).join("")).join("")}</details>`)}
- if(log.length&&lede)lede.insertAdjacentHTML("afterend",`<div class="relbox" id="relbox"><h4>Change log${ver?" · version "+ver:""}</h4>${log.map(([v,l])=>`<h5>${v}${vi(v)<0?` <small>In review · not released yet</small>`:` <small>${fmtDate(VERSIONS[vi(v)][1])}</small>`}</h5>`+l.map(c=>pg.kind!="doc"&&(c.area||c.variant)?`<button type="button"${c.area?` data-ra="${c.area}"`:""}${c.variant?` data-rv="${c.variant.split(" · ")[0].toLowerCase()}"`:""}>${chLine(c)}<span class="goto">Show ↓</span></button>`:`<div class="rl">${chLine(c)}</div>`).join("")).join("")}</div>`);
+ if(log.length&&lede)lede.insertAdjacentHTML("afterend",`<div class="relbox" id="relbox"><h4>Change log${ver?" · version "+ver:""}</h4>${log.map(([v,l])=>`<h5>${v}${vi(v)<0?` <small>In review · not released yet</small>`:` <small>${fmtDate(VERSIONS[vi(v)][1])}</small>`}</h5>`+l.map(c=>pg.kind!="doc"&&(c.area||c.variant)?`<button type="button"${c.area?` data-ra="${c.area}"`:""}${c.variant?` data-rv="${c.variant.split(" · ")[0].toLowerCase()}"`:""}${c.token?` data-rt="${c.token}"`:""}>${chLine(c)}<span class="goto">Show ↓</span></button>`:`<div class="rl">${chLine(c)}</div>`).join("")).join("")}</div>`);
  if(pg.kind=="doc"){markRows($("main"),list,true);return}
 
  if($("mtabs"))$("mtabs").querySelectorAll("button").forEach(b=>{const l=list.filter(c=>c.area==b.dataset.k);if(l.length)b.insertAdjacentHTML("beforeend",relBadge([l[0].kind,l[0].what]))});
@@ -78,7 +78,12 @@ document.addEventListener("keydown",e=>{if(e.key=="Escape"&&$("vddm")){$("vddm")
 /* routing: a row of the Changes page opens its page at the right tab; a line of "What changed" opens its tab */
 $("main").addEventListener("click",e=>{const g=e.target.closest("[data-rg]");if(g){if(g.dataset.area&&PAGES[g.dataset.rg].kind!="doc")insp=g.dataset.area;go(g.dataset.rg);try{history.replaceState(null,"","#"+g.dataset.rg)}catch(x){}return}
  const a=e.target.closest("[data-ra],[data-rv]");if(a){/* a log line: the preview switches to the variant of that line (the first one it names), then its tab opens */
-  const rv=a.dataset.rv,pr=rv&&(PAGES[cur].props||[]).find(x=>x.opts.includes(rv));if(pr){sel[pr.k]=rv;drawProps();drawStage();drawStates()}
-  const tb=a.dataset.ra&&$("mtabs").querySelector(`[data-k="${a.dataset.ra}"]`);if(tb)tb.click();if(tb||pr)$("inspect").scrollIntoView({behavior:"smooth",block:"start"})}});
+  const rv=a.dataset.rv,pr=rv&&$("mtabs")&&(PAGES[cur].props||[]).find(x=>x.opts.includes(rv));if(pr){sel[pr.k]=rv;drawProps();drawStage()}
+  if($("mtabs")){const tb=a.dataset.ra&&$("mtabs").querySelector(`[data-k="${a.dataset.ra}"]`);if(tb)tb.click();if(tb||pr)$("inspect").scrollIntoView({behavior:"smooth",block:"start"});return}
+  /* a page of variant blocks: go to the block of that variant, or to the row of the line's token, and flash it */
+  const bl=[...$("main").querySelectorAll(".vblock")];const lv=x=>x.dataset.v.toLowerCase(),txt=a.textContent.toLowerCase();let b=rv?bl.find(x=>lv(x)==rv)||bl.find(x=>lv(x).startsWith(rv)):null,hit=null;
+  if(a.dataset.rt)for(const x of b?[b]:bl){const c=[...x.querySelectorAll(".vtok code")].find(c=>c.textContent==a.dataset.rt);if(c){hit=c.closest("tr");b=x;break}}
+  if(!hit&&!b)b=bl.find(x=>txt.includes(lv(x)))||bl[0];   /* no variant and no token row: the block the line names, or the first one */
+  const t=hit||b;if(t){t.scrollIntoView({behavior:"smooth",block:"center"});t.classList.remove("relhit");void t.offsetWidth;t.classList.add("relhit")}}});
 if(location.hash.slice(1).split("-")[0]=="changes")cur="changes";
 drawVer();drawNav();drawPage();

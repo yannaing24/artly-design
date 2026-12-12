@@ -21,7 +21,9 @@ def check(js,name):
 info=json.loads(node("globalThis.document={head:{insertAdjacentHTML(){}}};\n"+"\n".join(rd(f) for f in SHEET)+"""
 const U={};FRAMES.filter(f=>!BRAIN.has(f.id)).forEach(f=>new Set([...S[f.s][2].matchAll(/data-c="([^"]+)"/g)].map(m=>m[1])).forEach(n=>(U[n]=U[n]||[]).push(f.id)));
 const ids=FRAMES.map(f=>f.id),dup=ids.filter((x,i)=>ids.indexOf(x)!=i);
-console.log(JSON.stringify({uses:U,navs:NAVS,bad:[...BAD],dup,screens:ids.length}));""","data"))
+/* the drawings of the "Kept at UI level" page: a UILEVEL entry with draw calls the screen's own function (in pages/, which the storybook does not load). A photo is kept as its IMG key. */
+const IK=Object.fromEntries(Object.entries(IMG).map(([k,v])=>[v,k])),UID={};UILEVEL.filter(u=>u.draw).forEach(u=>UID[u.name]=u.draw().replace(/src="([^"]+)"/g,(m,s)=>IK[s]?'data-img="'+IK[s]+'"':m));
+console.log(JSON.stringify({uses:U,uidraw:UID,navs:NAVS,bad:[...BAD],dup,screens:ids.length}));""","data"))
 sheet_bad=[b[7:] for b in info["bad"] if b.startswith("sheet: ")]
 if sheet_bad:sys.exit("SHEET MAP (pages/): "+"; ".join(sheet_bad))
 if info["bad"]:sys.exit("UNKNOWN TOKENS: "+", ".join(info["bad"]))
@@ -30,12 +32,13 @@ n=lambda grp:len(next(x[1] for x in info["navs"] if x[0]==grp))
 counts=f'{n("Foundations")} foundations · {n("Atoms")} atoms · {n("Molecules")} molecules · {n("Organisms")} organisms'
 json.dump([{"group":grp,"name":nm,"id":i} for grp,items in info["navs"] for nm,i in items],open("dist/pages.json","w"),indent=1)
 uses="const USES="+json.dumps(info["uses"])+";"
+uidraw="const UIDRAW="+json.dumps(info["uidraw"])+";"   # first in the storybook script: the page can be drawn before USES is set
 # 2. the two pages
 def page(parts):
     s="".join(parts);i=s.index("<style")
     return ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
      +s[:i]+'<style>body{margin:0}[hidden]{display:none!important}</style>\n</head>\n<body>\n'+s[i:].rstrip()+'\n</body>\n</html>\n')
-E="engine/story/";sj="\n".join(rd(f) for f in COMMON+[E+"docs.js",E+"structure.js",E+"modes.js",E+"story.js"])+"\n"+uses+"\n"+rd(E+"release.js")
+E="engine/story/";sj=uidraw+"\n"+"\n".join(rd(f) for f in COMMON+[E+"docs.js",E+"structure.js",E+"modes.js",E+"story.js"])+"\n"+uses+"\n"+rd(E+"release.js")
 check(sj,"storybook")
 open("dist/storybook.html","w",encoding="utf-8").write(page([rd(E+"head.html").replace("{{NAME}}",NAME),'<style id="chrome">',*(rd(f) for f in(E+"chrome.css",E+"chrome-extra.css",E+"modes.css","engine/release.css")),'</style>\n<style id="appcss">',rd("engine/app.css"),"</style>\n",rd(E+"shell.html").replace("{{COUNTS}}",counts).replace("{{NAME}}",NAME),"<script>",sj,"</script>"]))
 E="engine/sheet/";hj="\n".join(rd(f) for f in SHEET+[E+"sheet.js",E+"inspect.js"])

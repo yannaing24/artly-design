@@ -41,11 +41,14 @@ svg.ic.l{width:var(--size-icon-lg);height:var(--size-icon-lg)}
 .av{display:block;border-radius:var(--radius-full);overflow:hidden;flex:none;width:var(--avatar-md-size);height:var(--avatar-md-size)}
 .av.s{width:var(--avatar-sm-size);height:var(--avatar-sm-size)}
 .av.l{width:var(--avatar-lg-size);height:var(--avatar-lg-size)}
+/* xl: the big avatar of a profile. Its ring (4, in the page color) is always on and sits inside the 92, so the picture is 84 */
+.av.xl{box-sizing:border-box;width:var(--avatar-xl-size);height:var(--avatar-xl-size);border:var(--unit-1) solid var(--avatar-ring)}
 .av img{display:block;width:100%;height:100%;object-fit:cover}
 .av.ring{box-shadow:0 0 0 var(--stroke-strong) var(--avatar-ring)}
 .av.ini{display:grid;place-items:center;font-weight:600;font-size:var(--type-label-sm);line-height:1}
 .av.s.ini{font-size:var(--type-caption)}
 .av.l.ini{font-size:var(--type-label-md)}
+.av.xl.ini{font-size:var(--type-heading-lg)}
 .avs{display:inline-flex}.avs .av+.av{margin-left:calc(-1*var(--unit-2))}
 /* in a stack the next avatar would cover the second letter of initials: they sit 2 to the left, and the next avatar overlaps them by 4 only */
 .avs .av.ini:not(:last-child){box-sizing:border-box;padding-right:var(--unit-1)}
@@ -63,9 +66,13 @@ svg.ic.l{width:var(--size-icon-lg);height:var(--size-icon-lg)}
 .top-e .btn{margin-right:var(--unit-1)}
 /* a word at the start (Cancel): a text action with no fill. The word starts 16 from the edge of the screen. Its tap area is 44 by 44 at least */
 .top-w{box-sizing:border-box;display:inline-flex;align-items:center;min-width:44px;min-height:44px;padding:0 var(--unit-1);font-size:var(--type-body-lg);white-space:nowrap}
-/* header tabs: big text tabs at the top of a screen */
-.htabs{display:flex;align-items:center;gap:var(--headerTabs-gap);padding:var(--unit-2) var(--page-padding-x) var(--unit-3-5)}
+/* header tabs, two kinds. Big (no kind class): big text tabs at the top of a screen. The big spacing is kept off the line kind, so the storybook reads only the tokens of each kind */
+.htabs{display:flex;align-items:center}
+.htabs:not(.line){gap:var(--headerTabs-gap);padding:var(--unit-2) var(--page-padding-x) var(--unit-3-5)}
 .htabs b{font-family:var(--font-display);font-weight:700;font-size:var(--type-heading-md);line-height:var(--unit-6);white-space:nowrap}
+/* header tabs, the line kind: small tabs that share the row, a thin line under the row, and a 2 line under the open tab. The line of a tab covers the thin line (-1). */
+.htabs.line{padding:0 var(--headerTabs-line-padding-x);border-bottom:var(--stroke-default) solid}
+.htabs.line>span{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:var(--headerTabs-line-tab-gap);padding:var(--headerTabs-line-tab-padding-y) 0;margin-bottom:-1px;border-bottom:var(--stroke-strong) solid transparent;font-weight:500;font-size:var(--type-label-md);line-height:var(--unit-5);white-space:nowrap}
 /* media: the pictures of a post. A picture keeps its own shape: --r is its width divided by its height, set on each picture.
    Only the height is limited. --media-max-h (400) is the one fixed size of the part: it has no token, because 400 is not on the unit list. A taller picture is cut at 400, centered. */
 .media{--media-max-h:400px;display:block;position:relative;overflow:hidden;border-radius:var(--radius-container)}
@@ -90,11 +97,13 @@ svg.ic.l{width:var(--size-icon-lg);height:var(--size-icon-lg)}
 .media .lock>small{margin-top:var(--unit-1);font-size:var(--type-label-sm)}
 .media .lock .btn{margin-top:var(--unit-4)}
 .media .lock .proof{display:flex;align-items:center;gap:var(--unit-2);margin-top:var(--unit-3);font-weight:500;font-size:var(--type-caption)}
-/* nav bar: a floating pill with icon tabs, and the glowing + button next to it. Tab size is fixed: 54 x 44 */
+/* nav bar: a floating pill with icon tabs, and the flat round + button next to it. Fixed sizes: a tab is 66 x 46 (no gap), so the pill is 58 high; the + is 58 round.
+   The pill cuts off the glow of the active tab. The colors are set in components/43-navbar.js. The dot sits on the top right of the bell. */
 .nav{display:flex;align-items:center;justify-content:center;gap:var(--unit-3)}
-.nav .grp{display:flex;gap:var(--navBar-gap);padding:var(--navBar-padding);border:var(--stroke-default) solid;border-radius:var(--radius-control)}
-.nav .it{position:relative;width:54px;height:44px;border-radius:var(--radius-control);display:grid;place-items:center}
-.nav .dot{position:absolute;top:var(--unit-2);right:var(--unit-4);width:var(--unit-2);height:var(--unit-2);border-radius:var(--radius-full);box-shadow:0 0 0 var(--stroke-strong) var(--navBar-bg)}
+.nav .grp{display:flex;padding:var(--navBar-padding);border-radius:var(--radius-control);overflow:hidden}
+.nav .it{position:relative;width:66px;height:46px;border-radius:var(--radius-control);display:grid;place-items:center}
+.nav .dot{position:absolute;top:calc(50% - 14px);left:calc(50% + 3px);width:var(--unit-2);height:var(--unit-2);border-radius:var(--radius-full)}
+.nav .add{width:58px;height:58px;flex:none;border-radius:var(--radius-control);display:grid;place-items:center}
 /* post: the avatar on the left, everything else in the column next to it */
 .post{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:var(--post-gap);padding:var(--post-padding-y) var(--post-padding-x);border-bottom:var(--stroke-default) solid;font-size:var(--type-body-md)}
 .post.last{border-bottom:0}
@@ -148,6 +157,52 @@ svg.ic.l{width:var(--size-icon-lg);height:var(--size-icon-lg)}
 /* the small row under the text: like (a heart and its count) and Reply */
 .cmt-ac{display:flex;align-items:center;gap:var(--unit-4);margin-top:var(--unit-2);font-weight:600;font-size:var(--type-label-sm)}
 .cmt-ac span{display:inline-flex;align-items:center;gap:var(--unit-1)}
+/* rating stars: five icons in a row */
+.rstars{display:inline-flex;flex:none;gap:var(--ratingStars-gap)}
+/* rating summary: centered. The score sits between two laurels; ratingSummary.gap on each side. The score is type.display.lg (60) */
+.rsum{display:flex;flex-direction:column;align-items:center;padding:var(--ratingSummary-padding-y) var(--ratingSummary-padding-x);text-align:center}
+.rsum>small{font-weight:600;font-size:var(--type-label-md)}
+.rsum-score{display:flex;align-items:center;gap:var(--ratingSummary-gap);margin:var(--unit-2) 0 var(--unit-3)}
+.rsum-score>b{font-family:var(--font-display);font-weight:700;font-size:var(--type-display-lg);line-height:1;letter-spacing:-.02em}
+.rsum-laurel{flex:none;width:var(--ratingSummary-laurel-size);height:auto}
+.rsum-laurel.flip{transform:scaleX(-1)}
+.rsum-what{font-family:var(--font-display);font-weight:700;font-size:var(--type-heading-md)}
+.rsum>span{margin-top:var(--unit-1);font-size:var(--type-body-md)}
+/* review card: the Card is drawn behind the content (isolation keeps it under the text); in code the content sits inside the Card */
+.rvc{position:relative;isolation:isolate;padding:var(--reviewCard-padding)}
+.rvc>.card{position:absolute;inset:0;z-index:-1}
+.rvc-top{display:flex;align-items:center;justify-content:space-between;gap:var(--reviewCard-gap)}
+.rvc-top small{font-size:var(--type-label-sm)}
+.rvc>b{display:block;margin-top:var(--unit-2-5);font-weight:600;font-size:var(--type-title-md)}
+.rvc>p{margin:var(--unit-2) 0 0;font-size:var(--type-body-lg)}
+.rvc-by{display:flex;align-items:center;gap:var(--reviewCard-gap);margin-top:var(--unit-3);font-size:var(--type-label-md)}
+/* stat card (components/4F-statcard.js): label, big number, the change in a soft pill. md: 12 on top, 16 at the sides and the bottom. sm: label and number only, stretched */
+.stc{display:flex;flex-direction:column;align-items:flex-start;gap:var(--statCard-md-gap);min-width:0;padding:var(--unit-3) var(--statCard-md-padding) var(--statCard-md-padding);border:var(--stroke-default) solid;border-radius:var(--radius-container);font-variant-numeric:tabular-nums}
+.stc small{font-weight:500;font-size:var(--type-label-sm)}
+.stc>b{font-family:var(--font-display);font-weight:700;font-size:var(--type-heading-lg);line-height:var(--unit-8);letter-spacing:-.01em}
+.stc.sm{align-items:stretch;gap:var(--statCard-sm-gap);padding:var(--statCard-sm-padding-y) var(--statCard-sm-padding-x)}
+.stc.sm>b{font-size:var(--type-title-md);line-height:var(--unit-6);letter-spacing:normal}
+.stc-chg{display:inline-flex;align-items:center;gap:var(--statCard-change-gap);padding:var(--statCard-change-padding-y) var(--statCard-change-padding-x) var(--statCard-change-padding-y) var(--unit-1-5);border-radius:var(--radius-control);font-weight:600;font-size:var(--type-caption);line-height:var(--unit-4);white-space:nowrap}
+.stc-chg svg{width:12px;height:12px;flex:none}
+.stc-none{font-size:var(--type-caption);line-height:var(--unit-5)}
+/* post stats row (components/4G-poststatsrow.js): thumbnail, text, sparkline. md: 12 above and below; lg (in a Card): no padding, a larger thumbnail. A thin line between two rows.
+   pressed: a soft fill behind the row (isolation keeps it under the content), 8 past the sides */
+.psr{position:relative;isolation:isolate;display:flex;align-items:center;gap:var(--postStatsRow-gap);padding:var(--postStatsRow-md-padding-y) 0}
+.psr+.psr{border-top:var(--stroke-default) solid} /* its color is set on the row: postStatsRow.divider */
+.psr.lg{padding:0}
+.psr-press{position:absolute;inset:0 calc(-1 * var(--unit-2));z-index:-1;border-radius:var(--unit-3)}
+.psr.lg .psr-press{inset:calc(-1 * var(--unit-2))}
+.psr-th{position:relative;flex:none;width:52px;height:52px;border-radius:var(--unit-3);overflow:hidden}
+.psr.lg .psr-th{width:64px;height:64px}
+.psr-th img{display:block;width:100%;height:100%;object-fit:cover}
+.psr-th u{position:absolute;right:var(--unit-1);bottom:var(--unit-1);width:var(--unit-5);height:var(--unit-5);border-radius:var(--radius-full);display:grid;place-items:center;text-decoration:none}
+.psr-th u svg.ic.s{width:12px;height:12px}
+.psr-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--unit-0-5)}
+.psr-tx b{font-weight:600;font-size:var(--type-body-md);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.psr-tx small{font-size:var(--type-label-sm)}
+.psr-nums{display:flex;gap:var(--postStatsRow-nums-gap);margin-top:var(--unit-1);font-weight:500;font-size:var(--type-label-sm);font-variant-numeric:tabular-nums}
+.psr-num{display:inline-flex;align-items:center;gap:var(--unit-1)}
+.psr-spark{flex:none}
 /* subscribe teaser: small blurred pictures that overlap, one line of text and a small Button. A line above and below. 8 + 40 + 8 high, plus the two lines */
 .subt{display:flex;align-items:center;gap:var(--subscribeTeaser-gap);padding:var(--subscribeTeaser-padding-y) var(--subscribeTeaser-padding-x);border-top:var(--stroke-default) solid;border-bottom:var(--stroke-default) solid}
 .subt-tx{flex:1;min-width:0;font-size:var(--type-label-sm)}
@@ -158,6 +213,16 @@ svg.ic.l{width:var(--size-icon-lg);height:var(--size-icon-lg)}
 .subt-pics img{display:block;width:100%;height:100%;object-fit:cover;filter:blur(3px);transform:scale(1.3)}
 .subt-pics u{position:absolute;inset:0;display:grid;place-items:center;text-decoration:none}
 .subt .btn{flex:none}
+/* plan card: a violet card with the plan name and its mark, the price, the list of what it gives, and a full-width glow Button. Its fill is set in the part (three layers). The row "See all plans" sits 8 under it */
+.plc{display:flex;flex-direction:column;gap:var(--planCard-gap)}
+.plc-card{position:relative;box-sizing:border-box;display:flex;flex-direction:column;padding:var(--planCard-padding);border:var(--stroke-default) solid;border-radius:var(--radius-container);overflow:hidden}
+.plc-hd{display:flex;align-items:center;justify-content:space-between;gap:var(--unit-2);min-height:var(--unit-6)}
+.plc-hd b{font-weight:600;font-size:var(--type-title-md)}
+.plc-mark{display:inline-flex;align-items:center;gap:var(--planCard-mark-gap);padding:var(--planCard-mark-padding-y) var(--planCard-mark-padding-x);border-radius:var(--radius-full);font-weight:600;font-size:var(--type-caption);line-height:var(--unit-4);white-space:nowrap}
+.plc-price{margin-top:var(--unit-1);font-family:var(--font-display);font-weight:700;font-size:var(--type-heading-lg)}
+.plc-price small{font-family:var(--font-body);font-weight:500;font-size:var(--type-label-md)}
+.plc-list{flex:1;display:flex;flex-direction:column;gap:var(--planCard-list-gap);margin:var(--unit-3) 0 var(--unit-4);font-size:var(--type-body-md)}
+.plc-list span{display:flex;align-items:center;gap:var(--planCard-list-gap)}
 /* toast: a pill with an icon, a short text and one action word at most. 12 + 20 + 12 high, plus the line */
 .toast{display:inline-flex;align-items:center;gap:var(--toast-gap);padding:var(--toast-padding-y) var(--toast-padding-x);border:var(--stroke-default) solid;border-radius:var(--radius-full);font-weight:600;font-size:var(--type-label-md);line-height:var(--unit-5);white-space:nowrap}
 .toast b{font-weight:600}
@@ -184,6 +249,59 @@ svg.ic.l{width:var(--size-icon-lg);height:var(--size-icon-lg)}
 .mchoice small{position:absolute;left:var(--unit-1-5);bottom:var(--unit-1-5);padding:var(--unit-0-5) var(--unit-1-5);border-radius:var(--radius-full);font-weight:600;font-size:var(--type-caption);line-height:var(--unit-4);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 /* the grid of a picker: 3 columns, 4 between the tiles */
 .mchoices{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--unit-1)}
+/* picture grid (UI level, not a component): square Pictures in 3 columns, 8 at the sides (unit.2), 4 between the tiles (unit.1), 12 above and below (unit.3). Each tile is a Picture (below) */
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--unit-1);padding:var(--unit-3) var(--unit-2)}
+/* Picture (atom): one square picture with a corner of 12. Its width comes from where it sits (122 in the grid on a 390 screen) */
+span.ptile{position:relative;display:block;aspect-ratio:1;border-radius:var(--unit-3);overflow:hidden}
+.ptile img{display:block;width:100%;height:100%;object-fit:cover}
+/* locked: the picture is blurred (10, scaled up so the blur has no light edge), with the dark layer and a lock on top. pressed: only a light dark layer */
+.ptile.lk img{filter:blur(10px);transform:scale(1.3)}
+.ptile i,.ptile u{position:absolute;inset:0;display:grid;place-items:center;text-decoration:none}
+/* Chart (components/4H-chart.js): two kinds that share the frame, the grid, the axes and the labels. The plot is an SVG, 324 wide. Numbers use tabular figures.
+   line: the root is the plot, with today's value in a bubble. compare: the legend, then the plot with the room of the tooltip at its top. */
+.cht{position:relative;font-variant-numeric:tabular-nums}
+.cht>svg,.cht-plot>svg{display:block;overflow:visible}
+.cht-ax text{fill:currentColor;font-family:var(--font-body);font-size:var(--type-caption);font-variant-numeric:tabular-nums}
+/* ghost (no data yet): the whole chart is quiet. 55% is a fixed effect value, not a token */
+.cht.ghost{opacity:.55}
+/* the bubble of today's value: its bottom right corner sits just over the last point */
+.cht-bub{position:absolute;transform:translate(calc(-100% + 14px),calc(-100% - 10px));padding:var(--unit-0-5) var(--unit-2);border-radius:var(--radius-control);font-weight:600;font-size:var(--type-caption);line-height:var(--unit-5);white-space:nowrap}
+.cht.compare{display:flex;flex-direction:column;gap:var(--chart-gap)}
+.cht-leg{display:flex;flex-wrap:wrap;gap:var(--unit-1) var(--unit-4);font-size:var(--type-label-sm);line-height:var(--unit-5)}
+.cht-leg>span{display:flex;align-items:center;gap:var(--unit-1-5)}
+.cht-leg b{font-weight:600}
+/* a small line sample in the legend and the tooltip: solid, or dashed */
+.cht-swl{display:inline-block;flex:none;width:14px;height:2px;border-radius:1px}
+.cht-swl.dash{height:0;border-top:2px dashed;border-radius:0}
+.cht-plot{position:relative}
+.cht-tip{position:absolute;top:0;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:var(--unit-1);padding:var(--unit-2) var(--unit-2-5);border:1px solid;border-radius:var(--unit-3)}
+.cht-tip-hd{display:flex;align-items:center;justify-content:space-between;gap:var(--unit-2)}
+.cht-tip-hd small{font-weight:500;font-size:var(--type-caption)}
+.cht-tip-row{display:flex;align-items:center;gap:var(--unit-1-5);font-size:var(--type-caption);line-height:var(--unit-5)}
+.cht-tip-row span{flex:1}
+.cht-tip-row b{font-weight:600;font-size:var(--type-label-sm)}
+/* the change pill of the tooltip: the look of the change of Stat card */
+.cht-chg{display:inline-flex;align-items:center;gap:var(--unit-0-5);padding:var(--unit-0-5) var(--unit-2) var(--unit-0-5) var(--unit-1-5);border-radius:var(--radius-control);font-weight:600;font-size:var(--type-caption);line-height:var(--unit-4);white-space:nowrap}
+.cht-chg svg{width:12px;height:12px;flex:none}
+/* Split bar (components/4I-splitbar.js): one bar 12 high, its parts 2 apart (a part is at least 4), round ends of 6; the legend 12 under it in 3 columns: dot, name, then the count and the share */
+.spb{display:flex;flex-direction:column;gap:var(--splitBar-gap);font-variant-numeric:tabular-nums}
+.spb-bar{display:flex;gap:var(--splitBar-bar-gap);height:12px}
+.spb-bar>i{min-width:4px;border-radius:2px}
+.spb-bar>i:first-child{border-radius:6px 2px 2px 6px}
+.spb-bar>i:last-child{border-radius:2px 6px 6px 2px}
+.spb-leg{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--unit-2)}
+.spb-leg>span{display:flex;flex-direction:column;gap:var(--unit-0-5);min-width:0}
+.spb-leg small{display:flex;align-items:center;gap:var(--unit-1-5);font-weight:500;font-size:var(--type-label-sm)}
+.spb-leg small>i{width:8px;height:8px;border-radius:var(--radius-full);flex:none}
+.spb-leg b{display:flex;align-items:baseline;gap:var(--unit-1-5);padding-left:var(--unit-3-5);font-weight:600;font-size:var(--type-body-md);font-variant-numeric:tabular-nums}
+.spb-leg em{font-style:normal;font-weight:400;font-size:var(--type-label-sm)}
+/* Source bars (components/4J-sourcebars.js): rows 6 apart. A row: the name (56; long: 120), the bar on its track (8 high), the percent (36, at the right), 12 apart */
+.srb{display:flex;flex-direction:column;gap:var(--sourceBars-gap)}
+.srb-row{display:grid;grid-template-columns:56px 1fr 36px;align-items:center;gap:var(--sourceBars-row-gap);font-size:var(--type-label-md)}
+.srb-row b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.srb-track{height:var(--unit-2);border-radius:var(--radius-full);overflow:hidden}
+.srb-track i{display:block;height:100%;border-radius:var(--radius-full)}
+.srb.long .srb-row{grid-template-columns:120px 1fr 36px;white-space:nowrap}
 
 /* ===== draft parts, not components yet =====
    Layout of the drafts that the flow screens use (pages/01-drafts.js). Colors come from t() with Semantic tokens.
@@ -266,3 +384,224 @@ svg.ic.l{width:var(--size-icon-lg);height:var(--size-icon-lg)}
 .ul-toolrow{flex:none;display:flex;align-items:center;gap:var(--unit-1);padding:var(--unit-1) var(--unit-2);border-top:var(--stroke-default) solid}
 /* the keyboard is closed: the row sits at the bottom of the screen, over the home indicator of the phone */
 .ul-toolrow.end{padding-bottom:var(--unit-8)}
+/* ---- ARTIST PROFILE: draft layout of its screens (pages/50-profile.js). Rough screens: these are drafts, not parts. Prefix .pf- ---- */
+.pf-page{position:relative;height:100%;display:flex;flex-direction:column;overflow:hidden}
+.pf-page>.top{flex:none}
+.pf-body{flex:1;min-height:0;overflow:hidden}
+/* cover: 280 high. A soft shade at the top for the status bar, and a fade into the page at the bottom */
+.pf-cover{position:relative;flex:none;height:280px}
+.pf-cover img{display:block;width:100%;height:100%;object-fit:cover}
+.pf-cover::before{content:"";position:absolute;left:0;right:0;top:0;height:120px;background:linear-gradient(to bottom,color-mix(in srgb,var(--surface-default) 55%,transparent),transparent)}
+.pf-cover::after{content:"";position:absolute;left:0;right:0;bottom:0;height:124px;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--surface-default) 60%,transparent) 50%,var(--surface-default) 90%)}
+/* the status bar and the two glass buttons lie over the cover */
+.pf-over{position:absolute;left:0;right:0;top:0;z-index:5}
+.pf-btns{display:flex;justify-content:space-between;padding:var(--unit-1) var(--unit-3)}
+/* the avatar sits over the bottom edge of the cover, with Follow at its right */
+.pf-head{position:relative;z-index:2;flex:none;display:flex;align-items:flex-end;justify-content:space-between;margin-top:-78px;padding:0 var(--unit-4)}
+.pf-head .btn{margin-bottom:var(--unit-0-5)}
+/* the big avatar is the real Avatar xl: its ring is inside the 92, so it moves out by the ring to line its picture up with the text */
+.pf-head .av{margin-left:calc(-1*var(--unit-1))}
+.pf-info{flex:none;padding:var(--unit-2) var(--unit-4) 0}
+.pf-name{display:flex;align-items:center;gap:var(--unit-1-5);margin:0;font-family:var(--font-display);font-weight:700;font-size:var(--type-heading-lg);line-height:var(--unit-8)}
+.pf-handle{font-size:var(--type-label-md)}
+.pf-bio{margin:var(--unit-1-5) 0 0;font-size:var(--type-body-md)}
+.pf-stats{display:flex;gap:var(--unit-2);margin-top:var(--unit-3)}
+.pf-stat{display:inline-flex;align-items:center;gap:var(--unit-1-5)}
+.pf-stat b{font-weight:600}
+/* the tabs (the real Header tabs, line kind) sit 16 under the name block. Pinned under the Top bar they have no space above. The grid is the UI-level picture grid (.pgrid): no .pf- style. */
+.pf-tabs{flex:none;margin-top:var(--unit-4)}
+/* Subscribers tab: the space around the real Plan card (its look is the .plc block above), or one quiet line for a subscriber */
+.pf-pitch{padding:var(--unit-3) var(--unit-4) 0}
+.pf-subline{display:flex;align-items:center;gap:var(--unit-2);padding:var(--unit-1) var(--unit-2) var(--unit-1) var(--unit-4);border-bottom:var(--stroke-default) solid;font-size:var(--type-label-md)}
+.pf-subline>span:not(.btn){flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf-subline b{font-weight:600}
+/* About tab: text, small labels, rows of chips, lines with an icon */
+.pf-about{padding:var(--unit-4) var(--unit-4) 0}
+.pf-text{margin:0;font-size:var(--type-body-md);line-height:var(--unit-6)}
+.pf-label{margin:var(--unit-5) 0 var(--unit-2);font-weight:600;font-size:var(--type-label-sm)}
+.pf-chips{display:flex;flex-wrap:wrap;gap:var(--unit-2)}
+.pf-line{display:flex;align-items:center;gap:var(--unit-2-5);padding:var(--unit-1-5) 0;font-size:var(--type-body-md)}
+/* ---- ARTIST PROFILE, the small flows (pages/51-profile-flows.js): draft layout, not parts. Prefix .pff- ---- */
+/* your own profile: one glass button, at the right */
+.pf-btns.pff-end{justify-content:flex-end}
+/* the subscription invite: the real Card under the numbers, with a title, one line and a small Button */
+.pff-inv{flex:none;padding:var(--unit-4) var(--unit-4) 0}
+.pff-inv .card{display:flex;flex-direction:column;align-items:flex-start;gap:var(--unit-1)}
+.pff-inv b{font-weight:600;font-size:var(--type-body-lg)}
+.pff-inv small{font-size:var(--type-label-md)}
+.pff-inv .btn{margin-top:var(--unit-2)}
+/* an empty message in a tab: 48 between the tabs and the top of the Empty state. Before it was 0 (designer, 2026-12-07: empty states need more space at the top) */
+.pff-empty{padding-top:var(--unit-12)}
+/* ---- The Reviews tab of the Artist profile (PROF-06), after reference 04. Drawn in pages/53-profile-reviews.js with the real Rating summary and Review card; only the filter row is a draft ---- */
+.pfr{display:flex;flex-direction:column}
+/* the row under a thin line: a choice and its count at the left, two round buttons at the right */
+/* its text starts where the text of the cards starts (the padding of Review card). 8 above it, so it sits 32 under the score block, as drawn */
+.pfr-bar{display:flex;align-items:center;gap:var(--unit-3);margin:var(--unit-2) var(--unit-4) 0;padding:var(--unit-4) var(--unit-2) var(--unit-4) var(--unit-4);border-top:var(--stroke-default) solid}
+.pfr-pick{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--unit-0-5)}
+.pfr-pick b{display:flex;align-items:center;gap:var(--unit-1-5);font-weight:500;font-size:var(--type-title-md)}
+.pfr-pick b svg{transform:rotate(90deg)}
+.pfr-pick small{font-size:var(--type-label-md)}
+/* the list of Review cards, 12 apart */
+.pfr-list{display:flex;flex-direction:column;gap:var(--unit-3);padding:0 var(--unit-4)}
+/* ---- ANALYTICS (pages/70-analytics.js): the dashboard screens and the Bar chart (UI level). Stat card, Chart and Split bar are real parts now (their blocks are with the parts, above). Prefix .an- ---- */
+.an-page{position:relative;height:100%;display:flex;flex-direction:column;overflow:hidden}
+.an-page>.top{flex:none}
+.an-period{flex:none;padding:var(--unit-1) var(--unit-4) var(--unit-3)}
+.an-body{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:var(--unit-3);padding:0 var(--unit-4)}
+.an-body>*{flex:none}
+/* numbers line up: tabular figures in every chart piece */
+.an-bars,.an-kpi,.an-amt{font-variant-numeric:tabular-nums}
+/* your own profile (PROF-14): Dashboard and Edit profile side by side */
+.an-own{display:flex;gap:var(--unit-2)}
+/* stat cards: two columns of the real Stat card (.stc, with the other parts above) */
+.an-stats{display:grid;grid-template-columns:1fr 1fr;gap:var(--unit-3)}
+.an-chg{display:inline-flex;align-items:center;gap:var(--unit-0-5);padding:var(--unit-0-5) var(--unit-2) var(--unit-0-5) var(--unit-1-5);border-radius:var(--radius-control);font-weight:600;font-size:var(--type-caption);line-height:var(--unit-4);white-space:nowrap}
+.an-chg svg{width:12px;height:12px;flex:none}
+/* the head of a card: a title and a small line; or a label, a big number and its change */
+.an-hd{display:flex;align-items:baseline;justify-content:space-between;gap:var(--unit-2);margin-bottom:var(--unit-2)}
+.an-hd b{font-weight:600;font-size:var(--type-body-lg)}
+.an-hd small,.an-kpi small{font-weight:500;font-size:var(--type-label-sm)}
+.an-kpi{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--unit-2);margin-bottom:var(--unit-3)}
+.an-kpi>span:first-child{display:flex;flex-direction:column;gap:var(--unit-0-5)}
+.an-big{display:flex;align-items:center;gap:var(--unit-2)}
+.an-big b{font-family:var(--font-display);font-weight:700;font-size:var(--type-heading-md);line-height:var(--unit-8);letter-spacing:-.01em}
+/* new and cancelled, at the right of the head */
+.an-moves{display:flex;flex-direction:column;align-items:flex-end;gap:var(--unit-1);padding-top:var(--unit-0-5)}
+.an-moves>span{display:flex;align-items:center;gap:var(--unit-1);font-size:var(--type-label-md);line-height:var(--unit-5)}
+.an-moves svg{width:12px;height:12px}
+.an-moves b{font-weight:600;font-variant-numeric:tabular-nums}
+.an-moves em{font-style:normal;font-weight:400}
+/* bar chart: bars stand on one baseline, rounded tops (4), the value over each bar, the labels under the baseline */
+.an-bplot{display:flex;align-items:flex-end;gap:var(--unit-3);border-bottom:1px solid}
+.an-bplot>span{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:var(--unit-1)}
+.an-bplot i{display:block;width:min(100%,40px);border-radius:4px 4px 0 0}
+.an-bplot small,.an-bx small{font-size:var(--type-caption);line-height:var(--unit-4)}
+.an-bplot small{font-weight:600}
+.an-bx{display:flex;gap:var(--unit-3);padding-top:var(--unit-1-5)}
+.an-bx small{flex:1;min-width:0;text-align:center;white-space:nowrap}
+/* the earnings card: the chart has the padding of a Card; the payout row is the real List item under a thin line */
+.an-in{padding:var(--card-padding)}
+.an-in+.li{border-top:1px solid var(--listItem-divider)}
+.an-amt{font-weight:600;font-size:var(--type-body-lg)}
+/* no data yet: the real Chart in its ghost state in a Card, and the real Empty state under it, on the page */
+.an-ghost .estate{padding:var(--unit-4) var(--unit-6) 0}
+/* ---- ANALYTICS, the post screens (pages/71-analytics-posts.js): All posts (ANL-02) and One post (ANL-03). Free mock: draft layout, not parts. Prefix .anp- ---- */
+.anp-page{position:relative;height:100%;display:flex;flex-direction:column;overflow:hidden}
+.anp-page>*{flex:none}
+/* All posts: the best post in the real Card, then the sort line and the rows */
+.anp-best{padding:0 var(--unit-4)}
+.anp-bhd{display:flex;align-items:center;justify-content:space-between;gap:var(--unit-2);margin-bottom:var(--unit-3)}
+.anp-bhd small{font-weight:500;font-size:var(--type-label-sm)}
+.anp-sort{display:flex;align-items:center;justify-content:space-between;padding:var(--unit-3) var(--unit-2) 0 var(--unit-4);font-weight:500;font-size:var(--type-label-sm)}
+.anp-list{display:flex;flex-direction:column;padding:0 var(--unit-4)}
+/* the rows are the real Post stats row (.psr, with the other parts above) */
+/* One post: the head with the smaller picture */
+.anp-head{display:flex;gap:var(--unit-4);padding:var(--unit-1) var(--unit-4) 0}
+.anp-pic{flex:none;width:64px;height:80px;border-radius:var(--unit-3);overflow:hidden}
+.anp-pic img{display:block;width:100%;height:100%;object-fit:cover}
+.anp-htx{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.anp-htx b{margin-bottom:var(--unit-1);font-weight:600;font-size:var(--type-title-md)}
+.anp-htx small{font-size:var(--type-label-sm)}
+/* the five stat cards: two wide ones, then three */
+.anp-stats{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--unit-2);padding:var(--unit-4) var(--unit-4) 0}
+.anp-stats>:nth-child(-n+2){grid-column:span 3}
+.anp-stats>:nth-child(n+3){grid-column:span 2}
+.anp-cards{display:flex;flex-direction:column;gap:var(--unit-3);padding:var(--unit-3) var(--unit-4) 0}
+/* who saw it: under a thin line in the same Card */
+.anp-who{margin-top:var(--unit-3);padding-top:var(--unit-3);border-top:var(--stroke-default) solid}
+/* ---- ANALYTICS, Audience (ANL-07) and the green "up" line, in pages/71-analytics-posts.js. Prefix .anp- ---- */
+/* an up change: green text with a small arrow (plt.green.strong.1) */
+.anp-up{display:inline-flex;align-items:center;gap:var(--unit-1)}
+.anp-up svg{width:12px;height:12px;flex:none}
+/* Heatmap: the head with the Badge, then 7 rows of 8 cells with the day at the left, the hours under them, and the legend */
+.anp-hhd{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--unit-2);margin-bottom:var(--unit-3)}
+.anp-hhd>span:first-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+.anp-hhd b{font-weight:600;font-size:var(--type-body-lg)}
+.anp-hhd small{font-weight:500;font-size:var(--type-label-sm)}
+.anp-hhd .bdg{flex:none}
+.anp-hgrid{display:grid;grid-template-columns:32px repeat(8,1fr);gap:var(--unit-1);align-items:center;font-variant-numeric:tabular-nums}
+.anp-hgrid>i{height:22px;border-radius:6px}
+.anp-hgrid>i.best{border:2px solid}
+.anp-hgrid small{font-weight:500;font-size:var(--type-caption);line-height:var(--unit-4)}
+.anp-hgrid>small:nth-last-child(-n+8){text-align:center}
+.anp-hleg{display:flex;align-items:center;justify-content:flex-end;gap:var(--unit-1);margin-top:var(--unit-3)}
+.anp-hleg small{font-weight:500;font-size:var(--type-caption)}
+.anp-hleg small:first-child{margin-right:var(--unit-1)}
+.anp-hleg small:last-child{margin-left:var(--unit-1)}
+.anp-hleg i{width:14px;height:10px;border-radius:3px}
+/* ===== Onboarding, the look "Color and play" (ONB-01 to ONB-04, pages/63-onboarding-c.js). Every piece here is a draft. Classes start with onbc-. ===== */
+.ui .onbc{position:absolute;inset:0;overflow:hidden}
+.onbc>.sb{position:relative;z-index:3}
+/* the color field: the top of the slide (sides 488 high, the middle bulges to about 534), or the whole screen on the splash */
+.onbc-field{position:absolute;left:0;right:0;top:0;height:540px;clip-path:path('M0 0H390V488C300 550 90 550 0 488Z')}
+.onbc-field.full{height:auto;bottom:0;clip-path:none}
+.onbc-top{position:absolute;z-index:3;left:0;right:0;top:54px;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 var(--unit-4) 0 var(--unit-6)}
+.onbc-wm{font-family:var(--font-display);font-weight:800;font-size:var(--type-heading-md);line-height:28px;letter-spacing:-.03em}
+.onbc-wm.big{font-size:88px;line-height:88px;letter-spacing:-.05em}
+/* the picture part: from under the top row to the edge of the field. Pieces in it are placed one by one (left, top, turn). */
+.onbc-stage{position:absolute;z-index:2;left:0;right:0;top:98px;height:400px}
+.onbc-stage>*,.onbc-splash>*{position:absolute}
+.onbc-shape{overflow:visible;pointer-events:none}
+.onbc-card,.onbc-arch{box-sizing:border-box;border:5px solid;border-radius:16px;overflow:hidden;box-shadow:0 22px 40px color-mix(in srgb,var(--surface-default) 55%,transparent)}
+.onbc-card{transform-origin:50% 200%}
+.onbc-card.one{transform-origin:50% 50%}
+.onbc-card img,.onbc-arch img{display:block;width:100%;height:100%;object-fit:cover}
+.onbc-stk{z-index:12;overflow:visible;filter:drop-shadow(0 8px 12px color-mix(in srgb,var(--surface-default) 50%,transparent))}
+/* the artist bubble: the Avatar xl (92) in a 4 px white ring, shown at 70% */
+.onbc-who{border:4px solid;border-radius:var(--radius-full);transform-origin:0 0;scale:.7;box-shadow:0 12px 24px color-mix(in srgb,var(--surface-default) 45%,transparent)}
+.onbc-who .av.xl{border:0}
+/* chips: a floating card with an avatar (or a stack of avatars), a name and a Follow; or (fans) a stack of avatars and a short line */
+.onbc-chip{box-sizing:border-box;display:flex;align-items:center;gap:var(--unit-2-5);padding:var(--unit-2) var(--unit-2) var(--unit-2) var(--unit-2);border-radius:var(--radius-full);box-shadow:0 16px 30px color-mix(in srgb,var(--surface-default) 55%,transparent)}
+.onbc-nm{flex:1;min-width:0;display:flex;flex-direction:column}
+.onbc-chip b{font-weight:700;font-size:var(--type-label-md);line-height:18px;white-space:nowrap}
+.onbc-chip small{font-size:var(--type-caption);line-height:16px}
+.onbc-chip.fans{padding:var(--unit-1-5) var(--unit-4) var(--unit-1-5) var(--unit-1-5)}
+.onbc-chip.fans b{font-size:var(--type-body-lg)}
+/* comment bubble: Avatar sm (24), the name and the words, the hearts at the right. One less round corner, like a chat bubble. reply: a curved line at its left, from the comment above */
+.onbc-say{box-sizing:border-box;display:flex;align-items:flex-start;gap:var(--unit-2);padding:var(--unit-2) var(--unit-3) var(--unit-2) var(--unit-2);border-radius:20px 20px 20px 6px;white-space:nowrap;box-shadow:0 14px 28px color-mix(in srgb,var(--surface-default) 50%,transparent)}
+.onbc-say>span{display:flex;flex-direction:column}
+.onbc-say b{font-weight:700;font-size:var(--type-caption);line-height:16px}
+.onbc-say q{quotes:none;font-weight:600;font-size:var(--type-body-md);line-height:20px}
+.onbc-say em{align-self:center;display:flex;align-items:center;gap:3px;margin-left:var(--unit-1);font-style:normal;font-weight:600;font-size:var(--type-caption);line-height:16px}
+.onbc-say em .ic{width:14px;height:14px}
+.onbc-say.reply::before{content:"";position:absolute;left:-26px;top:-24px;width:20px;height:42px;border:solid currentColor;border-width:0 0 3px 3px;border-bottom-left-radius:16px;opacity:.6}
+/* the text: a huge, tight headline (48 on 50) with one word on a tilted pill, and one line */
+.onbc-text{position:absolute;left:var(--unit-6);right:var(--unit-6);top:558px}
+.onbc-h{position:relative;z-index:0;margin:0;font-family:var(--font-display);font-weight:800;font-size:48px;line-height:50px;letter-spacing:-.035em}
+.onbc-hl{position:relative;z-index:0;display:inline-block;padding:0 12px;margin-left:-4px}
+.onbc-hl::before{content:"";position:absolute;inset:3px 0 -1px;z-index:-1;border-radius:14px;background:var(--hl);transform:rotate(-3deg)}
+.onbc-p{margin:var(--unit-3) 0 0;font-size:var(--type-body-lg);line-height:var(--unit-6)}
+/* the foot: the pill progress at the left, the round Next (64) or Get started at the right */
+.onbc-foot{position:absolute;left:var(--unit-6);right:var(--unit-6);bottom:var(--unit-10);height:64px;display:flex;align-items:center;justify-content:space-between;gap:var(--unit-4)}
+.onbc-foot .btn.wide{flex:1;width:auto}
+.onbc-prog{flex:none;display:flex;align-items:center;gap:var(--unit-1);padding:var(--unit-2) var(--unit-2-5);border-radius:var(--radius-full)}
+.onbc-prog i{display:block;width:8px;height:8px;border-radius:var(--radius-full)}
+.onbc-prog i.on{width:28px}
+.onbc-next{display:grid;place-items:center;width:64px;height:64px;border-radius:var(--radius-full);box-shadow:0 12px 30px color-mix(in srgb,var(--plt-violet-strong-1) 45%,transparent)}
+.onbc-next .onbc-arrow{width:28px;height:28px;transform:scaleX(-1)}
+/* the splash: shapes and stickers over the whole field, the name and one line in the middle */
+.onbc-splash{position:absolute;inset:0;z-index:2}
+.onbc-mid{left:0;right:0;top:330px;display:flex;flex-direction:column;align-items:center;gap:var(--unit-3)}
+.onbc-tag{margin:0;font-weight:600;font-size:var(--type-title-md);line-height:var(--unit-6)}
+/* ---- ANALYTICS, the detailed pieces (ANL-06, pages/70-analytics.js): the Funnel (UI level), and the 2 x 2 tiles of ANL-01. The compare chart is the real Chart. Prefix .an- ---- */
+.an-tiles{display:grid;grid-template-columns:1fr 1fr;gap:var(--unit-3)}
+.an-tiles .li{padding-right:var(--unit-3)}
+.an-fun{font-variant-numeric:tabular-nums}
+/* a card head with a choice at the right (the real Chips) */
+.an-hdc{display:flex;align-items:center;justify-content:space-between;gap:var(--unit-2);margin-bottom:var(--unit-3)}
+.an-hdc>b{font-weight:600;font-size:var(--type-body-lg);white-space:nowrap}
+/* funnel: a label column, a bar that gets shorter and deeper with its number, the rate of each step between the rows, and the overall rate under a line */
+.an-fun{display:flex;flex-direction:column;gap:var(--unit-1)}
+.an-frow{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:var(--unit-2);height:28px}
+.an-flbl{font-weight:500;font-size:var(--type-label-md);white-space:nowrap}
+.an-ftrack{display:flex;align-items:center;gap:var(--unit-2);min-width:0}
+.an-ftrack i{display:block;flex:none;height:22px;border-radius:4px}
+.an-ftrack b{font-weight:600;font-size:var(--type-label-md)}
+.an-frate{display:flex;align-items:center;gap:var(--unit-1);padding-left:calc(96px + var(--unit-2));font-size:var(--type-caption);line-height:var(--unit-4)}
+.an-frate svg{width:12px;height:12px;flex:none}
+.an-frate b{font-weight:600}
+.an-fall{display:flex;align-items:baseline;justify-content:space-between;gap:var(--unit-2);margin-top:var(--unit-2);padding-top:var(--unit-3);border-top:1px solid;font-size:var(--type-label-md)}
+.an-fall small{font-weight:500;font-size:var(--type-label-sm)}
+.an-fall b{font-weight:600}
+/* ===== Soft button variants (pages/55-profile-softbtn.js): ideas only, on copies of PROF-14. Each class sets the soft Button's own variables on its screen, so the real Button does not change.
+   The values are the component tokens they would be: A a see-through violet fill, B today's fill with a 1 px violet edge (inset, so the size stays), C the fill one step up. ===== */

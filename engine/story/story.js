@@ -9,13 +9,17 @@
    - a spacing label that does not fit on its band goes outside with a line; the pin of a fill stays on the shape.
    The app is a phone app: no part has a hovered state. */
 /* HOW A PART PAGE SAYS WHAT ITS VARIANT BLOCKS ARE (PAGES.id.props, in components/*.js). The engine reads it in variantsOf(), below.
-   A variant is a real kind or a state of the part. One stage block (with its token tables) is drawn per variant.
+   A variant is a different kind of the same part (like Primary and Secondary button). One stage block (with its token tables) is drawn per variant.
+   A state (default, pressed, active, on, loading) is never a variant: it goes in k:"state". An on / off option is a plain picker, not a block.
+   A piece of a bigger part that has its own states becomes its own atom.
    - THE VARIANT is the first option in props that (1) is not k:"state", (2) is not marked sample:1, and (3) changes the part's own color tokens.
      So: put the real kind first, for example {k:"kind",label:"Kind",opts:["primary","secondary","ghost"]}. Its opts are the block titles.
    - k:"state" is never the variant: its opts are the states inside each block (the State picker, and one table row per state).
    - sample:1 on an option: it only picks an item or changes the sample content (which tab is active, with a button, how many pictures).
      It stays a picker in the block. It never makes blocks, and never makes rows in the token tables.
    - when:[...] on an option: it belongs to those variants only (the values are opts of the variant). The other blocks do not show its picker.
+   - only:{value:{option:[...]}} on an option: that value goes only with those values of the other option, for example a state "on" that only repost and like have:
+     {k:"state",opts:["default","pressed","on"],only:{on:{action:["repost","like"]}}}. The other combinations do not exist: no row, no pick (the picker hides the value).
    - data-focus on one element inside the part (written by the page's render): only that piece is read and marked, the rest of the part is quiet context.
      Give the quiet pieces the class sb-quiet (dimmed). Use it to show one piece of a part as a block, for example one nav item in its bar.
    - A page with no such option has one block.
@@ -68,7 +72,7 @@ const r1=v=>Math.round(v*10)/10;
 let NTAGS=[];
 /* the things near this part that were kept at UI level (UILEVEL, components/90-kept-at-ui-level.js, field near): one line on the part page that points to their page */
 const keptHtml=id=>{const l=UILEVEL.filter(u=>u.near==id);return l.length?`<p class="keptline" id="keptline"><span>Kept at UI level</span>${l.map(u=>u.name).join(", ")}: drawn by the screen, ${l.length>1?"not components":"not a component"}.<button type="button" data-go="uilevel">See why</button></p>`:""};
-/* ONE PIECE IN FOCUS: a page may draw the part with one piece marked data-focus (one nav item, in its bar). Then only that piece is read and marked; the rest is quiet context. */
+/* ONE PIECE IN FOCUS: a page may draw the part with one piece marked data-focus (one item, in its bar). Then only that piece is read and marked; the rest is quiet context. */
 const inFocus=root=>{const fo=root.querySelector("[data-focus]");return e=>!fo||fo.closest("[data-c]")!=root||fo.contains(e)};
 const innerParts=root=>{const f=inFocus(root);return [...root.querySelectorAll("[data-c]")].filter(e=>e.parentElement.closest("[data-c]")==root&&f(e))};
 /* "Uses": those parts by name, read from what is drawn. Each name opens that part's page. */
@@ -86,7 +90,7 @@ function drawPage(){const pg=PAGES[cur];document.body.classList.toggle("sb-org",
   $("main").querySelectorAll(".themed").forEach(e=>{e.classList.remove("light","dark");e.classList.add(mode()?"dark":"light")});
   $("toc").innerHTML=`<h4>On this page</h4>`+[...$("main").querySelectorAll("h2[id]")].map(h=>`<button type="button" data-to="${h.id}">${h.textContent}</button>`).join("");
   window.__sb={page:cur,doc:1,sections:$("main").querySelectorAll("h2").length,rows:$("main").querySelectorAll("tbody tr").length,bad:[...BAD]};return}
- sel=Object.fromEntries(pg.props.map(p=>[p.k,p.opts.includes(sel[p.k])?sel[p.k]:(p.def||p.opts[0])]));
+ sel=Object.fromEntries(pg.props.map(p=>[p.k,p.opts.includes(sel[p.k])?sel[p.k]:(p.def||p.opts[0])]));fitSel(pg);
  const STAGE=`<div class="mtabs" id="mtabs" role="group" aria-label="What to show">${MODES.map(([k,l,c])=>`<button type="button" data-k="${k}" aria-pressed="${k==insp}"><i style="background:var(${c})"></i>${l}</button>`).join("")}</div>
  <div class="inspect" id="inspect"><div class="props" id="props"></div><div class="stwrap"><div class="stage" id="stage"></div><aside class="legend" id="legend" hidden></aside></div></div>
  <p class="sub" id="modenote"></p>
@@ -107,7 +111,7 @@ const SVG_CHEV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5
 const SVG_EYE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',SVG_EYEOFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 9-6c1.7 0 3.2.6 4.5 1.4M21 12s-3.5 6-9 6c-1.7 0-3.2-.6-4.5-1.4M4 4l16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
 const ZOOMS=[1,2,4];
 function drawProps(){if(!$("props"))return;const pg=PAGES[cur],zi=ZOOMS.indexOf(ZOOM);
- $("props").innerHTML=`<div class="pl">${pg.props.map(p=>`<div class="dd"><button type="button" class="ddb" aria-haspopup="listbox" aria-expanded="false"><span>${p.label}</span><b>${cap(sel[p.k])}</b>${SVG_CHEV}</button><div class="ddm" role="listbox" aria-label="${p.label}" hidden>${p.opts.map(o=>`<button type="button" role="option" data-p="${p.k}" data-v="${o}" aria-selected="${sel[p.k]==o}">${cap(o)}${SVG_CHECK}</button>`).join("")}</div></div>`).join("")}</div>
+ $("props").innerHTML=`<div class="pl">${pg.props.map(p=>`<div class="dd"><button type="button" class="ddb" aria-haspopup="listbox" aria-expanded="false"><span>${p.label}</span><b>${cap(sel[p.k])}</b>${SVG_CHEV}</button><div class="ddm" role="listbox" aria-label="${p.label}" hidden>${p.opts.filter(o=>!p.only||!noCombo(pg,{...sel,[p.k]:o})).map(o=>`<button type="button" role="option" data-p="${p.k}" data-v="${o}" aria-selected="${sel[p.k]==o}">${cap(o)}${SVG_CHECK}</button>`).join("")}</div></div>`).join("")}</div>
  <div class="pr" id="stbar">${modesHtml()}<div class="zoom" role="group" aria-label="Zoom" title="Zoom: 100% is the real size"><svg class="zi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><button type="button" data-zs="-1" aria-label="Zoom out"${zi<=0?" disabled":""}>−</button><span title="${ZOOM==1?"Real size":"Zoomed in"}">${ZOOM*100}%</span><button type="button" data-zs="1" aria-label="Zoom in"${zi>=ZOOMS.length-1?" disabled":""}>+</button></div><button type="button" class="gbtn" data-gt aria-pressed="${GUIDE}" title="${GUIDE?"Hide the numbers and marks":"Show the numbers and marks"}">${GUIDE?SVG_EYE:SVG_EYEOFF}<span>Guide</span></button></div>`}
 const closeMenus=()=>document.querySelectorAll("#props .ddm").forEach(m=>{m.hidden=true;m.previousElementSibling.setAttribute("aria-expanded","false")});
 document.addEventListener("click",e=>{if(!e.target.closest("#props .dd"))closeMenus()});
@@ -251,15 +255,19 @@ function annotate(){const st=$("stage"),root=st&&st.querySelector(".st-z [data-c
 /* ---- the variants of a part and their tokens, read from the part itself ----
    Every combination of the options of the page (pg.props) is drawn off screen, and the part's own tokens are read from what is drawn: colors from data-t, the same way the panel reads them,
    and spacing and size tokens from the styles (numTok). Only the part's own tokens count, not those of smaller parts inside it.
-   A VARIANT IS A REAL KIND OR A STATE OF THE PART. It is the first option of the page (not "state") that changes the color tokens. A part where no option does so has one look.
+   A VARIANT IS A DIFFERENT KIND OF THE SAME PART, NEVER A STATE. It is the first option of the page (not "state") that changes the color tokens. A part where no option does so has one look.
    An option that only picks an item (which tab is active) or changes the sample content (with a button, two pictures) is marked sample:1 in the page: it stays a picker,
    and never makes blocks or rows. An option with when:[...] belongs to those variants only: the other blocks do not show its picker.
    For every variant: the states it has (a state is left out when the part draws nothing else for it than for the first state), one full row of color tokens per state,
    one more row for another option that changes a token ("Look stacked"), and the other tokens the variant uses in any of its states and sizes.
    miss: the part's own color tokens that no option of the page shows (used only in the CSS, or by a state the page has no option for). */
-const TOKROLES=["Fill","Border","Line","Focus ring","Text","Icon"];
+/* a combination that does not exist (only:{...} on an option, see the top of this file): the comment pill with the on state */
+const noCombo=(pg,c)=>(pg.props||[]).some(p=>{const o=p.only&&p.only[c[p.k]];return !!o&&Object.keys(o).some(k=>c[k]!=null&&!o[k].includes(c[k]))});
+/* after a pick: if the options make a combination that does not exist, an option that was not picked moves to its first value that fits */
+function fitSel(pg,keep=[]){if(!noCombo(pg,sel))return;for(const p of pg.props){if(keep.includes(p.k))continue;const o=p.opts.find(v=>!noCombo(pg,{...sel,[p.k]:v}));if(o){sel[p.k]=o;return}}}
+const TOKROLES=["Fill","Border","Line","Focus ring","Text","Icon","Glow"]; /* Glow: the color of a soft glow around a fill (the active tab of the Nav bar) */
 function variantsOf(pg){const props=pg.props||[],pre=Object.keys(COMPINFO).find(k=>COMPINFO[k][0]==pg.title),own=k=>!!pre&&k.startsWith(pre+".");
- let combos=[{}];props.forEach(p=>{combos=combos.flatMap(c=>p.opts.map(o=>({...c,[p.k]:o})))});combos=combos.slice(0,800);
+ let combos=[{}];props.forEach(p=>{combos=combos.flatMap(c=>p.opts.map(o=>({...c,[p.k]:o})))});combos=combos.filter(c=>!noCombo(pg,c)).slice(0,800);
  const html=c=>{try{return pg.render(c)}catch(e){return ""}};
  const read=c=>{const d=document.createElement("div");d.className="ui";d.innerHTML=html(c);
   let roots=[...d.querySelectorAll("[data-c]")].filter(r=>r.dataset.c==pg.title);if(!roots.length)roots=[d.querySelector("[data-c]")].filter(Boolean);const got={},num=[],uses=[];
@@ -267,14 +275,19 @@ function variantsOf(pg){const props=pg.props||[],pre=Object.keys(COMPINFO).find(
   roots.forEach(root=>{const f=inFocus(root);[root,...root.querySelectorAll("*")].filter(x=>x.closest("[data-c]")==root&&f(x)).forEach(el=>{(el.dataset&&el.dataset.t||"").split("|").filter(Boolean).forEach(l=>{const [role,rest]=l.split(": ");if(/^Image/.test(l)||!rest)return;const g=got[role]=got[role]||[];if(!g.includes(rest))g.push(rest)});
    numTok(el).forEach(r=>{if((CSP[r[1]]||SIZES[r[1]])&&own(r[1])&&!num.includes(r[1]))num.push(r[1])});
    ((el.getAttribute("style")||"").match(/var\(--(?:gradient|shadow)-[\w-]+\)/g)||[]).forEach(v=>{const n=dotn(v.slice(6,-1));if(!num.includes(n))num.push(n)})})});
-  return {got,num,uses,sig:[...new Set(Object.values(got).flat())].sort().join(" ")}};
+  /* inn: the tokens drawn by the inner parts (a Nav item in the Nav bar). A token of this part's name that only an inner part draws is not "missing" here: it is on that part's page. */
+  const inn=roots.flatMap(root=>innerParts(root).flatMap(e=>[e,...e.querySelectorAll("[data-t]")].flatMap(x=>(x.dataset.t||"").split("|").map(l=>(l.split(": ")[1]||"").replace(/ at \d+%$/,"")))));
+  return {got,num,uses,inn,sig:[...new Set(Object.values(got).flat())].sort().join(" ")}};
  const data=combos.map(c=>[c,read(c)]);
  const rel=props.filter(p=>{const m=new Map();return data.some(([c,r])=>{const k=props.filter(q=>q!=p).map(q=>c[q.k]).join("|");if(!m.has(k)){m.set(k,r.sig);return false}return m.get(k)!=r.sig})});
  const stP=props.find(p=>p.k=="state")||null,vaP=rel.find(p=>p!=stP&&!p.sample)||null,others=rel.filter(p=>p!=stP&&p!=vaP&&!p.sample),first=Object.fromEntries(props.map(p=>[p.k,p.opts[0]])),st0=stP?{[stP.k]:stP.opts[0]}:{};
  /* the tokens of one row: every place where a combination with these options puts a token (the options that change nothing are all taken together) */
  const rowOf=fix=>{const got={};data.forEach(([c,r])=>{if(Object.keys(fix).every(k=>c[k]==fix[k]))for(const role in r.got)r.got[role].forEach(x=>{const a=got[role]=got[role]||[];if(!a.includes(x))a.push(x)})});return {got,sig:[...new Set(Object.values(got).flat())].sort().join(" ")}};
  const list=(vaP?vaP.opts:[null]).map(v=>{const base={...Object.fromEntries(others.map(p=>[p.k,p.opts[0]])),...(vaP?{[vaP.k]:v}:{})},x={v:vaP?v:pg.title,states:null,rows:[],gap:[],other:[],uses:[]},add=(name,pick)=>x.rows.push({name,pick,got:rowOf(pick).got});
-  if(stP){const h0=html({...first,...base,...st0});x.states=[];stP.opts.forEach((s,i)=>{const pick={...base,[stP.k]:s};if(i==0||html({...first,...pick})!=h0){x.states.push(s);add(cap(s),pick)}else x.gap.push(s)})}
+  if(stP){const h0=html({...first,...base,...st0});x.states=[];stP.opts.forEach((s,i)=>{const pick={...base,[stP.k]:s};let c={...first,...pick},h=h0;
+   /* a combination that does not exist: the state is read on the first one that does (and this variant has no such state when none does) */
+   if(noCombo(pg,c)){const d=data.find(([d])=>Object.keys(pick).every(k=>d[k]==pick[k]));if(!d)return;c=d[0];h=html({...c,...st0})}
+   if(i==0||html(c)!=h){x.states.push(s);add(cap(s),pick)}else x.gap.push(s)})}
   else add(cap(x.v),base);
   others.forEach(p=>p.opts.slice(1).forEach(o=>{const pick={...base,[p.k]:o,...st0};if(rowOf(pick).sig!=rowOf({...base,...st0}).sig)add(p.label+" "+o,pick)}));
   data.forEach(([c,r])=>{if(!vaP||c[vaP.k]==v){r.num.forEach(n=>{if(!x.other.includes(n))x.other.push(n)});r.uses.forEach(n=>{if(!x.uses.includes(n))x.uses.push(n)})}});return x});
@@ -283,7 +296,10 @@ function variantsOf(pg){const props=pg.props||[],pre=Object.keys(COMPINFO).find(
   data.forEach(([c,r])=>{const t=Object.values(r.got).flat();if(t.some(k=>!have.has(k))){t.forEach(k=>have.add(k));const x=list[vaP?vaP.opts.indexOf(c[vaP.k]):0];x.rows.push({name:rel.filter(p=>p!=vaP).map(p=>c[p.k]).join(" · "),pick:Object.fromEntries(rel.map(p=>[p.k,c[p.k]])),got:r.got})}})}
  const shown=new Set(list.flatMap(x=>x.rows.flatMap(r=>Object.values(r.got).flat().map(k=>k.replace(/ at \d+%$/,"")))));
  const uses=[...new Set(list.flatMap(x=>x.uses))],usesDiffer=list.some(x=>[...x.uses].sort().join("|")!=[...uses].sort().join("|"));
- return {uses,usesDiffer,k:vaP?vaP.k:null,stLabel:stP?stP.label:"Look",list,use:TOKROLES.filter(r=>list.some(x=>x.rows.some(w=>w.got[r]))),miss:Object.keys(COMP).filter(k=>own(k)&&!shown.has(k))}}
+ /* the tokens the inner parts draw, here or in any option of their own page (a pressed Nav item shows only on the Nav item page) */
+ const innTok=new Set(data.flatMap(([c,r])=>r.inn));uses.map(n=>Object.values(PAGES).find(q=>q.title==n&&q.render)).filter(Boolean).forEach(q=>{let cs=[{}];(q.props||[]).forEach(p=>{cs=cs.flatMap(c=>p.opts.map(o=>({...c,[p.k]:o})))});
+  cs.slice(0,800).forEach(c=>{let h="";try{h=q.render(c)}catch(e){}for(const m of h.matchAll(/data-t="([^"]*)"/g))m[1].split("|").forEach(l=>innTok.add((l.split(": ")[1]||"").replace(/ at \d+%$/,"")))})});
+ return {uses,usesDiffer,k:vaP?vaP.k:null,stLabel:stP?stP.label:"Look",list,use:TOKROLES.filter(r=>list.some(x=>x.rows.some(w=>w.got[r]))),miss:Object.keys(COMP).filter(k=>own(k)&&!shown.has(k)&&!innTok.has(k))}}
 /* the token tables of one variant: its color tokens, one full row per state, and under them its other tokens */
 function tokTables(V,x){const cell=k=>{const tok=k.replace(/ at \d+%$/,""),op=(/ at (\d+)%$/.exec(k)||[])[1],bg=op?`color-mix(in srgb,${swatch(tok,1)} ${op}%,transparent)`:swatch(tok,1);return `<div class="at"><i class="sw" style="background:${bg}"></i><code>${tok}</code>${op?` at ${op}%`:""}<small>${chain(tok,1)}</small></div>`};
  const px=r=>(UPX[r]||r).replace("px"," px"),other=x.other.map(n=>CSP[n]?["Spacing",n,CSP[n],px(CSP[n])]:SIZES[n]?["Size",n,SIZES[n],px(SIZES[n])]:GRAD[n]?["Gradient",n,gradTxt(n),`<i class="sw" style="background:${gradHex(n,1)}"></i>${GRAD[n].angle}°, from top to bottom`]:SHADOWS[n]?["Shadow",n,"a fixed value",SHADOWS[n].split(/,(?![^(]*\))/).length+" layers"]:null).filter(Boolean);
@@ -294,8 +310,8 @@ function tokTables(V,x){const cell=k=>{const tok=k.replace(/ at \d+%$/,""),op=(/
 /* ---- events ---- */
 /* a row of a token table: the State picker of the stage block above it takes that state (only that block) */
 $("main").addEventListener("click",e=>{const tr=e.target.closest(".vtok tr[data-pick]");if(!tr)return;const pick=JSON.parse(decodeURIComponent(tr.dataset.pick)),blk=tr.closest(".vblock"),f=blk&&blk.querySelector("iframe");
- if(f)f.contentWindow.postMessage({sbPick:pick},"*");else{dropPlay();Object.assign(sel,pick);drawProps();drawStage()}});
-if(EMBED)addEventListener("message",e=>{const d=e.data;if(d&&d.sbPick&&e.source==parent){dropPlay();for(const k in d.sbPick)if(k in sel)sel[k]=d.sbPick[k];drawProps();drawStage()}});
+ if(f)f.contentWindow.postMessage({sbPick:pick},"*");else{dropPlay();Object.assign(sel,pick);fitSel(PAGES[cur],Object.keys(pick));drawProps();drawStage()}});
+if(EMBED)addEventListener("message",e=>{const d=e.data;if(d&&d.sbPick&&e.source==parent){dropPlay();for(const k in d.sbPick)if(k in sel)sel[k]=d.sbPick[k];fitSel(PAGES[cur],Object.keys(d.sbPick));drawProps();drawStage()}});
 /* a frame of a variant says how high its block is: the frame takes that height */
 addEventListener("message",e=>{const d=e.data;if(d&&d.sbGo&&PAGES[d.sbGo]&&[...document.querySelectorAll("iframe.vfr")].some(f=>f.contentWindow==e.source)){go(d.sbGo);try{history.replaceState(null,"","#"+d.sbGo)}catch(x){}return}if(!d||d.sbFrame==null)return;const f=document.querySelector("#v-"+d.sbFrame+" iframe");if(f&&e.source==f.contentWindow)f.style.height=d.h+"px"});
 const setMode=m=>{const r=document.documentElement;r.dataset.mode=m;r.dataset.theme=m;document.querySelectorAll("#mode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m==m))};
@@ -307,7 +323,7 @@ $("main").addEventListener("click",e=>{const gb=e.target.closest("[data-go]");if
  const db=e.target.closest("#props .ddb");if(db){const m=db.nextElementSibling,open=m.hidden;closeMenus();m.hidden=!open;db.setAttribute("aria-expanded",String(open));if(open){const c=m.querySelector('[aria-selected="true"]');if(c)c.focus()}return}
  const zb=e.target.closest("#stbar button[data-zs]");if(zb){const i=Math.max(0,Math.min(ZOOMS.length-1,ZOOMS.indexOf(ZOOM)+ +zb.dataset.zs));ZOOM=ZOOMS[i];drawProps();drawStage();return}
  const gd=e.target.closest("#stbar button[data-gt]");if(gd){GUIDE=!GUIDE;drawProps();$("stage").classList.toggle("noguide",!GUIDE);return}
- const pb=e.target.closest("#props button[data-v]");if(pb){dropPlay();sel[pb.dataset.p]=pb.dataset.v;drawProps();drawStage()}});
+ const pb=e.target.closest("#props button[data-v]");if(pb){dropPlay();sel[pb.dataset.p]=pb.dataset.v;fitSel(PAGES[cur],[pb.dataset.p]);drawProps();drawStage()}});
 const unfocus=()=>{document.querySelectorAll(".lit").forEach(x=>x.classList.remove("lit"));document.querySelectorAll(".focus").forEach(x=>x.classList.remove("focus"));document.querySelectorAll("#stov .spot").forEach(x=>x.remove())};
 const spot=()=>{const st=$("stage"),ov=$("stov"),ui=$("stui");if(!st||!ov||!ui)return;const S0=st.getBoundingClientRect();
  const holes=[...ov.querySelectorAll(".hlbox.lit,.band.lit,.mark.lit")].map(e=>{const b=e.getBoundingClientRect();return [b.left-S0.left+st.scrollLeft,b.top-S0.top,b.width,b.height]}).filter(h=>h[2]>0&&h[3]>0);if(!holes.length)return;

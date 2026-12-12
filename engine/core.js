@@ -19,7 +19,7 @@ const numCss=()=>{const L=[];
  RADII.forEach(r=>L.push(`${vn(r[0])}:${UPX[r[1]]?`var(${vn(r[1])})`:r[1]}`));
  TYPES.forEach(r=>L.push(`${vn(r[0])}:${r[1]}px`));
  for(const k in STROKES)L.push(`${vn(k)}:${STROKES[k]}`);
- for(const k in SIZES)L.push(`${vn(k)}:var(${vn(SIZES[k])})`);
+ for(const k in SIZES)L.push(`${vn(k)}:${UPX[SIZES[k]]?`var(${vn(SIZES[k])})`:SIZES[k]}`);   /* a size off the unit list is written in px (avatar.xl.size) */
  for(const k in SHADOWS)L.push(`${vn(k)}:${SHADOWS[k]}`);
  for(const k in CSP)L.push(`${vn(k)}:var(${vn(CSP[k])})`);
  return `:root{${L.join(";")}}`};

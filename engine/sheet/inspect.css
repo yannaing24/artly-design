@@ -19,7 +19,7 @@
 .insp .ins-near{display:flex;flex-wrap:wrap;gap:6px}
 .insp .ins-near button{font-size:12.5px;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:var(--inner);color:var(--fg);cursor:pointer}
 @media (max-width:720px){.insp{width:auto;max-height:45%;border-left:0;border-top:1px solid var(--line)}}
-.ss-hint{max-width:calc(100% - 230px);box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ss-hint{max-width:calc(100% - var(--toolw,230px));box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .insp .ins-q{color:var(--fg);font-size:14px}
 .insp .ins-own{align-self:flex-start;font-size:13px;font-weight:500;padding:5px 12px;border:1px solid var(--line);border-radius:6px;background:var(--inner);color:var(--fg);cursor:pointer}
 /* selection, hover and distances. --iz undoes the zoom, so lines and labels keep one size on the screen */

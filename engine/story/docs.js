@@ -38,7 +38,7 @@ const fmtDay=d=>{const p=d.split("-");return +p[2]+" "+["Jan","Feb","Mar","Apr",
 PAGES.uilevel={kind:"doc",level:"Not components",title:"Kept at UI level",desc:"Things on the screens that look like a part, but are not a component. The screen draws them itself. Each one has the reason and the day it was decided.",body:()=>
  `<h2 id="list">What stays at UI level</h2><p class="sub">${UILEVEL.length} decisions. Each one is still drawn on its screens; it has no page here and no tokens of its own.</p>
  <div class="kept">${UILEVEL.map(u=>`<section class="keptc" id="kept-${u.name.toLowerCase().replace(/[^a-z]+/g,"-")}"><header><h3>${u.name}</h3><small>Decided ${fmtDay(u.date)}</small></header>
-  <p class="kw">${u.what}</p><dl><dt>Why not a component</dt><dd>${u.why}</dd>
+  <p class="kw">${u.what}</p>${UIDRAW[u.name]?`<div class="keptpic ui themed ${mode()?"dark":"light"}">${UIDRAW[u.name].replace(/data-img="(\w+)"/g,(m,k)=>`src="${IMG[k]}"`)}</div>`:""}<dl><dt>Why not a component</dt><dd>${u.why}</dd>
   <dt>Later</dt><dd>${u.later?"It can become a component when a second real place needs it. "+u.later:"Not planned."}</dd>
   <dt>On screens</dt><dd>${u.screens.map(id=>`<a href="${LINKS.sheet}#${id}" target="_blank" rel="noopener">${id} ↗</a>`).join(" ")}</dd></dl></section>`).join("")}</div>
  ${UINOPART.length?`<h2 id="nopart">No new part needed</h2><p class="sub">These looked like a new part, but a part we have does the job.</p>

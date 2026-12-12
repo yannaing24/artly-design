@@ -10,7 +10,11 @@
  <div class="ss-stage" id="stage">
   <div class="ss-world" id="world"></div>
   <div class="ss-hint">Click a screen for its notes · Zoom in to click a part for its tokens · / to find a screen · Drag to move · Ctrl + scroll to zoom</div>
+  <!-- the tool bar: the Changes switch, its choice (shown when it is on) and the zoom. See CHANGES in engine/sheet/sheet.js -->
+  <div class="ss-tools" id="tools">
+   <div class="ss-chg"><button type="button" class="chg-sw" id="chg-on" role="switch" aria-checked="false" title="Show what changed: the other screens fade, changed screens get a ring"><i></i>Changes</button><div class="chg-seg" id="chg-only" role="group" aria-label="Which changes" hidden><button type="button" data-only="all" aria-pressed="true" title="All changes">All</button><button type="button" data-only="new" aria-pressed="false" title="Only new"><i class="cg-dot cg-new"></i>New</button><button type="button" data-only="changed" aria-pressed="false" title="Only changed"><i class="cg-dot cg-chg"></i>Changed</button></div></div>
   <div class="ss-zoom"><button type="button" id="z-out" aria-label="Zoom out">−</button><span id="zv">100%</span><button type="button" id="z-in" aria-label="Zoom in">+</button><button type="button" id="z-fit">Fit</button></div>
+  </div>
  </div>
  <aside class="insp" id="insp" aria-label="Part details" hidden></aside>
 </div>

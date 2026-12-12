@@ -26,7 +26,9 @@ SHEET.filter(p=>p.parts).forEach(p=>{const fs=FRAMES.filter(f=>!BRAIN.has(f.id)&
  /* every mark needs a sample; drawing each one here also checks its tokens and icons at build time */
 /* (a box with beside:"id" must name a box that is there) */
  if(p.beside&&!SHEET.some(x=>x.id==p.beside))BAD.add(`sheet: the box "${p.title}" sits beside "${p.beside}", which is not a box`);
- items.forEach(it=>{const sm=p.parts.samples[it.name];if(!sm)BAD.add(`sheet: "${it.name}" is marked on ${it.ids.join(", ")} but has no sample in the box "${p.title}"`);else sm[1]()});
+ items.forEach(it=>{const sm=p.parts.samples[it.name];if(!sm)BAD.add(`sheet: "${it.name}" is marked on ${it.ids.join(", ")} but has no sample in the box "${p.title}"`);else{sm[1]();
+  /* a card shows one or two screens: the fourth entry of its sample (where the piece is seen best), else the first two that draw it */
+  (sm[3]||[]).forEach(id=>{if(!it.ids.includes(id))BAD.add(`sheet: the card "${it.name}" in "${p.title}" names ${id}, but that screen does not draw it`)});it.ids=(sm[3]||it.ids).slice(0,2)}});
  PARTCARDS[p.id]=items});
 /* A box with "comps" is a box of cards too, but of REAL components: the parts that were new or changed for one feature (designer, 2026-12-07).
    The list is NOT typed: it is read from the change notes (changes/). A part note with for:"feature" puts the part in the box of that feature: "new" when one of its notes there is new, else "changed".
@@ -34,9 +36,11 @@ SHEET.filter(p=>p.parts).forEach(p=>{const fs=FRAMES.filter(f=>!BRAIN.has(f.id)&
    COMPCARDS[box id] = [{id, name, kind, what, ids}], new parts first. A part with no developer notes stops the build, and so does a note for a part that is not in the data. */
 const COMPCARDS={};
 SHEET.filter(p=>p.comps).forEach(p=>{const fs=FRAMES.filter(f=>!BRAIN.has(f.id)&&p.comps.from.some(e=>e==f.page||e==f.id||(e.endsWith("-")&&f.id.startsWith(e)))),items=[];p.comps.ids=fs.map(f=>f.id);
- CHANGES.filter(c=>c.page&&c.for==p.comps.feature&&PAGES[c.page]&&PAGES[c.page].kind!="doc").forEach(c=>{let it=items.find(x=>x.id==c.page);if(!it)items.push(it={id:c.page,name:PAGES[c.page].title,kind:"changed",what:[],ids:[]});if(c.kind=="new"&&!c.token)it.kind="new";if(!c.token)it.what.push(c.what)});
+ /* a foundation page (like Typography) is not in the PAGES of the sheet: it gets a card only when the box names it (page:"typography" on the card). No screen marks it with data-c, so any screen of the feature may be named */
+ const fnd=id=>Object.keys(p.comps.cards).find(n=>p.comps.cards[n].page==id);
+ CHANGES.filter(c=>c.page&&c.for==p.comps.feature&&(PAGES[c.page]?PAGES[c.page].kind!="doc":fnd(c.page))).forEach(c=>{let it=items.find(x=>x.id==c.page);if(!it)items.push(it={id:c.page,name:PAGES[c.page]?PAGES[c.page].title:fnd(c.page),kind:"changed",what:[],ids:[]});if(c.kind=="new"&&!c.token)it.kind="new";if(!c.token)it.what.push(c.what)});
  /* a card shows at most TWO screens (designer, 2026-12-07: "just 1 or 2 screen refer is enough"): the ones the box names (screens: where the part is seen best), else the first two that draw it */
- items.forEach(it=>{it.all=fs.filter(f=>S[f.s][2].includes(`data-c="${it.name}"`)).map(f=>f.id);const cd=p.comps.cards[it.name];
+ items.forEach(it=>{it.all=fs.filter(f=>!PAGES[it.id]||S[f.s][2].includes(`data-c="${it.name}"`)).map(f=>f.id);const cd=p.comps.cards[it.name];
   (cd&&cd.screens||[]).forEach(id=>{if(!it.all.includes(id))BAD.add(`sheet: the card "${it.name}" in "${p.title}" names ${id}, but that screen does not draw the part`)});it.ids=(cd&&cd.screens||it.all).slice(0,2);
   if(!cd||!(cd.notes||[]).length)BAD.add(`sheet: "${it.name}" is ${it.kind} for "${p.comps.feature}" but has no developer notes in the box "${p.title}"`);else if(cd.draw)cd.draw()});
  Object.keys(p.comps.cards).forEach(n=>{if(!items.some(i=>i.name==n))BAD.add(`sheet: the box "${p.title}" has notes for "${n}", but no change note says it is new or changed for "${p.comps.feature}"`)});
