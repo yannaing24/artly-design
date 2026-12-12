@@ -1,41 +1,51 @@
-# [Feature or screen name]
+# [Feature name]
 
 | | |
 |---|---|
-| **Status** | Rough / In review / Approved / Built |
-| **Screens** | [screen IDs, or the rough file while there is no ID] |
+| **Status** | Rough / Draft / In review / Approved / Built |
+| **Screens** | [screen IDs, like `HOME-01` to `HOME-08`, or the rough file while there is no ID] |
 | **Last change** | [YYYY-MM-DD] |
+
+One file per feature, not per screen. Update it in the same commit as the screens. Read it before you work on the feature.
 
 ## Purpose
 Why this exists. What problem it solves, in one or two lines.
 
-## Concept
-The idea in a few lines. What makes it different from the same screen in other apps.
-
-## Who uses it
-Which kind of user (fan, artist, subscriber, the artist looking at their own page), and when.
-
 ## User flow
-Numbered steps. Start with where the user comes from and end with where they go next.
+Numbered steps. Start where the user comes from, end where they go next.
 
 1. …
 2. …
 
-## What is on the screen
-The parts, from top to bottom. One line each: what it shows and what happens when you tap it.
+## Screens
+The real screens first, then the states and scenarios on each.
 
-## Rules and states
-What changes and when: empty, loading, error, locked, chosen, switched off, limits.
+| Screen | What it shows | Flow or state |
+|---|---|---|
+| `ID-01` | … | Line "Browse", step 1 |
+| `ID-04` | … | Edge case: empty |
+
+## Parts used
+Real parts link to their storybook page. Draft parts (only on the sheet, not in the storybook yet) stay in this list until the designer decides.
+
+| Part | Real or draft | Notes |
+|---|---|---|
+| Button | Real | primary, small |
+| [New part] | Draft | Suggestion: new variant of … / merge with … / new component / keep as a page / drop |
+
+## Decisions + why
+One line each, dated. What was decided, why, and who asked.
+
+- YYYY-MM-DD: … because …
 
 ## Open questions
-What is not decided or not designed yet. Remove a line when it is answered, and write the answer in the log.
+What is not decided or not designed yet. Remove a line when it is answered, and write the answer in "Decisions + why".
 
-## Files
-Where it lives: rough screen, sheet page, parts, tokens it leans on.
+- …
 
 ## Log
-Newest first. One line for every change or decision, with the reason and who asked.
+Newest first. One short line per change. Link to the change notes in `changes/`, do not copy them.
 
-| Date | What changed or was decided | Why |
+| Date | What changed | Change notes |
 |---|---|---|
-| YYYY-MM-DD | … | … |
+| YYYY-MM-DD | … | `changes/0.2.0-[feature].js` |

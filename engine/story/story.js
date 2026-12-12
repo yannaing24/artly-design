@@ -66,11 +66,11 @@ const chain=(tok,i)=>GRAD[tok]?gradTxt(tok):semOf(tok)?(COMP[tok]?compTxt(tok)+"
 const r1=v=>Math.round(v*10)/10;
 /* the smaller real parts a part draws: the elements with their own data-c that sit straight inside it (not inside another inner part) */
 let NTAGS=[];
-/* the things near this part that were kept at UI level (UILEVEL, components/90-kept-at-ui-level.js, field near): one line on the part page that points to their page */
-const keptHtml=id=>{const l=UILEVEL.filter(u=>u.near==id);return l.length?`<p class="keptline" id="keptline"><span>Kept at UI level</span>${l.map(u=>u.name).join(", ")}: drawn by the screen, ${l.length>1?"not components":"not a component"}.<button type="button" data-go="uilevel">See why</button></p>`:""};
 /* ONE PIECE IN FOCUS: a page may draw the part with one piece marked data-focus (one nav item, in its bar). Then only that piece is read and marked; the rest is quiet context. */
 const inFocus=root=>{const fo=root.querySelector("[data-focus]");return e=>!fo||fo.closest("[data-c]")!=root||fo.contains(e)};
 const innerParts=root=>{const f=inFocus(root);return [...root.querySelectorAll("[data-c]")].filter(e=>e.parentElement.closest("[data-c]")==root&&f(e))};
+/* the pieces near this part that were kept at UI level (KEPT, or UILEVEL in Artly: keptList() in docs.js; components/90-kept-at-ui-level.js, field near): one line on the part page that points to their page */
+const keptHtml=id=>{const l=keptList().filter(u=>u.near==id);return l.length?`<p class="keptline" id="keptline"><span>Kept at UI level</span>${l.map(u=>esc(u.name)).join(", ")}: drawn by the screen, ${l.length>1?"not components":"not a component"}.<button type="button" data-go="uilevel">See why</button></p>`:""};
 /* "Uses": those parts by name, read from what is drawn. Each name opens that part's page. */
 const usesHtml=(names,blk)=>{const TI=TITLES();return names.length?`<p class="uses"${blk?"":' id="uses"'}><span>Uses</span>${names.map(n=>TI[n]&&TI[n]!=cur?`<button type="button" data-go="${TI[n]}">${esc(n)}</button>`:`<b>${esc(n)}</b>`).join("")}</p>`:blk?`<p class="uses"><span>Uses</span><em>no other part</em></p>`:""};
 
@@ -80,8 +80,25 @@ const TITLES=()=>Object.fromEntries(Object.entries(PAGES).filter(([id,p])=>p.kin
 let WIDE=true,BIG=false,NEED={T:0,B:0},AVOID=[],RK=[],GUIDE=true,ZOOM=1;
 /* a small part on screen: its marks go just outside it, with thin lines; a big part carries its marks on itself */
 const SMALL=rr=>rr.h<48||(Z<1.6&&rr.w<420);
+/* A note: a string or a list of short lines. Token-like names show as code. A lead word before a colon is bold ("Primary: ..."). */
+const noteHtml=n=>{if(!n)return "";const esc=x=>String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;"),code=x=>esc(x).replace(/\b([a-z][a-zA-Z0-9]*(?:\.[a-zA-Z0-9<>*]+)+)\b/g,m=>/^\d/.test(m)?m:`<code>${m}</code>`);
+ const lead=x=>x.replace(/^([A-Z][^:.<]{0,28}):/,"<b>$1:</b>");
+ return Array.isArray(n)?`<ul>${n.map(l=>`<li>${lead(code(l))}</li>`).join("")}</ul>`:`<p>${lead(code(n))}</p>`};
+/* Under the preview, two boxes only:
+   - "What changed" in the badge color (New, Changed or Fixed): the change notes of this part while they are in review. In a variant frame only the notes of that variant
+     (a note that names a state shows in every block; a new part shows in every block). Gone by itself after the release.
+   - gray "Usage" (pg.usage): 2 to 5 short lines on when and how to use the part. No token names, colors or px: the token tables show those. */
+const notesBoxes=pg=>{let ch=[];try{ch=chOf(cur).filter(c=>relInReview(c))}catch(e){}  /* release.js loads later: on the first draw there are no changes yet */
+ /* in a variant frame: a change that names this kind of block shows only in its own block; one that names a state, or a new part, shows in every block */
+ const full=pg.full||pg,kp=EMBED&&(full.props||[]).find(p=>p.k==EMBED.k);
+ const mine=ch.filter(c=>{if(c.kind=="new"||!kp)return true;const rv=rvOf(c);return !rv||!kp.opts.map(String).includes(rv)||String(EMBED.v)==rv});
+ /* the box takes the badge color of its biggest change (New > Changed > Fixed); each line has its own badge, the same as in the change log */
+ const top=["new","changed","fixed"].find(k=>mine.some(c=>c.kind==k))||"changed",rb=c=>typeof relBadge=="function"?relBadge([c.kind,c.what])+" ":"";
+ const chg=mine.length?`<div class="mnote mnote-${top}"><h4>What changed</h4><ul class="mn-ch">${mine.map(c=>`<li>${rb(c)}<span>${noteHtml(c.what).replace(/^<p>|<\/p>$/g,"")}</span></li>`).join("")}</ul></div>`:"";
+ const use=pg.usage&&pg.usage.length?`<div class="mnote"><h4>Usage</h4>${noteHtml(pg.usage)}</div>`:"";return chg+use};
 function drawPage(){const pg=PAGES[cur];document.body.classList.toggle("sb-org",pg.kind!="doc");
  if(!EMBED){MODE="";PANSRC=null;insPlace(null)}   /* a new page starts with both modes off, and the panel of Inspect mode (modes.js) goes */
+
  if(pg.kind=="doc"){$("main").innerHTML=`<p class="crumb">${pg.level||"Foundations"}</p><h1>${pg.title}</h1><p class="lede">${pg.desc}</p>${pg.body()}`;
   $("main").querySelectorAll(".themed").forEach(e=>{e.classList.remove("light","dark");e.classList.add(mode()?"dark":"light")});
   $("toc").innerHTML=`<h4>On this page</h4>`+[...$("main").querySelectorAll("h2[id]")].map(h=>`<button type="button" data-to="${h.id}">${h.textContent}</button>`).join("");
@@ -89,13 +106,13 @@ function drawPage(){const pg=PAGES[cur];document.body.classList.toggle("sb-org",
  sel=Object.fromEntries(pg.props.map(p=>[p.k,p.opts.includes(sel[p.k])?sel[p.k]:(p.def||p.opts[0])]));
  const STAGE=`<div class="mtabs" id="mtabs" role="group" aria-label="What to show">${MODES.map(([k,l,c])=>`<button type="button" data-k="${k}" aria-pressed="${k==insp}"><i style="background:var(${c})"></i>${l}</button>`).join("")}</div>
  <div class="inspect" id="inspect"><div class="props" id="props"></div><div class="stwrap"><div class="stage" id="stage"></div><aside class="legend" id="legend" hidden></aside></div></div>
- <p class="sub" id="modenote"></p>
+ <div class="sub mnotes" id="modenote"></div>
  <div class="ttw" id="ttable" hidden></div>`;
  /* inside a frame: only the stage block of one variant */
  if(EMBED){$("main").innerHTML=STAGE;$("toc").innerHTML="";drawProps();drawStage();return}
  const V=variantsOf(pg),many=!!V.k&&V.list.length>1,src=x=>location.pathname.split("/").pop()+"?embed="+encodeURIComponent(JSON.stringify(x))+"#"+cur;
  $("main").innerHTML=`<p class="crumb">Components · ${pg.level}</p><h1>${pg.title}</h1><p class="lede">${pg.desc}</p>${usesHtml(V.uses)}${keptHtml(cur)}
- ${many?V.list.map((x,i)=>`<section class="vblock" id="v-${i}" data-v="${esc(cap(x.v))}"><h2>${esc(cap(x.v))}</h2>${V.usesDiffer?usesHtml(x.uses,1):""}<iframe class="vfr" loading="lazy" title="${esc(pg.title+": "+x.v)}" src="${esc(src({page:cur,k:V.k,v:x.v,states:x.states,i}))}"></iframe>${tokTables(V,x)}</section>`).join(""):STAGE+tokTables(V,V.list[0])}
+ ${many?V.list.map((x,i)=>`<section class="vblock" id="v-${i}" data-v="${esc(cap(x.v))}"><h2>${esc(cap(x.v))}</h2>${V.usesDiffer?usesHtml(x.uses,1):""}<iframe class="vfr" loading="lazy" title="${esc(pg.title+": "+x.v)}" src="${esc(src({page:cur,k:V.k,v:x.v,states:x.states,i,m:mode()?"dark":"light"}))}"></iframe>${tokTables(V,x)}</section>`).join(""):STAGE+tokTables(V,V.list[0])}
  ${V.miss.length?`<p class="sub" id="allmiss">No option of this page shows: ${V.miss.map(k=>`<code>${k}</code>`).join(", ")}.</p>`:""}
  <details class="grp more" id="variants"><summary><span>More examples</span><small>sizes and mixes, as the part's file draws them</small></summary><div class="gal ui themed ${mode()?"dark":"light"}${pg.base?" base":""}" id="gal">${pg.gallery()}</div></details>`;
  /* in "More examples" a part whose fill is the color behind it gets a thin edge, so it can be seen */
@@ -127,9 +144,9 @@ function drawStage(){const pg=PAGES[cur];if(pg.kind=="doc"||!$("stage"))return;c
  /* a strip (much wider than tall) or a big part gets its labels in rows above and below, so no line runs through its text. A small part gets two columns, left and right. */
  const big=box.width>W*.42,strip=box.width>box.height*3.2;BIG=big;$("stui").classList.add("wide");
  Z=Math.min(ZOOM,(W-48-(band?0:56))/box.width);z0.style.zoom=Z;
- $("modenote").textContent=pg.notes[insp]||"";NEED={T:0,B:0};annotate();
- /* with a mode on (Playground, Inspect) the pointers are hidden: the room around the part stays the same, so the part does not move while it is played */
- {$("stui").style.paddingTop=(MODE?64:Math.max(64,NEED.T+12))+"px";$("stui").style.paddingBottom=(MODE?64:Math.max(64,NEED.B+12))+"px";annotate()}
+ $("modenote").innerHTML=notesBoxes(pg);NEED={T:0,B:0};annotate();
+  /* with a mode on (Playground, Inspect) the pointers are hidden: the room around the part stays the same, so the part does not move while it is played */
+  {$("stui").style.paddingTop=(MODE?64:Math.max(64,NEED.T+12))+"px";$("stui").style.paddingBottom=(MODE?64:Math.max(64,NEED.B+12))+"px";annotate()}
  modeStage();
 }
 /* One style for every part: a numbered pin on each place, and the legend under the part. The same token in several places has one row and one number. */
@@ -168,7 +185,7 @@ function annotate(){const st=$("stage"),root=st&&st.querySelector(".st-z [data-c
  AVOID=AVOID.concat(NT);NTAGS=NT;
  const edge=(b,dy=.5)=>sd=>[sd=="L"?b.x:b.x+b.w,b.y+b.h*dy],boxed=(it,b)=>Object.assign(it,{tx:it.tx==null?b.x+b.w/2:it.tx,top:b.y,bot:b.y+b.h});
  const bside=el=>{const cs=getComputedStyle(el);for(const s of ["Bottom","Top","Left","Right"])if(parseFloat(cs["border"+s+"Width"])>0)return s;return "Top"};
- if(insp=="color"){const G=new Map();head=["Part","What","Token","Value"];
+ if(insp=="color"){const G=new Map();head=["Part","What","Token",...THI.map(thCol)];
   for(const el of els)for(const l of (el.dataset.t||"").split("|").filter(Boolean)){const [role,rest]=l.split(": ");if(/ (hovered|pressed)$/.test(role)||/^Image/.test(l))continue;const tok=rest.replace(/ at \d+%$/,""),op=(/ at (\d+)%$/.exec(rest)||[])[1],sw=i=>op?`color-mix(in srgb,${swatch(tok,i)} ${op}%,transparent)`:swatch(tok,i),r=RB(el);let t,vs,more=[],nameEl=el;
    if(role=="Text"){const mk=tr=>({cx:tr.x+tr.w/2,cy:tr.y+tr.h/2,tx:tr.x+tr.w/2,top:tr.y-1,bot:tr.y+tr.h+1,box:{x:tr.x-3,y:tr.y-2,w:tr.w+6,h:tr.h+4},px:tr.x-13,py:tr.y+tr.h/2,alt:[[tr.x+7,tr.y-10],[tr.x+tr.w+11,tr.y+tr.h/2],[tr.x+7,tr.y+tr.h+10]],pt:edge({x:tr.x-3,y:tr.y,w:tr.w+6,h:tr.h})});
     /* no words of its own: the color is passed down, so the mark goes on the texts inside that take it */
@@ -180,7 +197,7 @@ function annotate(){const st=$("stage"),root=st&&st.querySelector(".st-z [data-c
    else{t={box:r,cx:r.x+r.w/2,cy:r.y+r.h+1,tx:r.x+Math.min(r.w*.14,60),top:r.y+3,bot:r.y+r.h-3,px:r.x+Math.min(12,r.w/2),py:r.y+r.h-Math.min(10,r.h/2),alt:[[r.x+r.w-Math.min(12,r.w/2),r.y+r.h-Math.min(10,r.h/2)],[r.x+Math.min(12,r.w/2),r.y+Math.min(10,r.h/2)]],pt:side=>[side=="L"?r.x+Math.min(5*Z,r.w*.25):r.x+r.w-Math.min(5*Z,r.w*.25),r.y+r.h-Math.min(4*Z,r.h*.3)]};vs="B"
     const cq=cutPts(getComputedStyle(el).clipPath,r,Z);if(cq){const fits=([x,y])=>[[0,0],[8,0],[-8,0],[0,8],[0,-8]].every(([dx,dy])=>inPoly(cq,x+dx,y+dy)),cc=[[t.px,t.py],...t.alt].filter(fits);if(cc.length){[t.px,t.py]=cc[0];t.alt=cc.slice(1)}}}
    /* the same token in the same job: one label, a line to each place it is used */
-   const key=role+"|"+rest;if(!G.has(key))G.set(key,{k:G.size,vs,tg:[],parts:[],html:`<i style="background:${sw(m)}"></i><span><small>${role}${op?` · at ${op}% opacity`:""}</small><b>${tok}</b></span>`,row:[role,`<code>${tok}</code>${op?` at ${op}%`:""}`,`<i class="sw" style="background:${sw(1)}"></i>${chain(tok,1)}`]});
+   const key=role+"|"+rest;if(!G.has(key))G.set(key,{k:G.size,vs,tg:[],parts:[],html:`<i style="background:${sw(m)}"></i><span><small>${role}${op?` · at ${op}% opacity`:""}</small><b>${tok}</b></span>`,row:[role,`<code>${tok}</code>${op?` at ${op}%`:""}`,...THI.map(i=>`<i class="sw" style="background:${sw(i)}"></i>${chain(tok,i)}`)]});
    const gi=G.get(key);if(gi.tg.length<5)gi.tg.push(t);const pn=partName(nameEl,root,1);if(!gi.parts.includes(pn))gi.parts.push(pn);
    more.forEach(k=>{const tr=txtRect(k);if(gi.tg.length<5)gi.tg.push({cx:tr.x+tr.w/2,cy:tr.y+tr.h/2,tx:tr.x+tr.w/2,top:tr.y-1,bot:tr.y+tr.h+1,box:{x:tr.x-3,y:tr.y-2,w:tr.w+6,h:tr.h+4},px:tr.x-13,py:tr.y+tr.h/2,pt:edge({x:tr.x-3,y:tr.y,w:tr.w+6,h:tr.h})});const p2=partName(k,root,1);if(!gi.parts.includes(p2))gi.parts.push(p2)})}
   const items=[...G.values()];items.forEach(gi=>rows.push([gi.parts.slice(0,4).join(", ")+(gi.parts.length>4?` and ${gi.parts.length-4} more`:""),...gi.row]));
@@ -285,8 +302,11 @@ function variantsOf(pg){const props=pg.props||[],pre=Object.keys(COMPINFO).find(
  const uses=[...new Set(list.flatMap(x=>x.uses))],usesDiffer=list.some(x=>[...x.uses].sort().join("|")!=[...uses].sort().join("|"));
  return {uses,usesDiffer,k:vaP?vaP.k:null,stLabel:stP?stP.label:"Look",list,use:TOKROLES.filter(r=>list.some(x=>x.rows.some(w=>w.got[r]))),miss:Object.keys(COMP).filter(k=>own(k)&&!shown.has(k))}}
 /* the token tables of one variant: its color tokens, one full row per state, and under them its other tokens */
-function tokTables(V,x){const cell=k=>{const tok=k.replace(/ at \d+%$/,""),op=(/ at (\d+)%$/.exec(k)||[])[1],bg=op?`color-mix(in srgb,${swatch(tok,1)} ${op}%,transparent)`:swatch(tok,1);return `<div class="at"><i class="sw" style="background:${bg}"></i><code>${tok}</code>${op?` at ${op}%`:""}<small>${chain(tok,1)}</small></div>`};
- const px=r=>(UPX[r]||r).replace("px"," px"),other=x.other.map(n=>CSP[n]?["Spacing",n,CSP[n],px(CSP[n])]:SIZES[n]?["Size",n,SIZES[n],px(SIZES[n])]:GRAD[n]?["Gradient",n,gradTxt(n),`<i class="sw" style="background:${gradHex(n,1)}"></i>${GRAD[n].angle}°, from top to bottom`]:SHADOWS[n]?["Shadow",n,"a fixed value",SHADOWS[n].split(/,(?![^(]*\))/).length+" layers"]:null).filter(Boolean);
+function tokTables(V,x){const cell=k=>{const tok=k.replace(/ at \d+%$/,""),op=(/ at (\d+)%$/.exec(k)||[])[1];
+ /* one swatch (it follows the Light / Dark switch) and the role (Semantic) token it points to. The role token holds the light and dark values, so they are not repeated here. */
+ const sw=op?`color-mix(in srgb,var(${vn(tok)}) ${op}%,transparent)`:`var(${vn(tok)})`,to=GRAD[tok]?gradTxt(tok):COMP[tok]?compTxt(tok):"";
+ return `<div class="at"><i class="sw themed ${mode()?"dark":"light"}" style="background:${sw}"></i><code>${tok}</code>${op?` at ${op}%`:""}${to?`<small>→ ${to}</small>`:""}</div>`};
+ const px=r=>(UPX[r]||r).replace("px"," px"),other=x.other.map(n=>CSP[n]?["Spacing",n,CSP[n],px(CSP[n])]:SIZES[n]?["Size",n,SIZES[n],px(SIZES[n])]:GRAD[n]?["Gradient",n,gradTxt(n),`<i class="sw" style="background:${gradHex(n,mode())}"></i>${GRAD[n].angle}°, from top to bottom`]:SHADOWS[n]?["Shadow",n,"a fixed value",SHADOWS[n].split(/,(?![^(]*\))/).length+" layers"]:null).filter(Boolean);
  return `<div class="vtok">${V.use.length?`<div class="ttw"><table class="tt all"><thead><tr><th>${V.stLabel}</th>${V.use.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${x.rows.map(r=>`<tr data-pick="${encodeURIComponent(JSON.stringify(r.pick))}"><td class="w"><b>${esc(r.name)}</b></td>${V.use.map(c=>`<td>${r.got[c]?r.got[c].map(cell).join(""):`<span class="no">–</span>`}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:`<p class="sub">No color tokens of its own.</p>`}
  ${x.gap.length?`<p class="sub vgap">No ${esc(x.gap.join(" or "))} look yet.</p>`:""}
  ${other.length?`<div class="ttw"><table class="tt other"><thead><tr><th>Other tokens</th><th>Token</th><th>Points to</th><th>Value</th></tr></thead><tbody>${other.map(r=>`<tr><td>${r[0]}</td><td><code>${r[1]}</code></td><td><code>${r[2]}</code></td><td>${r[3]}</td></tr>`).join("")}</tbody></table></div>`:""}</div>`}
@@ -300,7 +320,13 @@ if(EMBED)addEventListener("message",e=>{const d=e.data;if(d&&d.sbPick&&e.source=
 addEventListener("message",e=>{const d=e.data;if(d&&d.sbGo&&PAGES[d.sbGo]&&[...document.querySelectorAll("iframe.vfr")].some(f=>f.contentWindow==e.source)){go(d.sbGo);try{history.replaceState(null,"","#"+d.sbGo)}catch(x){}return}if(!d||d.sbFrame==null)return;const f=document.querySelector("#v-"+d.sbFrame+" iframe");if(f&&e.source==f.contentWindow)f.style.height=d.h+"px"});
 const setMode=m=>{const r=document.documentElement;r.dataset.mode=m;r.dataset.theme=m;document.querySelectorAll("#mode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m==m))};
 const go=id=>{if(!PAGES[id])return;cur=id;sel={};drawNav();drawPage();scrollTo(0,0)};
-$("mode").addEventListener("click",e=>{const b=e.target.closest("button[data-m]");if(!b)return;setMode(b.dataset.m);drawPage()});
+/* Light / Dark changes colors only (designer, 2026-12-09): variant frames are not reloaded; each frame gets the new mode and redraws itself with its own picks (properties, tab). */
+$("mode").addEventListener("click",e=>{const b=e.target.closest("button[data-m]");if(!b)return;setMode(b.dataset.m);
+ const frs=[...document.querySelectorAll("iframe.vfr")];
+ if(!frs.length){drawPage();return}
+ const y=scrollY;$("main").querySelectorAll(".themed").forEach(x=>{x.classList.remove("light","dark");x.classList.add(b.dataset.m)});
+ frs.forEach(f=>{try{f.contentWindow.postMessage({sbMode:b.dataset.m},"*")}catch(x){}});scrollTo(0,y)});
+addEventListener("message",e=>{if(EMBED&&e.data&&e.data.sbMode&&e.source==parent){setMode(e.data.sbMode);drawPage()}});
 $("nav").addEventListener("click",e=>{const b=e.target.closest("button[data-go]");if(b){go(b.dataset.go);try{history.replaceState(null,"","#"+b.dataset.go)}catch(x){}}});
 $("toc").addEventListener("click",e=>{const b=e.target.closest("button[data-to]");if(b){const t=$(b.dataset.to);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})}});
 $("main").addEventListener("click",e=>{const gb=e.target.closest("[data-go]");if(gb){if(EMBED){parent.postMessage({sbGo:gb.dataset.go},"*");return}go(gb.dataset.go);try{history.replaceState(null,"","#"+gb.dataset.go)}catch(x){}return}const mt=e.target.closest("#mtabs button");if(mt){insp=mt.dataset.k;document.querySelectorAll("#mtabs button").forEach(b=>b.setAttribute("aria-pressed",b==mt));drawStage();return}
@@ -321,18 +347,23 @@ $("main").addEventListener("mouseleave",unfocus);
 $("main").addEventListener("mouseover",e=>{const row=e.target.closest("#ttable [data-ks],#legend [data-ks]");if(row)return focusKeys(row.dataset.ks.split(" "));
  const mk=e.target.closest("#stov [data-k]");if(mk){const r=[...document.querySelectorAll("#legend [data-ks]")].find(x=>x.dataset.ks.split(" ").includes(mk.dataset.k));return focusKeys(r?r.dataset.ks.split(" "):[mk.dataset.k])}
  unfocus()});
-let rsz;addEventListener("resize",()=>{clearTimeout(rsz);rsz=setTimeout(drawStage,120)});
+/* only a change of width draws the stage again: a variant frame that only grows taller (a mode was turned on) keeps its Inspect piece */
+let rsz,RW=innerWidth;addEventListener("resize",()=>{if(innerWidth==RW)return;RW=innerWidth;clearTimeout(rsz);rsz=setTimeout(drawStage,120)});
 addEventListener("hashchange",()=>{const id=location.hash.slice(1).split("-")[0];if(PAGES[id]&&id!=cur)go(id)});
 /* start: dark, like the reference. A plain #name opens that page. Extra words (a mode, light, an option) are for pictures and tests. */
-/* DARK ONLY: Artly has one look, so the page always starts dark, the Light / Dark switch is hidden (shell.html), and every table shows one value column (the dark value, index 1 of T[name]).
-   The token data still holds two refs per name. If a light theme is added: show the switch again, read the mode from the hash here, and give the color tables their Light and Dark columns back (here, in docs.js and in structure.js). */
+/* THEMES (core.js, from project.json "themes"): with one theme the page always starts in it, the Light / Dark switch is hidden, and every color table has one value column.
+   With both (the default) the page starts dark; "light" in the address starts it light. A variant frame takes the theme of the page around it.
+   Artly is dark only: project.json "themes": ["dark"]. */
+if(ONE_THEME)$("mode").hidden=true;
+/* SET-UP NOT DONE: project.json without "setupDone": true means the tokens are still the template's placeholders. A slim note sits at the top. */
+if(PROJ_READ&&PROJ.setupDone!==true&&!EMBED)document.body.insertAdjacentHTML("afterbegin",'<div class="sb-setup" role="note">Placeholder tokens · set-up not done yet</div>');
 /* every menu item has a page, and every kit part has a menu item. This runs here, after every page file (it was in docs.js, before structure.js had made its page: "Token structure" was reported by mistake). */
 NAVS.forEach(([h,items])=>items.forEach(([n,id])=>{if(!id||!PAGES[id])BAD.add("menu item without a page: "+n);else if(PAGES[id].title!=n)BAD.add("menu name is not the page title: "+n)}));
 KIT.forEach(k=>{if(!NAVS.some(g=>g[1].some(it=>it[0]==k[0])))BAD.add("kit part without a page: "+k[0])});
-{const HW=location.hash.slice(1).split("-");setMode("dark");if(PAGES[HW[0]])cur=HW[0];const mo=MODES.find(x=>HW.includes(x[0]));if(mo)insp=mo[0];
+{const HW=location.hash.slice(1).split("-");setMode(ONE_THEME?THEMES[0]:EMBED&&EMBED.m?((()=>{try{return parent.document.documentElement.dataset.mode}catch(x){}})()||EMBED.m):HW.includes("light")?"light":"dark");if(PAGES[HW[0]])cur=HW[0];const mo=MODES.find(x=>HW.includes(x[0]));if(mo)insp=mo[0];
  if(HW.includes("noguide"))GUIDE=false;{const zz=HW.find(x=>/^z[124]$/.test(x));if(zz)ZOOM=+zz.slice(1)}
  /* inside a frame: the page is the one variant. Its option is fixed and leaves the pickers, and State lists only the states this variant has. */
- if(EMBED&&PAGES[EMBED.page]){cur=EMBED.page;const pg=PAGES[cur];PAGES[cur]={...pg,props:pg.props.filter(p=>p.k!=EMBED.k&&(!p.when||p.when.includes(EMBED.v))).map(p=>p.k=="state"&&EMBED.states?{...p,opts:EMBED.states}:p),render:p=>pg.render({[EMBED.k]:EMBED.v,...p})};   /* the variant is fixed; only a play (modes.js) may change it, inside its own block */
+ if(EMBED&&PAGES[EMBED.page]){cur=EMBED.page;const pg=PAGES[cur];PAGES[cur]={...pg,full:pg,props:pg.props.filter(p=>p.k!=EMBED.k&&(!p.when||p.when.includes(EMBED.v))).map(p=>p.k=="state"&&EMBED.states?{...p,opts:EMBED.states}:p),render:p=>pg.render({[EMBED.k]:EMBED.v,...p})};   /* the variant is fixed; only a play (modes.js) may change it, inside its own block */
   document.documentElement.classList.add("sb-embed");new ResizeObserver(()=>parent.postMessage({sbFrame:EMBED.i,h:Math.ceil($("main").getBoundingClientRect().bottom)+2},"*")).observe($("main"))}
  (PAGES[cur].props||[]).forEach(p=>{const o=p.opts.find(x=>HW.includes(x.replace(/ /g,"_")));if(o)sel[p.k]=o});drawNav();drawPage();
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawStage);
@@ -340,3 +371,9 @@ KIT.forEach(k=>{if(!NAVS.some(g=>g[1].some(it=>it[0]==k[0])))BAD.add("kit part w
  if(HW.includes("menu1"))setTimeout(()=>{const b=document.querySelector("#props .ddb");if(b)b.click()},350);
  if(HW.includes("pickoutline"))setTimeout(()=>{document.querySelector("#props .ddb").click();const o=document.querySelector('#props [data-v="outline"]');if(o)o.click()},350);
  if(HW.includes("check"))setTimeout(()=>{const pre=document.createElement("pre");pre.id="chk";pre.hidden=true;pre.textContent=JSON.stringify(window.__sb);document.body.appendChild(pre)},400)}
+/* Shortcut D: switch Light / Dark (not while typing). Cmd + N cannot be used: the browser takes it first. A variant frame passes the key to the page. */
+document.addEventListener("keydown",e=>{if(e.key.toLowerCase()!="d"||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)||ONE_THEME)return;e.preventDefault();
+ if(EMBED){parent.postMessage({sbToggleMode:1},"*");return}
+ const nb=document.querySelector(`#mode button[data-m="${document.documentElement.dataset.mode=="dark"?"light":"dark"}"]`);if(nb)nb.click()});
+addEventListener("message",e=>{if(!EMBED&&e.data&&e.data.sbToggleMode){const nb=document.querySelector(`#mode button[data-m="${document.documentElement.dataset.mode=="dark"?"light":"dark"}"]`);if(nb)nb.click()}});
+document.querySelectorAll("#mode button").forEach(b=>b.title=b.textContent.trim()+" (press D to switch)");

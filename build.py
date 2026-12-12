@@ -6,7 +6,9 @@ import glob,json,os,subprocess,sys
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 rd=lambda p:open(p,encoding="utf-8").read()
 g=lambda d:sorted(glob.glob(d+"/*.js"))
-NAME=json.load(open("project.json"))["name"]
+PROJECT=json.load(open("project.json",encoding="utf-8"));NAME=PROJECT["name"]
+# the whole project.json goes into both pages as window.PROJECT, before every other script (setupDone, themes ...)
+PROJ_JS="<script>window.PROJECT="+json.dumps(PROJECT,ensure_ascii=False).replace("</","<\\/")+";</script>\n"
 COMMON=["tokens/tokens.js","tokens/icons.js","engine/release-start.js",*g("changes"),"release/versions.js","engine/release-end.js","engine/core.js","engine/copy.js","engine/story/pages-start.js",*g("components"),"engine/story/nav.js"]
 SHEET=COMMON+[*g("pages"),"engine/sheet/collect.js"]
 os.makedirs("dist",exist_ok=True)
@@ -19,9 +21,10 @@ def check(js,name):
     if r.returncode:sys.exit(f"JS SYNTAX ERROR in {name}:\n"+r.stderr[-1500:])
 # 1. read the data once: which part each screen uses, the menu, unknown tokens, screen IDs
 info=json.loads(node("globalThis.document={head:{insertAdjacentHTML(){}}};\n"+"\n".join(rd(f) for f in SHEET)+"""
-const U={};FRAMES.filter(f=>!BRAIN.has(f.id)).forEach(f=>new Set([...S[f.s][2].matchAll(/data-c="([^"]+)"/g)].map(m=>m[1])).forEach(n=>(U[n]=U[n]||[]).push(f.id)));
+const U={};FRAMES.filter(f=>!IDEAS.has(f.id)).forEach(f=>new Set([...S[f.s][2].matchAll(/data-c="([^"]+)"/g)].map(m=>m[1])).forEach(n=>(U[n]=U[n]||[]).push(f.id)));
 const ids=FRAMES.map(f=>f.id),dup=ids.filter((x,i)=>ids.indexOf(x)!=i);
-console.log(JSON.stringify({uses:U,navs:NAVS,bad:[...BAD],dup,screens:ids.length}));""","data"))
+console.log(JSON.stringify({uses:U,navs:NAVS,bad:[...BAD],dup,screens:ids.length,nowhere:chNowhere(ids)}));""","data"))
+# a mistake in the map of the sheet (pages/: lines, groups, boxes of cards) has the word "sheet:" (engine/sheet/collect.js)
 sheet_bad=[b[7:] for b in info["bad"] if b.startswith("sheet: ")]
 if sheet_bad:sys.exit("SHEET MAP (pages/): "+"; ".join(sheet_bad))
 if info["bad"]:sys.exit("UNKNOWN TOKENS: "+", ".join(info["bad"]))
@@ -33,7 +36,7 @@ uses="const USES="+json.dumps(info["uses"])+";"
 # 2. the two pages
 def page(parts):
     s="".join(parts);i=s.index("<style")
-    return ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
+    return ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'+PROJ_JS
      +s[:i]+'<style>body{margin:0}[hidden]{display:none!important}</style>\n</head>\n<body>\n'+s[i:].rstrip()+'\n</body>\n</html>\n')
 E="engine/story/";sj="\n".join(rd(f) for f in COMMON+[E+"docs.js",E+"structure.js",E+"modes.js",E+"story.js"])+"\n"+uses+"\n"+rd(E+"release.js")
 check(sj,"storybook")
@@ -44,5 +47,50 @@ open("dist/screen-sheet.html","w",encoding="utf-8").write(page([rd(E+"head.html"
 # 3. tokens for developers
 r=subprocess.run(["node","engine/tokens-json.js"],capture_output=True,text=True)
 if r.returncode:sys.exit("TOKENS ERROR:\n"+r.stderr[-800:])
-for l in open("dist/screen-sheet.html",encoding="utf-8"):pass
+# 4. warnings: they do not stop the build
+import re
+def git(*a):
+    r=subprocess.run(["git",*a],capture_output=True,text=True)
+    return r.stdout.split("\n") if r.returncode==0 else None
+warn=[]
+# a change note whose Show link points nowhere (chNowhere in engine/release-end.js)
+warn+=info["nowhere"]
+# a component file changed (vs git HEAD, or new) but no changed change note mentions its page
+ch=git("diff","--name-only","HEAD","--","components","changes","release/versions.js")
+if ch is not None:
+    ch=set(filter(None,ch+(git("ls-files","--others","--exclude-standard","--","components","changes")or[])))
+    notes="".join(rd(f) for f in ch if os.path.exists(f) and(f.startswith("changes/")or f=="release/versions.js"))
+    # text only (the Usage lines, the old notes, the description or comments) is not a change to the part: no note needed
+    def look(src):
+        src=re.sub(r'/\*.*?\*/',"",src,flags=re.S);src=re.sub(r'usage:\[.*?\],',"",src,flags=re.S);src=re.sub(r'notes:\{.*?"\},',"",src,flags=re.S)
+        # blank space left where a Usage line was taken out is not a change either: compare without whitespace
+        return re.sub(r'\s','',re.sub(r'(KIT\.push\(\["[^"]+",)"[^"]*"',r'\1""',src))
+    for f in sorted(x for x in ch if x.startswith("components/") and x.endswith(".js") and os.path.exists(x)):
+        old=git("show","HEAD:"+f)
+        if old is not None and look("\n".join(old))==look(rd(f)):continue
+        ids=re.findall(r'COMPS\.push\(\s*"([^"]+)"',rd(f))
+        if ids and not any(re.search(r'["\']'+re.escape(i)+r'["\']',notes) for i in ids):
+            warn.append(f"{f} changed, but no change note in changes/ mentions it ({', '.join(ids)}). Add one so it shows as New or Changed.")
+# a page in pages/ with no feature file in docs/features/ (loose match on the page id, title or file name)
+if os.path.isdir("docs/features"):
+    norm=lambda x:re.sub(r"[^a-z]","",x.lower())
+    feats=[norm(re.sub(r"^\d+[-_]","",os.path.splitext(os.path.basename(f))[0])) for f in glob.glob("docs/features/*.md") if os.path.basename(f).upper()!="README.MD"]
+    for f in g("pages"):
+        src=rd(f)
+        ids=re.findall(r'SHEET\.push\(\{\s*id:\s*"([^"]+)"',src)
+        if not ids:continue
+        if "review:true" in src:continue  # the review page is not a feature
+        if re.search(r'\b(comps|parts):\{',src) and not re.search(r"\blines:\[",src):continue  # a box of cards beside a feature (Artly: *-components.js) is not a feature
+        keys={norm(x) for x in re.findall(r'SHEET\.push\(\{\s*id:\s*"([^"]+)"',src)+re.findall(r'SHEET\.push\(\{[^\n]*?title:\s*"([^"]+)"',src)+[re.sub(r"^\d+[-_]","",os.path.basename(f)[:-3])]}-{""}
+        if not any(k and ft and(k in ft or ft in k) for k in keys for ft in feats):
+            warn.append(f"{f} has no feature file in docs/features/ (looked for: {', '.join(sorted(keys))}). Make one from docs/templates/FEATURE.md.")
+# SYNC (designer, 2026-12-09): a page never draws its own copy of a part and labels it with the part's name; it calls the part's helper from components/
+_kit=set(re.findall(r'KIT\.push\(\["([^"]+)"',"".join(rd(f) for f in g("components"))))-{"Card"}
+_hand=[]
+for f in g("pages"):
+    for m in re.finditer(r'(?:named\(|data-c=\\?")"?([^"\\]+)"',rd(f)):
+        if 'data-changed' in rd(f)[m.end():m.end()+200].split('>')[0]:continue  # a proposed change waiting for the designer's yes (its card is in the New components box)
+        if m.group(1) in _kit:_hand.append(f);warn.append(f'{f} draws its own "{m.group(1)}" (line {rd(f)[:m.start()].count(chr(10))+1}). Use the part\'s helper from components/ so it stays in sync with the storybook.')
+print(f"Sync: {len(_hand)} hand-drawn part copies on screens" + ("" if _hand else " (all screen parts come from components/)"))
+for w in warn:print("WARNING: "+w)
 print(f"built dist/: storybook.html ({counts}), screen-sheet.html ({info['screens']} screens), {r.stdout.strip()}")

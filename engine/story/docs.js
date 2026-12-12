@@ -2,19 +2,20 @@
 const D_sw=(ref,o)=>`<i class="sw" style="background:${o?`color-mix(in srgb,${hex(ref)} ${o}%,transparent)`:hex(ref)}"></i>${ref}${o?` at ${o}%`:""}`;
 const D_tbl=(head,rows,cls="")=>`<div class="ttw"><table class="tt ${cls}"><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 const D_grp=(title,note,inner,open)=>`<details class="grp"${open?" open":""}><summary><span>${title}</span><small>${note}</small></summary>${inner}</details>`;
-/* one value column: the product is dark only (see DARK ONLY in story.js). T[k][1] is the dark ref; today both refs are the same. */
-const D_sem=keys=>D_tbl(["Token","Value"],keys.map(k=>[`<code>${k}</code>`,D_sw(T[k][1])]));
+/* one value column per theme (THEMES in core.js): one column, "Value", when the product has one theme */
+const D_sem=keys=>D_tbl(["Token",...THI.map(thCol)],keys.map(k=>[`<code>${k}</code>`,...THI.map(i=>D_sw(T[k][i]))]));
 const D_pre=p=>Object.keys(T).filter(k=>k.startsWith(p));
 const D_TYS={"type.display.md":"Good morning","type.heading.lg":"Your week","type.heading.md":"Saved items","type.title.md":"Settings","type.body.lg":"Continue","type.body.md":"Notifications","type.label.md":"All · Saved · Recent","type.label.sm":"Every day at 9","type.caption":"Home · Search · Inbox"};
 const D_TYW=n=>/display|heading|title/.test(n)?700:/label|body\.lg/.test(n)?600:500;
+const D_sample=()=>`<div class="stack" style="width:300px">${chips(["All","Saved","Recent"])}${card(li("bell","Notifications","Every day at 9",sw(1))+li("heart","Saved","12 items",badge("brand","New")),0)}<div class="kr">${btn("primary","Continue")}${btn("secondary","Cancel")}</div></div>`;
 Object.assign(PAGES,{
- colors:{kind:"doc",level:"Foundations",title:"Colors",desc:"Color tokens come in three layers. A part never takes a raw color: it takes a name with a meaning.",body:()=>{
+ colors:{kind:"doc",level:"Foundations",title:"Colors",desc:`Color tokens come in three layers. A part never takes a raw color: it takes a name with a meaning${ONE_THEME?"":", and that name knows its light and its dark value"}.`,body:()=>{
   const act=[...new Set(D_pre("action.").map(k=>k.split(".").slice(0,3).join(".")))];
   return `<h2 id="layers">Three layers</h2><div class="lay3"><div><i>1 · Primitive</i><b>Raw values</b><span>The only place a real color lives: the gray, the brand scale and the feedback scales.</span></div><div><i>2 · Semantic</i><b>Meaning</b><span>surface, action, text, icon, border, palette. Each name points to one raw value.</span></div><div><i>3 · Component</i><b>Every part</b><span>Each part has its own color tokens, like button.primary.bg.default. Each points to a Semantic token. You find them on the page of each part.</span></div></div>
   <h2 id="primitive">Primitive</h2><p class="sub">Placeholder values until set-up. The brand scale is built around one brand color.</p>
   <div>${Object.keys(R).map(sc=>`<div class="scale"><b>${sc}</b>${STEPS.map(st=>`<span><i style="background:${RAW[sc+"."+st]}"></i>${st}</span>`).join("")}</div>`).join("")}</div>
   ${D_tbl(["Named palette","Points to"],Object.entries(NAMED).map(([k,v])=>[`<code>${k}</code>`,`<code>${v}</code>`]))}
-  <h2 id="semantic">Semantic</h2><p class="sub">The value of every name.</p>
+  <h2 id="semantic">Semantic</h2><p class="sub">${ONE_THEME?"The value":"The light and the dark value"} of every name.</p>
   ${D_grp("Surface","backgrounds, no states",D_sem(D_pre("surface.")),1)}
   ${act.map(a=>D_grp(a,"things you press, and their states",D_sem(D_pre(a+".")))).join("")}
   ${D_grp("Text","",D_sem(D_pre("text.")),1)}${D_grp("Icon","same names as text",D_sem(D_pre("icon.")))}${D_grp("Border","lines",D_sem(D_pre("border.")))}
@@ -32,17 +33,27 @@ Object.assign(PAGES,{
   <h2 id="rules">Rules</h2><ul class="rules"><li><b>Only numbers from the list.</b></li><li><b>A part that repeats gets its own tokens.</b> A one-time space uses the list directly.</li><li><b>Height is not a token.</b> A button is its padding plus its text.</li><li><b>Fixed sizes are not tokens:</b> the icon button square, the switch, the avatar.</li></ul>`},
  radius:{kind:"doc",level:"Foundations",title:"Radius",desc:"Corners are named by what the part is, not by how big the corner is. Change these values and the whole product changes shape, without opening a component.",body:()=>`
   <h2 id="roles">The roles</h2><p class="sub">Each box is drawn at twice the real corner size.</p><div class="rads">${RADII.map(r=>{const px=UPX[r[1]]?parseFloat(UPX[r[1]]):999;return `<div><div class="rbox"><i class="sq" style="border-radius:${Math.min(px*2,999)}px"></i></div><code>${r[0]}</code><small>${UPX[r[1]]?`<code>${r[1]}</code> → ${pxOf(r[1])}`:"999 px → fully round"}</small><small>${r[2]}</small></div>`}).join("")}</div>
-  <h2 id="rules">Rules</h2><ul class="rules"><li><b>A brand choice,</b> set once.</li><li><b>Named by role:</b> control, container, overlay, full.</li></ul>`}});
-/* "Kept at UI level": what is on the screens but did NOT become a component, and why. Made from UILEVEL (components/90-kept-at-ui-level.js): add a line there for a new decision. */
+  <h2 id="rules">Rules</h2><ul class="rules"><li><b>A brand choice,</b> set once.${ONE_THEME?"":" No light or dark value."}</li><li><b>Named by role:</b> control, container, overlay, full.</li></ul>`},
+ themes:{kind:"doc",level:"Foundations",title:"Themes",desc:"Two themes, light and dark. A token keeps its name; only its value changes. So a part is drawn once and works in both.",body:()=>`
+  <h2 id="side">The same parts, both themes</h2><div class="two"><div class="ui light"><small>Light</small>${D_sample()}</div><div class="ui dark"><small>Dark</small>${D_sample()}</div></div>
+  <h2 id="values">One name, two values</h2>${D_tbl(["Token","Light","Dark"],["surface.default","surface.overlay","text.default","text.subtle","border.soft","action.brand.strong.default","action.neutral.subtle.default"].filter(k=>T[k]).map(k=>[`<code>${k}</code>`,D_sw(T[k][0]),D_sw(T[k][1])]))}
+  <h2 id="rules">How dark mode is made</h2><ul class="rules"><li><b>The switch lives only in the Semantic layer.</b> Primitive values and components do not know about themes.</li><li><b>Dark mode is a neutral charcoal,</b> with no glowing colored fills.</li></ul>`}});
+/* the check "every menu item has a page" is at the end of story.js: it must run after every page file, and structure.js comes after this file */
+/* "Not components → Kept at UI level": pieces on the screens that did NOT become a component, each with the reason and a small drawn preview.
+   Made from KEPT (components/90-kept-at-ui-level.js): add an entry there for a new decision. The preview is the entry's draw(), in the current theme.
+   Artly: the list may still be called UILEVEL there, and UINOPART is a second, short list of what needs no new part (drawn with a part we have). keptList() reads either name. */
+const keptList=()=>{const a=[...(typeof KEPT=="undefined"?[]:KEPT),...(typeof UILEVEL=="undefined"?[]:UILEVEL)],seen=new Set();return a.filter(u=>!seen.has(u.name)&&seen.add(u.name))};
+const noPartList=()=>typeof UINOPART=="undefined"?[]:UINOPART;
 const fmtDay=d=>{const p=d.split("-");return +p[2]+" "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][p[1]-1]+" "+p[0]};
-PAGES.uilevel={kind:"doc",level:"Not components",title:"Kept at UI level",desc:"Things on the screens that look like a part, but are not a component. The screen draws them itself. Each one has the reason and the day it was decided.",body:()=>
- `<h2 id="list">What stays at UI level</h2><p class="sub">${UILEVEL.length} decisions. Each one is still drawn on its screens; it has no page here and no tokens of its own.</p>
- <div class="kept">${UILEVEL.map(u=>`<section class="keptc" id="kept-${u.name.toLowerCase().replace(/[^a-z]+/g,"-")}"><header><h3>${u.name}</h3><small>Decided ${fmtDay(u.date)}</small></header>
-  <p class="kw">${u.what}</p><dl><dt>Why not a component</dt><dd>${u.why}</dd>
+PAGES.uilevel={kind:"doc",level:"Not components",title:"Kept at UI level",desc:"Pieces on the screens that look like a part, but were decided not to be a component. The screen draws them from parts we have. Each one has the reason, the day it was decided, and a preview.",body:()=>{const L=keptList(),NP=noPartList();
+ return `<h2 id="list">What stays at UI level</h2><p class="sub">${L.length} ${L.length==1?"decision":"decisions"}. Each one is still drawn on its screens; it has no page of its own here and no tokens of its own.</p>
+ ${L.length?`<div class="kept">${L.map(u=>{let pic="";try{pic=u.draw?u.draw():""}catch(e){}
+  return `<section class="keptc" id="kept-${u.name.toLowerCase().replace(/[^a-z]+/g,"-")}"><header><h3>${esc(u.name)}</h3><small>Decided ${fmtDay(u.date)}</small></header>
+  <p class="kw">${u.what}</p>${pic?`<div class="keptpic ui themed ${mode()?"dark":"light"}"${t({bg:"surface.default",fg:"text.default"})}>${pic}</div>`:""}
+  <dl><dt>Why not a component</dt><dd>${u.why}</dd>
   <dt>Later</dt><dd>${u.later?"It can become a component when a second real place needs it. "+u.later:"Not planned."}</dd>
-  <dt>On screens</dt><dd>${u.screens.map(id=>`<a href="${LINKS.sheet}#${id}" target="_blank" rel="noopener">${id} ↗</a>`).join(" ")}</dd></dl></section>`).join("")}</div>
- ${UINOPART.length?`<h2 id="nopart">No new part needed</h2><p class="sub">These looked like a new part, but a part we have does the job.</p>
- <div class="kept">${UINOPART.map(u=>`<section class="keptc"><header><h3>${u.name}</h3><small>Decided ${fmtDay(u.date)}</small></header><p class="kw">${u.what}</p><dl><dt>Drawn with</dt><dd>${u.how}</dd>
-  <dt>On screens</dt><dd>${u.screens.map(id=>`<a href="${LINKS.sheet}#${id}" target="_blank" rel="noopener">${id} ↗</a>`).join(" ")}</dd></dl></section>`).join("")}</div>`:""}
- <h2 id="rule">The rule</h2><ul class="rules"><li><b>A component</b> is used on its own in more than one real place.</li><li><b>UI level</b> is one piece of a bigger thing, the body of one page, or a few parts in a row on one page. The screen draws it from parts we have.</li><li><b>It can change:</b> when a second real place needs it, it becomes a component then.</li></ul>`};
-/* the check "every menu item has a page" is at the start of story.js: it must run after every page file, and structure.js comes after this file */
+  ${u.screens&&u.screens.length?`<dt>On screens</dt><dd>${u.screens.map(id=>`<a href="${LINKS.sheet}#${id}" target="_blank" rel="noopener">${id} ↗</a>`).join(" ")}</dd>`:""}</dl></section>`}).join("")}</div>`:`<p class="sub">Nothing yet. Add an entry to <code>components/90-kept-at-ui-level.js</code>.</p>`}
+ ${NP.length?`<h2 id="nopart">No new part needed</h2><p class="sub">These looked like a new part, but a part we have does the job.</p>
+ <div class="kept">${NP.map(u=>`<section class="keptc"><header><h3>${esc(u.name)}</h3><small>Decided ${fmtDay(u.date)}</small></header><p class="kw">${u.what}</p><dl><dt>Drawn with</dt><dd>${u.how}</dd>
+  ${u.screens&&u.screens.length?`<dt>On screens</dt><dd>${u.screens.map(id=>`<a href="${LINKS.sheet}#${id}" target="_blank" rel="noopener">${id} ↗</a>`).join(" ")}</dd>`:""}</dl></section>`).join("")}</div>`:""}
+ <h2 id="rule">The rule</h2><ul class="rules"><li><b>A component</b> is used on its own in more than one real place.</li><li><b>UI level</b> is one piece of a bigger thing, the body of one page, or a few parts in a row on one page. The screen draws it from parts we have.</li><li><b>It can change:</b> when a second real place needs it, it becomes a component then.</li></ul>`}};

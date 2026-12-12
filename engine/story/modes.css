@@ -14,7 +14,7 @@
 .mbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.mbtn i,.mbtn i::after{transition:none}}
 /* narrow: the tool row may wrap, and the switches keep only their knob and a short label */
-@media (max-width:820px){.props{flex-wrap:wrap}.props>.pr{flex-wrap:wrap}}
+@media (max-width:820px){.props{flex-wrap:wrap}.props>.pr{flex-wrap:wrap;flex:0 1 auto;max-width:100%;min-width:0}}
 /* a mode is on: no numbered pointers, no lines, no name tags of inner parts */
 .stage.sbmode #stov>*,.stage.sbmode #stln>*{display:none!important}
 .st-in{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:3}
@@ -50,3 +50,10 @@
 .inspanel button{font:500 12px var(--ff);border:1px dashed var(--part);border-radius:999px;padding:3px 11px;background:var(--bg);color:var(--fg);cursor:pointer}
 .inspanel button:hover{border-style:solid;border-color:var(--accent)}
 .inspanel .ins-kept{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line);font-size:11px;color:var(--faint)}
+/* the layer of each token in the panel: part (Component), role (Semantic), raw (Primitive) */
+.inspanel .ly{display:inline-block;margin:0 2px 0 5px;padding:0 5px;border-radius:4px;font:600 9.5px/15px var(--ff);font-style:normal;text-transform:uppercase;letter-spacing:.04em;vertical-align:1px;color:var(--dim);background:color-mix(in srgb,var(--fg) 9%,transparent)}
+.inspanel .ly-part{color:var(--accent)}
+.inspanel .ly-role{color:var(--fg)}
+.inspanel .ins-r small [data-copy]{color:var(--dim)}
+/* overlay parts in the storybook (Bottom sheet): a small tag on the dim layer that says how much it darkens */
+.sb-dim{position:absolute;top:8px;left:8px;z-index:9;padding:1px 7px;border-radius:999px;font:600 10.5px/16px var(--fm,ui-monospace,monospace);color:#fff;background:rgb(0 0 0/.55);pointer-events:none}

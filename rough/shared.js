@@ -2,6 +2,8 @@
    Icons: <i data-ic="name"></i>, add class "fill" for the filled drawing. They are Remix Icon (remixicon.com)
    and live in icons.js. To add one: add it in make-icons.py and run that. */
 (function(){
+/* look: the canvas (index.html) can add "look=b" to a screen's address; it becomes <html data-look="b">, and shared.css can change colors for it */
+var look=new URLSearchParams(location.search).get("look");if(look)document.documentElement.dataset.look=look;
 /* inside the overview page: pass pinch / Ctrl + scroll up, so it zooms the overview */
 if(parent!==window)addEventListener("wheel",e=>{if(e.ctrlKey){e.preventDefault();parent.postMessage({zoomDelta:e.deltaY},"*")}},{passive:false});
 

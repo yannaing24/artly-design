@@ -1,9 +1,9 @@
-/* ===== Cup storybook pages: one page for every part of the Cup kit. Each page draws the real part from 40-parts.js.
+/* ===== Storybook pages: one page for every part of the kit. Each page draws the real part from its file in components/.
    The app is a phone app: no page has a hovered state. States are default, pressed, disabled, and active / on where the part has it.
-   on: the color page a part sits on in the app. The stage then takes that page color. ===== */
+   on: the color page a part sits on in the app. The stage then takes that page color. The parts on it use fixed tokens (like a color page in the app). ===== */
 const KITOF=n=>KIT.find(x=>x[0]==n)||(BAD.add("kit: "+n),[n,"",()=>""]);
-/* the description of a page is the description of the kit */
-const kitDesc=n=>KITOF(n)[1];
+/* the description of a page is the description of the kit. A kit text that says "both panels" means its light and dark panel. */
+const kitDesc=n=>KITOF(n)[1].replace("in both panels","in light and dark");
 const kitOf=n=>KITOF(n)[2]();
 const CARDW="width:358px";   /* a card on the phone: the screen is 390 wide and page.padding.x is 16 at each side */
 const PGOF=p=>p.page&&p.page!="none"?"surface."+p.page:null;

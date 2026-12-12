@@ -8,7 +8,8 @@
      short   the reason in a few words, for the card on the screen sheet
      screens the screens that draw it today
      later   when it can become a component after all ("" when that is not planned)
-     near    the menu id of the part page that points to this list */
+     near    the menu id of the part page that points to this list
+     draw    optional: ()=> the piece, drawn from real parts (the same markup the screen uses), so the storybook page shows a small preview. Colors only through t() and part tokens. */
 const UILEVEL=[
  {name:"Artist row",date:"2026-12-07",what:"Avatar, name, verified badge, handle, and a button at the end.",
   why:"It is only one piece of a bigger thing. Today it shows in two places, and both times inside something bigger: the opened post and the subscribe sheet.",short:"One piece of a bigger thing, both times.",

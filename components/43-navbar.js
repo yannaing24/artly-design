@@ -22,4 +22,5 @@ PAGES.navbar={level:"Molecules",title:"Nav bar",desc:kitDesc("Nav bar"),on:()=>n
    spacing:"6 inside the pill (navBar.padding), 4 between the tabs (navBar.gap), 12 between the pill and the + button. A tab is a fixed 54 by 44, not a token. Icons are 24 (size.icon.lg). The avatar is avatar.sm.size. The dot is 8.",
    type:"No text: the tabs have no labels.",
    radius:"Fully round (radius.control)."},
+  usage:["Use it on the main pages. It floats at the bottom, with the new post button next to it.", "Active: the tab of the page you are on. One at a time.", "Pressed: the tab under the finger.", "The dot on the bell shows there is something new.", "The last tab is the person's own photo."],
   gallery:()=>kv("Each tab active",`<div style="display:flex;flex-direction:column;gap:var(--unit-8);padding:var(--unit-6)">${[0,1,2,3].map(i=>navbar(i,i!=2)).join("")}</div>`)+kv("A tab pressed",`<div style="padding:var(--unit-6)">${navbar(0,1,1)}</div>`)};

@@ -1,45 +1,56 @@
 /* ===== How the screen sheet is filled =====
-   PAGES: every feature box is a PAGE of the sheet, with a canvas of its own (like pages in Figma): on its page only the feature box and the box of cards beside it are drawn.
-   "All screens" is one page with every box; "Changes" is that same canvas with the screens that have no badge faded. The address names the page (#home). See setPage in engine/sheet/sheet.js.
-   The sheet shows one BOX per feature. In a box, every flow is one LINE of screens, joined by arrows. Edge cases sit in a tinted GROUP.
+   The sheet shows one gray BOX per feature. In a box, every flow is one ROW of screens, left to right, joined by arrows.
    Each file in pages/ adds a box, or adds screens to a box:
 
-   SHEET.push({id, title, sub,          one box. title is its name tag, sub a short line under it.
-     lines:[{title, from, steps, branches}],
-     groups:[{title, sub, screens, marks}],
-     screens:[...]});
-   sheetScreens(boxId,[...]);           more screens for a box that another file made (a big feature in small files).
+   SHEET.push({id, title, sub,                 one box. title is its name tag, sub a short line under it.
+     screens:[...],                            every screen of the box, each ONE time: {id, status, notes, s:[name, "Kind · surface token", html]}
+                                               (flowScreen() in pages/01-drafts.js makes one)
+     lines:[{title, from, steps, branches, edges}],
+     groups:[{title, sub, screens, from, fromMark, ideas}],   optional: a tinted box for cases that belong to no one flow
+     beside:"box id"});                        optional: the box sits to the right of that box, not under it
+   sheetScreens(boxId,[...]);                  more screens for a box that another file made (a big feature in small files)
 
-   - screens: every screen of the box, each ONE time: {id, status, notes, s:[name, "Kind · surface token", html]}. flowScreen() in 01-drafts.js makes one.
-     A screen ID is on the sheet only once. The build stops if an ID repeats, is placed twice, is placed nowhere, or is not known.
-   - lines: the map of the box. One line is one flow, left to right, in the order the user goes through it.
-       title     a short name over the start of the line ("Browse").
-       steps     screen IDs in order. A step is "HOME-02", or ["HOME-02","scroll down"] to write a short label on the arrow that leads to it.
-       from      optional. The flow starts on a screen that lives somewhere else: the line starts with that screen SHOWN AGAIN (the same phone, with the mark "shown again").
-                 It is not a second screen: it has no ID of its own and does not count. Search, "All screens", "Changes" and the uses data only know the real screen.
-                 A click on it opens the notes of the real screen and offers the jump to it. The label of the first step is written on the arrow after it.
-       branches  optional: [{at, label, steps}]. A side way that starts at the screen "at": its steps sit on a new line under it, joined by a bent arrow.
+   - lines: one line is one flow, in the order the user goes through it.
+       title     a short name over the start of the row ("Browse").
+       steps     screen IDs in order. A step is "EX-03", or ["EX-03","tap Notifications"] to write a short label on the arrow that leads to it.
+       from      optional. The flow starts on a screen that lives in another row: the row starts with that real screen drawn again (marked "shown again").
+                 It has no ID of its own and does not count; search, "All screens" and "Changes" only know the real screen.
+       branches  optional [{at, label, steps}]. A side way from the screen "at": its steps sit on a new row under it, joined by a bent arrow.
+       edges     optional screen IDs: the edge cases of this flow, in a tinted "Edge cases" area at the end of its row (edgeTitle renames the tag).
        marks     optional {id: "Variant A"}: a small mark next to the name of a screen of this line.
-   - groups: tinted boxes for edge cases and scenarios. Their screens are not joined by arrows.
-       title     the small tag of the tinted box ("Edge cases").   sub: optional, one short line.
-       screens   screen IDs.   marks: optional {id: "Variant A"}, a small mark next to the name of a screen.
-       brainstorm optional, 1: the screens are IDEAS to compare, not decided. They count as screens, but the boxes of new components, the draft lists and the storybook's "Used in screens" leave them out.
-       from, fromMark  optional: one screen of the sheet shown again at the start of the group, to compare with ("NEW-01", "Now"). id: optional, a name for the group.
-   - UI LEVEL: a piece the designer decided NOT to make a component (the list and the reasons: components/90-kept-at-ui-level.js) is marked data-ui="Name" on its root. It is not a draft:
-     the panel of the screen lists it under "UI level (not components)", the "new components" boxes ignore it, and the search finds it. It is built from real parts.
-   A box of REAL COMPONENTS (comps:{feature, from, cards}) sits beside a feature box and shows the parts that were new or changed for that feature, each with developer notes.
-   Its list is read from the change notes (for:"feature"); see pages/13-home-components.js. It adds no screens.
-   A box can also be a box of DRAFT cards: it has parts:{from, real, samples} and no lines. It adds no screens. No such box is on the sheet now (2026-12-07): no draft is left. To make one again:
-     SHEET.push({id, title, sub, screens:[], beside:"box id" (optional: it sits to the right of that box),
-       parts:{from:["home","HOME-","NEW-06"]  which screens are read: a box id, the start of an ID, or one screen ID
-              real:["Toast"]                   drafts that became real parts: shown as small chips
-              none:"Nothing left"              the line that shows when no card is left
-              suggest:1, questions:[...]       optional: a line "Suggestion: ..." on every card (third entry of its sample, or "To decide"), and short lines under the cards
-              samples:{"Name of the mark":["what it is, one line",()=>how it is drawn on its own,"the suggestion"]}}});
-   The cards are NOT typed: the sheet reads the marks on the screens named in "from": data-draft (a new part), data-kind (a new kind of a part we have), data-look (a new look or state).
-   A mark with no sample stops the build. A sample that no screen uses is simply not shown.
-   The notes of a screen are not drawn on the canvas. They show in the panel at the right when the screen is clicked, with the parts it is made of and its drafts.
-   Notes are short (rule 11 in CLAUDE.md): one line each, and only what a developer cannot see on the screen: what a tap does, where it leads, a rule, a limit, a state. ===== */
+   - groups: from (optional) draws one real screen again at the start, to compare with; fromMark puts a small mark on it ("Now").
+   - IDEAS: a group with ideas:true is an Ideas row: screen variants to compare, not decided ("just brainstorming"). It has a dashed edge and an "Ideas" tag,
+       in its own row under the flows. Give its screens status "Idea". Rough new pieces on them (data-draft ...) stay ONLY on those screens:
+       no card in "New components", no storybook, no sample needed, until the designer confirms. Then move the screen into a flow and add its card.
+   - PAGES: every box is a page of its own in the page list (its own canvas), with the boxes that sit beside it. "All screens" shows every box.
+   - CHANGES: a screen is New or Changed when a change note in changes/ names it: CHANGES.push({v, kind:"new"|"changed", screen:"EX-04", what:"one line"}).
+       The badge, the Changes switch (rings and list) and the page badge all read that one note.
+   - A box "New components for <feature>" (beside:"<feature box id>") has no lines, only
+       parts:{from, samples, built, ui, real, questions, none}   (see the end of pages/10-example.js)
+       from       the screens it reads: a box id, a screen ID, or the start of an ID ("EX-"). Ideas screens are left out.
+       samples    STAGE 1, suggestion: one entry per mark on those screens: data-draft="Name" (a new part), data-changed="Part" (a part we have,
+                  drawn changed: its card is tagged "Changed part"), data-kind="Part: kind", data-look="Part: look".
+                  {why:"one line", draw:()=>html, suggest:"our suggestion"}. Every card needs a suggestion, one of:
+                    "Make a component" · "New variant of Badge" · "Change Button for everyone" · "Keep at UI level"
+                  Example: "Top bar":{why:"Notifications needs a text action.",draw:()=>html,suggest:"New variant of Top bar"} (pages/10-example.js).
+                  Nothing goes into the storybook before the designer's yes.
+       built      STAGE 2, developer notes: once a part is in the storybook, its entry moves here: {"Part name":{notes:["1 to 4 short lines"], screens:["EX-04"], draw}}
+                  notes: how it behaves, which tokens and states. screens: 1 or 2 where it is seen best (they must draw it). draw: optional (default: its storybook drawing).
+                  The card shows the part at real size, its New or Changed tag (from changes/), the notes, the screens (click moves there) and a storybook link.
+       ui         pieces of the feature kept at UI level, not components: [["Name","reason"]]. Shown under the cards.
+       real       storybook parts the feature uses as they are (chips that link to the storybook). questions: open questions. none: text when nothing is left.
+   - REVIEW page: SHEET.push({id:"review",title:"New components (review)",review:true,sub}) (pages/90-review.js) gathers the cards of every
+       "New components" box, with our suggestion per card and a summary grouped by suggestion. "Keep at UI level" cards are hidden there, named in one line.
+   - NEW sections: a box with a screen that is not "Ready" (ideas do not count) is blue with a NEW chip; its "New components" box follows it. Gray again when all are Ready.
+   - ARTLY: a box of REAL components, comps:{feature, from, cards} (pages/13-home-components.js), sits beside a feature box ("New components for Home").
+       It is a "New components" box in stage 2 written the Artly way: cards = {"Part name":{notes, screens, draw}}, the same as parts.built.
+       Its list is checked against the change notes: a part note with for:"<feature>" in changes/ needs a card, and a card needs such a note (collect.js).
+       The pieces kept at UI level on the feature's screens are listed under the cards, read from components/90-kept-at-ui-level.js. It adds no screens.
+   - UI LEVEL: a piece the designer decided NOT to make a component (the list and the reasons: components/90-kept-at-ui-level.js) is marked data-ui="Name" on its root.
+       It is not a draft: the panel of the screen lists it under "UI level (not components)", the "New components" boxes ignore it, and the search finds it. It is built from real parts.
+   - brainstorm:1 on a group (Artly's first name for it) works the same as ideas:true.
+   Every screen ID is placed once. The build stops if an ID repeats, is placed twice, is placed nowhere, or is not known.
+   Developer notes show in the panel when a screen is clicked. Keep them short: 1 to 4 short lines, only what a developer cannot see (what a tap does, a rule, a limit, a state). ===== */
 /* The screen shell: status bar and section label. Every part comes from components/. */
 /* the status bar of the phone: the time, then signal, wifi and battery. The same drawing as the rough screens. */
 const SBSYS='<svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" width="3" height="12" rx="1"/></svg>'

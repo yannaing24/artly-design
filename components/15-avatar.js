@@ -19,4 +19,5 @@ PAGES.avatar={level:"Atoms",title:"Avatar",desc:kitDesc("Avatar"),on:()=>null,ba
    spacing:"Sizes are tokens: avatar.sm.size is 24 (nav bar, stacks), avatar.md.size is 32 (feed), avatar.lg.size is 40. Stacked avatars overlap by 8 (unit.2). After an avatar with initials the overlap is 4 (unit.1), so both letters show. The ring is 2 wide (stroke.strong) and sits outside the picture.",
    type:"Initials: two letters, the first of each name, at weight 600. sm is type.caption, md is type.label.sm, lg is type.label.md. A photo has no text.",
    radius:"Fully round (radius.full)."},
+  usage:["Photo: when the person has one.", "Initials: two letters when there is no photo.", "Small in the nav bar and in stacks, medium in the feed, large for later screens.", "Stacked: a few people at once, like on the New posts button."],
   gallery:()=>kv("Photo",`<div class="kr">${["sm","md","lg"].map(z=>kl(cap(z),avatar("av2",z))).join("")}</div>`)+kv("Initials",`<div class="kr">${["sm","md","lg"].map(z=>kl(cap(z),avatar("av5",z))).join("")}</div>`)+kv("Stacked",`<div class="kr">${avstack(["av1","av5","av6"])}${avstack(["av5","av3","av6"])}</div>`)};
