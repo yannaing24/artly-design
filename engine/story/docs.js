@@ -37,7 +37,7 @@ Object.assign(PAGES,{
   <h2 id="rules">Rules</h2><ul class="rules"><li><b>A brand choice,</b> set once.${ONE_THEME?"":" No light or dark value."}</li><li><b>Named by role:</b> control, container, overlay, full.</li></ul>`},
  themes:{kind:"doc",level:"Foundations",title:"Themes",desc:"Two themes, light and dark. A token keeps its name; only its value changes. So a part is drawn once and works in both.",body:()=>`
   <h2 id="side">The same parts, both themes</h2><div class="two"><div class="ui light"><small>Light</small>${D_sample()}</div><div class="ui dark"><small>Dark</small>${D_sample()}</div></div>
-  <h2 id="values">One name, two values</h2>${D_tbl(["Token","Light","Dark"],["surface.base","surface.overlay","text.default","text.subtle","border.soft","action.brand.strong.default","action.neutral.subtle.default"].filter(k=>T[k]).map(k=>[`<code>${k}</code>`,D_sw(T[k][0]),D_sw(T[k][1])]))}
+  <h2 id="values">One name, two values</h2>${D_tbl(["Token","Light","Dark"],["surface.overlay","text.default","text.subtle","border.soft","action.brand.strong.default","action.neutral.subtle.default"].filter(k=>T[k]).map(k=>[`<code>${k}</code>`,D_sw(T[k][0]),D_sw(T[k][1])]))}
   <h2 id="rules">How dark mode is made</h2><ul class="rules"><li><b>The switch lives only in the Semantic layer.</b> Primitive values and components do not know about themes.</li><li><b>Dark mode is a neutral charcoal,</b> with no glowing colored fills.</li></ul>`}});
 /* the check "every menu item has a page" is at the end of story.js: it must run after every page file, and structure.js comes after this file */
 /* "Not components → Kept at UI level": pieces on the screens that did NOT become a component, each with the reason and a small drawn preview.
