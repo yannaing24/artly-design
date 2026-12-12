@@ -43,7 +43,7 @@ const partsHtml=p=>{const its=PARTCARDS[p.id],bs=BUILTCARDS[p.id],ui=p.parts.ui|
    A box with beside:"id" is not stacked under the others: it sits to the right of the box with that id, on the same page. */
 /* NEW vs OLD: a box is new while it holds a screen that is not "Ready" (ideas do not count). A "New components" box follows the box it sits beside;
    the review page is always new. A new box gets the blue background and a NEW chip, an old (approved) one stays gray. No border, no glow. It turns off by itself. */
-const isNewBox=p=>p.review?true:p.parts&&p.beside?isNewBox(SHEET.find(x=>x.id==p.beside)||{}):(p.screens||[]).some(sc=>sc.status!="Ready"&&sc.status!="Idea");
+const isNewBox=p=>p.review?!!(typeof PARTCARDS!="undefined"&&(PARTCARDS[p.id]||[]).length):p.parts&&p.beside?isNewBox(SHEET.find(x=>x.id==p.beside)||{}):(p.screens||[]).some(sc=>sc.status!="Ready"&&sc.status!="Idea");
 const boxHtml=p=>{const gs=p.groups||[],side=gs.filter(g=>!g.ideas),nw=isNewBox(p);
  return `<section class="fl-box${p.parts?" fl-cards":""}${nw?" fl-new":""}" id="b-${p.id}" data-page="${p.id}"><h2 class="fl-tag">${nw?`<i class="fl-newchip">New</i>`:""}${p.title}</h2>${p.sub?`<p class="fl-sub">${p.sub}</p>`:""}${p.intro||""}<div class="fl-in">${p.parts?partsHtml(p):""}<div class="fl-lines">${(p.lines||[]).map(lineHtml).join("")}${gs.filter(g=>g.ideas).map(groupHtml).join("")}</div>${side.length?`<div class="fl-grps">${side.map(groupHtml).join("")}</div>`:""}</div></section>`};
 /* PAGES, like pages in Figma: every entry of the page list is a page with a canvas of its own, not a filter.
