@@ -14,6 +14,7 @@ ICONS = {  # our name: Remix Icon name (the -line and -fill drawings are both ta
     "gear": "settings-3",
     "eyeOff": "eye-off", "userAdd": "user-add", "mute": "volume-mute", "block": "forbid", "flag": "flag", "link": "links",
     "wifiOff": "wifi-off",
+    "sort": "arrow-up-down",  # the sort button of the Reviews tab (2026-12-07)
 }
 ALWAYS_FILL = {"more", "badge"}  # these use the filled drawing in both states
 
